@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import SuperAdminHomePage, { PendingActivityTable } from "./HomePage.jsx";
+import SuperStudentBoard from "../../components/super-admin/SuperStudentBoard.jsx";
+import SuperSchoolEventsBoard from "../../components/super-admin/SuperSchoolEventsBoard.jsx";
 import {
   fullName,
   displayName,
@@ -7,9 +9,9 @@ import {
   fmtDate,
   Badge,
   accepted,
-  hoursOf,
   nid,
   activeAcademicYear,
+  activityStatus,
   isArchivedActivity,
   periodLabel,
   Panel,
@@ -33,6 +35,7 @@ export function SuperAdminPage({ d, start }) {
     acts,
     setActs,
     enr,
+    setEnr,
     flash,
     organizations,
     setOrganizations,
@@ -412,6 +415,7 @@ export function SuperAdminPage({ d, start }) {
         ["Overview"],
         ["Approvals", pending.length],
         ["Academic Years"],
+        ["School Events"],
         ["Colleges & Offices"],
         ["Admin Accounts"],
         ["Monitoring"],
@@ -1133,57 +1137,34 @@ export function SuperAdminPage({ d, start }) {
         <Panel
           eyebrow="VOLUNTEER REGISTRY"
           title="Students"
-          sub="Verified volunteer hours per student."
+          sub="All student users, grouped by college. Open a profile to see more."
         >
-          <div className="tw">
-            <table>
-              <thead>
-                <tr>
-                  <th>STUDENT</th>
-                  <th>ID NUMBER</th>
-                  <th>COLLEGE</th>
-                  <th>ACTIVITIES</th>
-                  <th>HOURS</th>
-                  <th>STATUS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((u) => (
-                  <tr key={u.id}>
-                    <td>
-                      <div className="person-cell">
-                        {u.avatarData && (
-                          <img src={u.avatarData} alt="" />
-                        )}
-                        <div>
-                          <strong>{displayName(u)}</strong>
-                          <small>{u.email}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td>{u.idno}</td>
-                    <td>{u.college}</td>
-                    <td>
-                      {
-                        enr.filter(
-                          (e) => e.userId === u.id && e.status === "Accepted",
-                        ).length
-                      }
-                    </td>
-                    <td>
-                      <b>{hoursOf(enr, u.id)}</b>
-                    </td>
-                    <td>
-                      <Badge s={u.status === "Active" ? "Open" : "Rejected"} />
-                    </td>
-                  </tr>
-                ))}
-                {students.length === 0 && (
-                  <Empty cols={6} text="No students registered yet." />
-                )}
-              </tbody>
-            </table>
-          </div>
+          <SuperStudentBoard
+            students={students}
+            enrollments={enr}
+            activities={acts}
+            organizations={organizations}
+          />
+        </Panel>
+      )}
+      {page === "School Events" && (
+        <Panel
+          eyebrow="YEARLY SCHOOL EVENTS"
+          title="School Events"
+          sub="Add, edit or reuse school events. These are real activities students can join."
+        >
+          <SuperSchoolEventsBoard
+            activities={acts}
+            setActs={setActs}
+            enrollments={enr}
+            setEnr={setEnr}
+            academicYears={academicYears}
+            organizations={organizations}
+            me={d.me}
+            flash={flash}
+            clockNow={clockNow}
+            onPreview={setPreviewActivity}
+          />
         </Panel>
       )}
       {page === "My Profile" && <Profile d={d} />}
@@ -1301,7 +1282,7 @@ export function SuperAdminPage({ d, start }) {
       {previewActivity && (
         <ActivityDetails
           activity={previewActivity}
-          status={previewActivity.status}
+          status={activityStatus(previewActivity, clockNow)}
           clockNow={clockNow}
           users={users}
           enrollments={enr}
