@@ -8021,3 +8021,161 @@ small,
     flex: 1 1 100%;
   }
 }
+
+/* Super Admin overview: latest activities become calm, useful cards. */
+.ov-recent-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+}
+
+.ov-recent-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: inherit;
+  text-align: left;
+  transition: box-shadow 0.18s ease;
+}
+
+.ov-recent-card:hover {
+  box-shadow: 0 8px 20px var(--glow);
+}
+
+.ov-recent-card:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 2px;
+}
+
+.ov-recent-cover {
+  position: relative;
+  display: block;
+  height: 116px;
+  background-position: center;
+  background-size: cover;
+}
+
+.ov-recent-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.5));
+}
+
+.ov-recent-badges {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ov-recent-hint {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.ov-recent-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 14px;
+}
+
+.ov-recent-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ov-recent-head b {
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ov-recent-head small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ov-recent-meta,
+.ov-recent-owner {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.ov-recent-owner {
+  font-weight: 700;
+}
+
+.ov-recent-bar {
+  overflow: hidden;
+  height: 7px;
+  min-height: 7px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: rgba(181, 18, 43, 0.14);
+}
+
+.ov-recent-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g);
+}
+
+.ov-recent-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.ov-recent-counts b {
+  color: var(--ink);
+}
+
+.ov-recent-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .ov-recent-grid {
+    grid-template-columns: 1fr;
+  }
+  .ov-recent-cover {
+    height: 104px;
+  }
+}

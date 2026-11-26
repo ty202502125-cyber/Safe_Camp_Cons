@@ -439,6 +439,7 @@ export function SuperAdminPage({ d, start }) {
           onNavigate={setPage}
           onDecide={decide}
           onToggleMandatory={toggleMandatory}
+          onSelectActivity={setPreviewActivity}
         />
       )}
       {page === "Approvals" && (

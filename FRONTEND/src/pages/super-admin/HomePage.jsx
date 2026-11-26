@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Hero, Panel } from "../../shared/appCommon.jsx";
+import { Hero, IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
 import {
   Badge,
   activityStatus,
@@ -9,6 +9,7 @@ import {
   periodLabel,
   registrationLabel,
   registrationState,
+  timeRange,
 } from "../../utils/appUtils.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
 
@@ -210,6 +211,7 @@ export default function SuperAdminHomePage({
   onNavigate,
   onDecide,
   onToggleMandatory,
+  onSelectActivity,
   clockNow,
 }) {
   const activeYear = academicYears.find((year) => year.status === "Active");
@@ -289,7 +291,11 @@ export default function SuperAdminHomePage({
 
   const recent = activities
     .slice()
-    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+    .sort((a, b) =>
+      String(b.createdAt || b.date || "").localeCompare(
+        String(a.createdAt || a.date || ""),
+      ),
+    )
     .slice(0, 5);
 
   return (
@@ -466,20 +472,76 @@ export default function SuperAdminHomePage({
             </button>
           }
         >
-          <div className="ov-recent">
-            {recent.map((activity) => (
-              <div key={activity.id}>
-                <div>
-                  <strong>{activity.title}</strong>
-                  <small>
-                    {periodLabel(activity)} · {users.find((user) => user.id === activity.by)?.college || "Office not set"}
-                  </small>
-                </div>
-                <span>{fmtDate(activity.date)}</span>
-                <Badge s={activityStatus(activity)} />
-              </div>
-            ))}
-            {recent.length === 0 && <p className="note">No activities have been added yet.</p>}
+          <div className="ov-recent-grid">
+            {recent.map((activity) => {
+              const participants = accepted(enrollments, activity);
+              const verifiedCount = enrollments.filter(
+                (entry) =>
+                  entry.actId === activity.id && entry.attended && entry.verified,
+              ).length;
+              const available = Math.max(Number(activity.slots || 0) - participants, 0);
+              const fill = activity.slots
+                ? Math.min(100, Math.round((participants / activity.slots) * 100))
+                : 0;
+              const photo =
+                activity.images?.[0] ||
+                activity.image ||
+                PHOTO[activity.category] ||
+                IMG.campus;
+              const owner = users.find((user) => user.id === activity.by);
+
+              return (
+                <button
+                  key={activity.id}
+                  type="button"
+                  className="ov-recent-card"
+                  onClick={() => onSelectActivity?.(activity)}
+                >
+                  <span
+                    className="ov-recent-cover"
+                    style={{ backgroundImage: `url(${photo})` }}
+                  >
+                    <span className="ov-recent-badges">
+                      <Badge s={activityStatus(activity, clockNow)} />
+                      {activity.mandatory && <Badge s="Mandatory" />}
+                    </span>
+                    <span className="ov-recent-hint">View details</span>
+                  </span>
+                  <span className="ov-recent-body">
+                    <span className="ov-recent-head">
+                      <b>{activity.title}</b>
+                      <small>{activity.category}</small>
+                    </span>
+                    <span className="ov-recent-meta">
+                      {fmtDate(activity.date)} · {timeRange(activity)}
+                    </span>
+                    <span className="ov-recent-meta">
+                      {activity.location} · {periodLabel(activity)}
+                    </span>
+                    <span className="ov-recent-owner">
+                      {owner?.college || "Office not set"}
+                    </span>
+                    <span className="ov-recent-bar" aria-hidden="true">
+                      <i style={{ width: `${fill}%` }} />
+                    </span>
+                    <span className="ov-recent-counts">
+                      <span>
+                        <b>{participants}</b> accepted
+                      </span>
+                      <span>
+                        <b>{available}</b> slots open
+                      </span>
+                      <span>
+                        <b>{verifiedCount}</b> verified
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+            {recent.length === 0 && (
+              <p className="ov-recent-empty">No activities have been added yet.</p>
+            )}
           </div>
         </Panel>
       </div>
