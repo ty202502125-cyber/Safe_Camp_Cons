@@ -22,6 +22,9 @@ import {
 } from "../../shared/appCommon.jsx";
 import api from "../../services/api.js";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
+import SwipeRow from "../../components/common/SwipeRow.jsx";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Delete02Icon, ViewIcon } from "@hugeicons/core-free-icons";
 
 const ReportsPage = lazy(() => import("./ReportsPage.jsx"));
 const isoNow = () => new Date().toISOString();
@@ -1032,87 +1035,84 @@ export function SuperAdminPage({ d, start }) {
           title="All volunteer activities"
           sub="Track status, enrollment and attendance for every office. Mark an activity mandatory to require student participation."
         >
-          <div className="tw">
-            <table>
-              <thead>
-                <tr>
-                  <th>ACTIVITY</th>
-                  <th>PERIOD</th>
-                  <th>OFFICE</th>
-                  <th>DATE</th>
-                  <th>ENROLLED</th>
-                  <th>REQUIRED</th>
-                  <th>ATTENDED</th>
-                  <th>STATUS</th>
-                  <th>ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {acts.map((a) => {
-                  const eligible = students.filter(
-                    (student) =>
-                      !a.colleges?.length || a.colleges.includes(student.college),
-                  );
-                  const completed = enr.filter(
-                    (e) => e.actId === a.id && e.attended && e.verified,
-                  ).length;
-                  const locked = isArchivedActivity(a, academicYears);
-                  return (
-                    <tr key={a.id}>
-                      <td>
-                        <strong>{a.title}</strong>
-                        <small>{a.category}</small>
-                      </td>
-                      <td>{periodLabel(a)}</td>
-                      <td>{owner(a)?.college}</td>
-                      <td>{fmtDate(a.date)}</td>
-                      <td>
-                        {accepted(enr, a)} / {a.slots}
-                      </td>
-                      <td>
-                        {a.mandatory ? (
-                          <Badge s="Mandatory" />
-                        ) : (
-                          <small>Optional</small>
-                        )}
-                        {a.mandatory && (
-                          <small>
-                            {completed} / {eligible.length} completed
-                          </small>
-                        )}
-                      </td>
-                      <td>
-                        {enr.filter((e) => e.actId === a.id && e.attended).length}
-                      </td>
-                      <td>
-                        <Badge s={a.status} />
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="tb"
-                          title="Preview photos and memo"
-                          onClick={() => setPreviewActivity(a)}
-                        >
-                          Preview
-                        </button>{" "}
-                        <button
-                          type="button"
-                          className="tb"
-                          disabled={locked}
-                          title={
-                            locked ? "Archived academic years are read-only" : ""
-                          }
-                          onClick={() => toggleMandatory(a)}
-                        >
-                          {a.mandatory ? "Make optional" : "Mark mandatory"}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="monitoring-swipe-list">
+            {acts.map((a) => {
+              const eligible = students.filter(
+                (student) =>
+                  !a.colleges?.length || a.colleges.includes(student.college),
+              );
+              const completed = enr.filter(
+                (e) => e.actId === a.id && e.attended && e.verified,
+              ).length;
+              const locked = isArchivedActivity(a, academicYears);
+              const attendedCount = enr.filter(
+                (e) => e.actId === a.id && e.attended,
+              ).length;
+              return (
+                <SwipeRow
+                  key={a.id}
+                  label={a.title}
+                  height={76}
+                  radius={14}
+                  actionWidth={88}
+                  rowColor="var(--panel, #ffffff)"
+                  textColor="var(--ink, #1f2937)"
+                  drawerColor="#475569"
+                  actionColor="#dc2626"
+                  fullSwipe
+                  actions={[
+                    {
+                      id: "delete",
+                      label: "Delete",
+                      icon: <HugeiconsIcon icon={Delete02Icon} size={20} />,
+                      dismiss: true,
+                    },
+                    {
+                      id: "mandatory",
+                      label: a.mandatory ? "Optional" : "Mandatory",
+                      color: "#7a1f1f",
+                      onSelect: () => toggleMandatory(a),
+                    },
+                    {
+                      id: "preview",
+                      label: "Preview",
+                      icon: <HugeiconsIcon icon={ViewIcon} size={20} />,
+                      color: "#334155",
+                      onSelect: () => setPreviewActivity(a),
+                    },
+                  ]}
+                  onCommit={(action) => {
+                    if (action.id === "delete") {
+                      if (locked) {
+                        flash("Archived academic years are read-only.", true);
+                        return;
+                      }
+                      setActs((prev) => prev.filter((x) => x.id !== a.id));
+                      flash("Activity deleted.");
+                    }
+                  }}
+                  style={{ marginBottom: 8 }}
+                >
+                  <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+                    <strong style={{ fontSize: 14, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {a.title}
+                    </strong>
+                    <small style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {a.category} · {owner(a)?.college || "—"} · {fmtDate(a.date)} · {periodLabel(a)}
+                    </small>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto", flexShrink: 0, fontSize: 12 }}>
+                    <span style={{ opacity: 0.8 }}>{accepted(enr, a)}/{a.slots}</span>
+                    <span style={{ opacity: 0.8 }}>{attendedCount} attended</span>
+                    {a.mandatory ? <Badge s="Mandatory" /> : <small style={{ opacity: 0.7 }}>Optional</small>}
+                    <Badge s={activityStatus(a)} />
+                  </div>
+                </SwipeRow>
+              );
+            })}
+            {acts.length === 0 && (
+              <div style={{ padding: "16px 0", opacity: 0.7 }}>No activities yet.</div>
+            )}
           </div>
         </Panel>
       )}
