@@ -9551,3 +9551,78 @@ small,
     transform: none !important;
   }
 }
+
+/* ========================================
+   ReactBits-style report tables
+   CountUp numbers, BlurText titles and staggered
+   row entrances for Top Activities + College
+   Leaderboard (Super Admin reports). Reduced-motion
+   users get instant values and no movement.
+   ======================================== */
+
+.rb-count {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rb-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.rb-blur-word {
+  display: inline-block;
+  margin-right: 0.28em;
+  animation: rb-blur-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.rb-blur-word:last-child {
+  margin-right: 0;
+}
+
+@keyframes rb-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rb-row {
+  animation: rb-row-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.report-click-row {
+  transition: background 0.16s;
+}
+
+/* Medal ranks for the top 3 (quiet tones matching overview) */
+.report-rank.rb-rank-1 {
+  background: #9c7c45;
+  color: #fff;
+}
+.report-rank.rb-rank-2 {
+  background: color-mix(in srgb, var(--muted) 28%, var(--soft));
+  color: var(--ink);
+}
+.report-rank.rb-rank-3 {
+  background: #a85d6c;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-blur-word,
+  .rb-row {
+    animation: none !important;
+  }
+}
