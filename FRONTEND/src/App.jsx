@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./App.css";
 import {
   AuthScreen,
@@ -12,6 +12,11 @@ import AdminPage from "./pages/admin/AdminPage.jsx";
 import StudentPage from "./pages/student/StudentPage.jsx";
 import InitialPasswordForm from "./pages/auth/InitialPasswordForm.jsx";
 import { authApi, userApi } from "./services/api.js";
+import {
+  AnimatedList,
+  NotificationItem,
+} from "./components/common/AnimatedList.jsx";
+import { ConfirmDialog } from "./components/common/ConfirmDialog.jsx";
 
 const EMPTY_ACADEMIC_YEARS = [];
 
@@ -45,7 +50,66 @@ export default function App() {
   const [eligibleColleges, setEligibleColleges] = useState([]);
   const [booting, setBooting] = useState(true);
   const [theme, setTheme] = useStored("campus_serve_theme", "light");
-  const [notice, setNotice] = useState(null);
+  // Pop-up notifications, stacked and animated in sequence (AnimatedList).
+  const [notices, setNotices] = useState([]);
+  const noticeSeq = useRef(0);
+  const noticeTimers = useRef(new Set());
+
+  function later(fn, ms) {
+    const timer = window.setTimeout(() => {
+      noticeTimers.current.delete(timer);
+      fn();
+    }, ms);
+    noticeTimers.current.add(timer);
+    return timer;
+  }
+
+  useEffect(
+    () => () => {
+      noticeTimers.current.forEach((timer) => window.clearTimeout(timer));
+      noticeTimers.current.clear();
+    },
+    [],
+  );
+
+  function dismissNotice(id) {
+    setNotices((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, leaving: true } : n)),
+    );
+    later(
+      () => setNotices((prev) => prev.filter((n) => n.id !== id)),
+      320,
+    );
+  }
+
+  function showNotice(message, isError = false) {
+    const id = ++noticeSeq.current;
+    // Keep at most the 4 most recent pop-ups.
+    setNotices((prev) => [
+      ...prev.slice(-3),
+      { id, message, isError, leaving: false },
+    ]);
+    later(() => dismissNotice(id), 4200);
+  }
+
+  // Animated replacement for window.confirm, shared by all roles.
+  const [confirmReq, setConfirmReq] = useState(null);
+  const confirmResolve = useRef(null);
+
+  function confirmAction(message) {
+    return new Promise((resolve) => {
+      if (confirmResolve.current) confirmResolve.current(false);
+      confirmResolve.current = resolve;
+      setConfirmReq({ message });
+    });
+  }
+
+  function settleConfirm(value) {
+    setConfirmReq(null);
+    const resolve = confirmResolve.current;
+    confirmResolve.current = null;
+    if (resolve) resolve(value);
+  }
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -53,9 +117,12 @@ export default function App() {
 
   const refreshUsers = useCallback(async () => {
     try {
-      setUsers(await userApi.list());
+      const list = await userApi.list();
+      setUsers(list);
+      return list;
     } catch (error) {
       console.error("Could not load accounts:", error.message);
+      return null;
     }
   }, []);
 
@@ -83,11 +150,6 @@ export default function App() {
       active = false;
     };
   }, [refreshUsers]);
-
-  function showNotice(message, isError = false) {
-    setNotice({ message, isError });
-    window.setTimeout(() => setNotice(null), 3200);
-  }
 
   async function signIn(email, password) {
     const session = await authApi.login(email, password);
@@ -162,6 +224,7 @@ export default function App() {
       return session;
     },
     createUser,
+    refreshUsers,
     resendAdminPassword,
     updateProfile,
     setUserStatus,
@@ -176,6 +239,7 @@ export default function App() {
     academicYears,
     setAcademicYears,
     flash: showNotice,
+    confirm: confirmAction,
     theme,
     setTheme,
   };
@@ -189,13 +253,27 @@ export default function App() {
 
   return (
     <>
-      {notice && (
-        <div
-          className={`toast fx ${notice.isError ? "bad" : ""}`}
-          role="status"
-        >
-          {notice.message}
+      {notices.length > 0 && (
+        <div className="toast-stack fx" role="status" aria-live="polite">
+          <AnimatedList delay={90}>
+            {notices.map((notice) => (
+              <NotificationItem
+                key={notice.id}
+                message={notice.message}
+                isError={notice.isError}
+                leaving={notice.leaving}
+                onClose={() => dismissNotice(notice.id)}
+              />
+            ))}
+          </AnimatedList>
         </div>
+      )}
+      {confirmReq && (
+        <ConfirmDialog
+          message={confirmReq.message}
+          onConfirm={() => settleConfirm(true)}
+          onCancel={() => settleConfirm(false)}
+        />
       )}
       {!me ? (
         <AuthScreen d={appData} />
