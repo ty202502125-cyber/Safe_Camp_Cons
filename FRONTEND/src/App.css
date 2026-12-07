@@ -8179,3 +8179,681 @@ small,
     height: 104px;
   }
 }
+
+/* ========================================
+   Mobile fit + motion layer
+   Appended last so these rules win over the scattered
+   per-section breakpoints above. Desktop is untouched
+   except for the motion primitives (page/card entrances,
+   press feedback), which are transform/opacity-only and
+   disabled under prefers-reduced-motion.
+   ======================================== */
+
+/* --- Motion primitives --- */
+@keyframes cs-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes cs-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes cs-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cs-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes cs-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: cs-page-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Capped sibling stagger: a list appears as a list, max ~0.3s of delay. */
+.page-enter .stats > *,
+.page-enter .focus > *,
+.page-enter .acts > *,
+.page-enter .mandatory-grid > *,
+.page-enter .stu-record-grid > *,
+.page-enter .student-account-grid > *,
+.page-enter .ov-recent-grid > *,
+.page-enter .gallery > * {
+  animation: cs-card-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.page-enter .stats > *:nth-child(2),
+.page-enter .focus > *:nth-child(2),
+.page-enter .acts > *:nth-child(2),
+.page-enter .mandatory-grid > *:nth-child(2),
+.page-enter .stu-record-grid > *:nth-child(2),
+.page-enter .student-account-grid > *:nth-child(2),
+.page-enter .ov-recent-grid > *:nth-child(2),
+.page-enter .gallery > *:nth-child(2) {
+  animation-delay: 0.045s;
+}
+.page-enter .stats > *:nth-child(3),
+.page-enter .focus > *:nth-child(3),
+.page-enter .acts > *:nth-child(3),
+.page-enter .mandatory-grid > *:nth-child(3),
+.page-enter .stu-record-grid > *:nth-child(3),
+.page-enter .student-account-grid > *:nth-child(3),
+.page-enter .ov-recent-grid > *:nth-child(3),
+.page-enter .gallery > *:nth-child(3) {
+  animation-delay: 0.09s;
+}
+.page-enter .stats > *:nth-child(4),
+.page-enter .focus > *:nth-child(4),
+.page-enter .acts > *:nth-child(4),
+.page-enter .mandatory-grid > *:nth-child(4),
+.page-enter .stu-record-grid > *:nth-child(4),
+.page-enter .student-account-grid > *:nth-child(4),
+.page-enter .ov-recent-grid > *:nth-child(4),
+.page-enter .gallery > *:nth-child(4) {
+  animation-delay: 0.135s;
+}
+.page-enter .acts > *:nth-child(n + 5),
+.page-enter .mandatory-grid > *:nth-child(n + 5),
+.page-enter .stu-record-grid > *:nth-child(n + 5),
+.page-enter .student-account-grid > *:nth-child(n + 5),
+.page-enter .ov-recent-grid > *:nth-child(n + 5),
+.page-enter .gallery > *:nth-child(n + 5) {
+  animation-delay: 0.18s;
+}
+
+.modal-backdrop {
+  animation: cs-fade-in 0.2s ease-out backwards;
+}
+.modal-backdrop > * {
+  animation: cs-sheet-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.toast.fx {
+  animation: cs-toast-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.auth-box {
+  animation: cs-page-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.btn {
+  transition:
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.2s,
+    background 0.18s,
+    color 0.18s;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.ni {
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.12s;
+}
+.ni:active {
+  transform: scale(0.98);
+}
+::selection {
+  background: rgba(215, 25, 63, 0.28);
+}
+
+/* Drawer chrome (hidden on desktop, shown <=760px below) */
+.menu-btn {
+  display: none;
+}
+.side-backdrop {
+  display: none;
+}
+
+/* --- Navigation shell: tablet and below --- */
+@media (max-width: 900px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Overflow guard: nothing wider than the viewport, ever. */
+  img,
+  video {
+    max-width: 100%;
+  }
+  .main,
+  .stu-main,
+  .panel,
+  .card,
+  .hero,
+  .cert {
+    min-width: 0;
+  }
+
+  /* Admin / Super Admin: sidebar becomes an off-canvas drawer. */
+  .app {
+    display: block;
+  }
+  .side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(84vw, 300px);
+    height: 100dvh;
+    z-index: 70;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-105%);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 12px 0 40px rgba(22, 9, 13, 0.28);
+    overscroll-behavior: contain;
+  }
+  .side.open {
+    transform: translateX(0);
+  }
+  .side-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 64;
+    border: 0;
+    padding: 0;
+    background: rgba(22, 9, 13, 0.52);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease-out;
+  }
+  .side-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .side .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .side .nh {
+    grid-column: auto;
+  }
+  .side .ni {
+    min-height: 48px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .side .sb {
+    padding-top: 14px;
+  }
+  .side .sidepic {
+    display: none;
+  }
+  .side .btn.out {
+    min-height: 46px;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .menu-btn:active {
+    transform: scale(0.96);
+  }
+
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 10px 0 12px;
+    margin-bottom: 16px;
+    background: var(--card);
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .top-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .top h1 {
+    font-size: 21px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bc {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .main {
+    padding: 0 12px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .tr .theme-toggle {
+    min-height: 44px;
+  }
+  .tr .avbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Student: compact top bar + fixed bottom navigation (thumb reach). */
+  .stu > .snav {
+    grid-template-columns: minmax(0, 1fr) 44px 44px auto;
+    grid-template-areas: "brand theme avatar logout";
+    padding: 8px 12px;
+  }
+  .stu > .snav > .theme-toggle,
+  .stu > .snav > .theme-toggle-icon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .stu > .snav > .avbtn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .stu > .snav > .btn.out {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .stu > .snav > .tabsbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--card);
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .stu > .snav > .tabsbar::-webkit-scrollbar {
+    display: none;
+  }
+  .stu > .snav .ni {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .stu-main {
+    padding: 14px 12px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Auth: login first, artwork compact. */
+  .auth {
+    grid-template-columns: 1fr;
+    min-height: 100dvh;
+  }
+  .auth-art {
+    min-height: 0;
+    padding: 18px 18px 22px;
+    gap: 14px;
+    justify-content: flex-start;
+  }
+  .auth-art:after {
+    width: 220px;
+    height: 220px;
+    right: -90px;
+    bottom: -130px;
+  }
+  .auth-art h1 {
+    font-size: clamp(26px, 7vw, 34px);
+    margin: 6px 0 8px;
+  }
+  .auth-art p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .auth-art .landing-gallery,
+  .auth-art .landing-points {
+    display: none;
+  }
+  .auth-side {
+    place-items: start center;
+    padding: 16px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .auth-box {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+  .tabs button {
+    min-height: 44px;
+  }
+
+  /* Content stacking */
+  .hero {
+    border-radius: 20px;
+    padding: 24px 18px;
+  }
+  .hero:after {
+    width: 220px;
+    height: 220px;
+    right: -70px;
+    bottom: -130px;
+  }
+  .hero h2 {
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+  .panel {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .ph {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ph > * {
+    min-width: 0;
+  }
+  .sh {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .tool {
+    flex-wrap: wrap;
+  }
+  .tool input {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .tool span {
+    white-space: normal;
+  }
+  .form,
+  .f {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .form label.w,
+  .f label.w {
+    grid-column: auto;
+  }
+  .form button {
+    width: 100%;
+    justify-self: stretch;
+  }
+  .acts {
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  }
+  .mandatory-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  }
+  .stu-record-grid,
+  .student-account-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .cert {
+    padding: 30px 14px;
+  }
+  .cert-bar label {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  .cert-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .cert-actions .btn {
+    flex: 1 1 auto;
+  }
+  .report-filters {
+    grid-template-columns: 1fr;
+  }
+  .report-filter-actions .btn {
+    flex: 1 1 auto;
+  }
+  .foot {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+  .foot-row {
+    flex-wrap: wrap;
+  }
+
+  /* Tables scroll inside their panel instead of stretching the page. */
+  .tw,
+  .admin-work-table {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    scrollbar-width: thin;
+  }
+  .tw::-webkit-scrollbar,
+  .admin-work-table::-webkit-scrollbar {
+    height: 6px;
+  }
+  table {
+    min-width: 560px;
+  }
+  th,
+  td {
+    padding: 10px;
+  }
+  td select {
+    min-height: 40px;
+  }
+
+  /* Touch targets + readable inputs (16px stops iOS focus zoom). */
+  .btn {
+    min-height: 44px;
+  }
+  .btn.sm {
+    min-height: 42px;
+    padding: 10px 14px;
+  }
+  .tb {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 9px 10px;
+  }
+  .theme-toggle {
+    min-height: 44px;
+  }
+  body
+    :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not(
+      [type="file"]
+    ):not([type="range"]):not([type="hidden"]) {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  body :is(input, select, textarea)[type="checkbox"],
+  body :is(input, select, textarea)[type="radio"] {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Modals become bottom sheets on phones. */
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+  .activity-modal {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Toast spans the width, clear of the notch/home indicator. */
+  .toast.fx {
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    z-index: 80;
+  }
+
+  /* No sticky hover on touch devices. */
+  @media (hover: none) {
+    .btn:hover,
+    .tile:hover,
+    .mandatory-card:hover {
+      transform: none;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-art .brand {
+    min-width: 0;
+  }
+  .auth-art .brand > div {
+    min-width: 0;
+  }
+  .auth-art .brand small {
+    display: block;
+    max-width: 205px;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .auth-art p {
+    display: none;
+  }
+  .stats,
+  .focus {
+    gap: 10px;
+  }
+  .stat {
+    padding: 14px 12px;
+  }
+  .sv {
+    font-size: 23px;
+  }
+  .stu-dash-welcome .btn,
+  .stu .acard .foot-row .btn,
+  .stu-record-actions .btn,
+  .mandatory-actions .btn {
+    flex: 1 1 auto;
+  }
+  .stu-record-actions,
+  .mandatory-actions {
+    flex-wrap: wrap;
+  }
+  .analytics-student-row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .org-action-menu {
+    flex-wrap: wrap;
+  }
+  .org-action-choices {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .top h1 {
+    font-size: 19px;
+  }
+  .stu > .snav > .brand > span {
+    display: none;
+  }
+  .main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .panel {
+    padding: 14px 10px;
+  }
+}
+
+/* Reduced motion: keep opacity/state feedback, drop spatial movement. */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .page-enter .stats > *,
+  .page-enter .focus > *,
+  .page-enter .acts > *,
+  .page-enter .mandatory-grid > *,
+  .page-enter .stu-record-grid > *,
+  .page-enter .student-account-grid > *,
+  .page-enter .ov-recent-grid > *,
+  .page-enter .gallery > *,
+  .modal-backdrop,
+  .modal-backdrop > *,
+  .toast.fx,
+  .auth-box {
+    animation: none !important;
+  }
+  .side,
+  .side-backdrop,
+  .btn,
+  .ni,
+  .menu-btn {
+    transition: none !important;
+  }
+  .btn:active,
+  .ni:active,
+  .menu-btn:active {
+    transform: none !important;
+  }
+}
+
+@media print {
+  .menu-btn,
+  .side-backdrop,
+  .tabsbar {
+    display: none !important;
+  }
+}

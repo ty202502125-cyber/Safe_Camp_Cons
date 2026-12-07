@@ -265,7 +265,17 @@ export function StudentPage({ d, start }) {
               key={label}
               type="button"
               className={`ni ${page === label ? "on" : ""}`}
-              onClick={() => setPage(label)}
+              onClick={(e) => {
+                setPage(label);
+                e.currentTarget.scrollIntoView({
+                  inline: "center",
+                  block: "nearest",
+                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                    .matches
+                    ? "auto"
+                    : "smooth",
+                });
+              }}
             >
               {label}
             </button>
@@ -289,6 +299,7 @@ export function StudentPage({ d, start }) {
         </button>
       </nav>
       <main className="stu-main">
+        <div className="page-enter" key={page}>
         {page === "Home" && (
           <StudentHomePage
             me={me}
@@ -563,6 +574,7 @@ export function StudentPage({ d, start }) {
             <Profile d={d} />
           </div>
         )}
+        </div>
         {selectedActivity && (
           <ActivityDetails
             activity={selectedActivity}
