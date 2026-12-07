@@ -43,6 +43,7 @@ export default function SuperSchoolEventsBoard({
   organizations,
   me,
   flash,
+  confirm,
   clockNow,
   onPreview,
 }) {
@@ -192,12 +193,12 @@ export default function SuperSchoolEventsBoard({
     );
   }
 
-  function removeEvent(event) {
+  async function removeEvent(event) {
     if (isArchivedActivity(event, academicYears)) return;
     if (
-      !window.confirm(
+      !(await confirm(
         `Delete "${event.title}" and all its student registrations? This cannot be undone.`,
-      )
+      ))
     )
       return;
     setActs(activities.filter((activity) => activity.id !== event.id));

@@ -65,6 +65,7 @@ export function AdminPage({ d, start }) {
     enr,
     setEnr,
     flash,
+    confirm,
     me,
     organizations,
     academicYears,
@@ -178,9 +179,9 @@ export function AdminPage({ d, start }) {
     );
     if (!student) return;
     if (
-      !window.confirm(
+      !(await confirm(
         `Permanently delete ${displayName(student)} (${student.email})? This also removes their enrollment records.`,
-      )
+      ))
     )
       return;
     try {
@@ -378,11 +379,13 @@ export function AdminPage({ d, start }) {
     setForm(null);
     setEditId(null);
   }
-  function remove(a) {
+  async function remove(a) {
     if (isLocked(a))
       return flash("Archived academic years are read-only.", true);
     if (
-      !window.confirm(`Delete “${a.title}”? Enrollments will be removed too.`)
+      !(await confirm(
+        `Delete “${a.title}”? Enrollments will be removed too.`,
+      ))
     )
       return;
     setActs(acts.filter((x) => x.id !== a.id));

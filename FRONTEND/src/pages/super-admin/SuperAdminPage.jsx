@@ -41,6 +41,8 @@ export function SuperAdminPage({ d, start }) {
     enr,
     setEnr,
     flash,
+    confirm,
+    refreshUsers,
     organizations,
     setOrganizations,
     academicYears,
@@ -157,9 +159,9 @@ export function SuperAdminPage({ d, start }) {
   }
   async function archiveAcademicYear(year) {
     if (
-      !window.confirm(
+      !(await confirm(
         `Archive ${year.year}? Its activities become read-only and remain available in Reports.`,
-      )
+      ))
     )
       return;
     await persistAcademicYears(
@@ -193,14 +195,14 @@ export function SuperAdminPage({ d, start }) {
       `Current semester set to ${value}. New activities will use it.`,
     );
   }
-  function assignLegacyPeriods() {
+  async function assignLegacyPeriods() {
     if (!activeYear) return;
     const count = acts.filter((a) => !a.schoolYear).length;
     if (!count) return flash("Every activity already has an academic period.");
     if (
-      !window.confirm(
+      !(await confirm(
         `Assign ${count} older activity ${count === 1 ? "" : "ies"} to ${activeYear.year} (${activeYear.semester})?`,
-      )
+      ))
     )
       return;
     setActs(
@@ -329,13 +331,16 @@ export function SuperAdminPage({ d, start }) {
   }
   async function deleteOrganization(name) {
     if (!organizations.some((org) => org.name === name)) return;
-    const orgAdmins = users.filter(
+    // Use a fresh users list so Admins assigned since this page loaded
+    // are found and deleted with the org instead of being orphaned.
+    const freshUsers = (await refreshUsers().catch(() => null)) || users;
+    const orgAdmins = freshUsers.filter(
       (u) => u.role === "Admin" && u.college === name,
     );
     const warning = orgAdmins.length
       ? ` This also permanently deletes ${orgAdmins.length} Admin account${orgAdmins.length === 1 ? "" : "s"} assigned to it.`
       : "";
-    if (!window.confirm(`Permanently delete ${name}?${warning}`)) return;
+    if (!(await confirm(`Permanently delete ${name}?${warning}`))) return;
     try {
       for (const admin of orgAdmins) await removeUser(admin.id);
       setOrganizations(organizations.filter((org) => org.name !== name));
@@ -381,9 +386,9 @@ export function SuperAdminPage({ d, start }) {
     const account = users.find((u) => u.id === id && u.role === "Admin");
     if (!account) return;
     if (
-      !window.confirm(
+      !(await confirm(
         `Permanently delete ${displayName(account)} (${account.email})? This removes the Admin account.`,
-      )
+      ))
     )
       return;
     try {
@@ -1160,6 +1165,7 @@ export function SuperAdminPage({ d, start }) {
             organizations={organizations}
             me={d.me}
             flash={flash}
+            confirm={confirm}
             clockNow={clockNow}
             onPreview={setPreviewActivity}
           />

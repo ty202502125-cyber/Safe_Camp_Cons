@@ -15,6 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
+import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { reportApi } from "../../services/api.js";
 import MagicBento from "../../components/analytics/MagicBento.jsx";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
@@ -771,7 +772,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
 
           <Panel
             eyebrow="TOP PERFORMERS"
-            title="Top activities"
+            title={<BlurText text="Top activities" />}
             sub="Ranked by verified attendance, then requests. Hours are verified only."
             action={
               <ExportButton
@@ -801,11 +802,19 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                     <th>HOURS</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody key={topActivities.map((r) => r.id ?? r.title).join("|")}>
                   {topActivities.map((row, index) => (
-                    <tr key={row.id ?? `${row.title}-${row.date}`}>
+                    <tr
+                      key={row.id ?? `${row.title}-${row.date}`}
+                      className="rb-row"
+                      style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
+                    >
                       <td>
-                        <span className="report-rank">{index + 1}</span>
+                        <span
+                          className={`report-rank${index === 0 ? " rb-rank-1" : index === 1 ? " rb-rank-2" : index === 2 ? " rb-rank-3" : ""}`}
+                        >
+                          {index + 1}
+                        </span>
                       </td>
                       <td>
                         <strong>{row.title || "Untitled activity"}</strong>
@@ -818,20 +827,37 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       <td>
                         <Badge s={row.status} />
                       </td>
-                      <td>{fmt(row.slots)}</td>
-                      <td>{fmt(row.requested)}</td>
-                      <td>{fmt(row.accepted)}</td>
-                      <td>{fmt(row.attended)}</td>
                       <td>
-                        <strong>{fmt(row.verified)}</strong>
+                        <CountUp value={row.slots} />
+                      </td>
+                      <td>
+                        <CountUp value={row.requested} />
+                      </td>
+                      <td>
+                        <CountUp value={row.accepted} />
+                      </td>
+                      <td>
+                        <CountUp value={row.attended} />
+                      </td>
+                      <td>
+                        <strong>
+                          <CountUp value={row.verified} />
+                        </strong>
                       </td>
                       <td>
                         <span className="report-cell-bar">
                           <MiniBar value={row.attendanceRate} max={100} />
-                          <span>{fmt(row.attendanceRate)}%</span>
+                          <span>
+                            <CountUp
+                              value={row.attendanceRate}
+                              format={(n) => `${Math.round(n)}%`}
+                            />
+                          </span>
                         </span>
                       </td>
-                      <td>{fmt(row.hours)}</td>
+                      <td>
+                        <CountUp value={row.hours} />
+                      </td>
                     </tr>
                   ))}
                   {!topActivities.length && (
@@ -844,7 +870,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
 
           <Panel
             eyebrow="COLLEGE LEADERBOARD"
-            title="College performance"
+            title={<BlurText text="College performance" />}
             sub="Select a row or use the college dropdown to view that college's report."
             action={
               <ExportButton
@@ -870,11 +896,12 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                     <th>REPORT</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody key={byCollege.map((r) => r.college).join("|")}>
                   {byCollege.map((row, index) => (
                     <tr
                       key={row.college}
-                      className="report-click-row"
+                      className="report-click-row rb-row"
+                      style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
                       tabIndex={0}
                       role="button"
                       aria-label={`View report for ${row.college}`}
@@ -887,24 +914,44 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       }}
                     >
                       <td>
-                        <span className="report-rank">{index + 1}</span>
+                        <span
+                          className={`report-rank${index === 0 ? " rb-rank-1" : index === 1 ? " rb-rank-2" : index === 2 ? " rb-rank-3" : ""}`}
+                        >
+                          {index + 1}
+                        </span>
                       </td>
                       <td>
                         <strong>{row.college}</strong>
                       </td>
-                      <td>{fmt(row.students)}</td>
-                      <td>{fmt(row.activeAdmins)}</td>
-                      <td>{fmt(row.activities)}</td>
-                      <td>{fmt(row.requested)}</td>
-                      <td>{fmt(row.accepted)}</td>
-                      <td>{fmt(row.attended)}</td>
                       <td>
-                        <strong>{fmt(row.verified)}</strong>
+                        <CountUp value={row.students} />
+                      </td>
+                      <td>
+                        <CountUp value={row.activeAdmins} />
+                      </td>
+                      <td>
+                        <CountUp value={row.activities} />
+                      </td>
+                      <td>
+                        <CountUp value={row.requested} />
+                      </td>
+                      <td>
+                        <CountUp value={row.accepted} />
+                      </td>
+                      <td>
+                        <CountUp value={row.attended} />
+                      </td>
+                      <td>
+                        <strong>
+                          <CountUp value={row.verified} />
+                        </strong>
                       </td>
                       <td>
                         <span className="report-cell-bar">
                           <MiniBar value={row.hours} max={maxCollegeHours} tone="mini-bar--gold" />
-                          <span>{fmt(row.hours)}</span>
+                          <span>
+                            <CountUp value={row.hours} />
+                          </span>
                         </span>
                       </td>
                       <td>

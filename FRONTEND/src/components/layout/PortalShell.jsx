@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { IMG } from "../../data/appData.js";
 import { Logo, ThemeToggle } from "../common/SharedUi.jsx";
 import { displayName, initials } from "../../utils/appUtils.jsx";
@@ -5,14 +6,43 @@ import { displayName, initials } from "../../utils/appUtils.jsx";
 export function Shell({ d, nav, page, setPage, children }) {
   const u = d.me,
     sa = u.role === "Super Admin";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Lock body scroll while the drawer is open; close with Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  const goTo = (target) => {
+    setPage(target);
+    setMenuOpen(false);
+  };
+
   return (
     <div className="app">
-      <aside className={`side ${sa ? "sa" : ""}`}>
+      <button
+        type="button"
+        className={`side-backdrop${menuOpen ? " show" : ""}`}
+        aria-label="Close menu"
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
+      <aside className={`side${sa ? " sa" : ""}${menuOpen ? " open" : ""}`}>
         <button
           type="button"
           className="brand brand-link"
           aria-label="Go to dashboard"
-          onClick={() => setPage(sa ? "Overview" : "Dashboard")}
+          onClick={() => goTo(sa ? "Overview" : "Dashboard")}
         >
           <Logo />
           <span>
@@ -24,7 +54,7 @@ export function Shell({ d, nav, page, setPage, children }) {
           type="button"
           className="prof profile-link"
           title="Open my profile"
-          onClick={() => setPage("My Profile")}
+          onClick={() => goTo("My Profile")}
         >
           <span className="av">
             {u.avatarData ? (
@@ -45,7 +75,7 @@ export function Shell({ d, nav, page, setPage, children }) {
               key={label}
               type="button"
               className={`ni ${page === label ? "on" : ""}`}
-              onClick={() => setPage(label)}
+              onClick={() => goTo(label)}
             >
               {label}
               {count > 0 && <em>{count}</em>}
@@ -72,7 +102,25 @@ export function Shell({ d, nav, page, setPage, children }) {
       </aside>
       <main className="main">
         <header className="top">
-          <div>
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+          <div className="top-title">
             <div className="bc">
               Campus Serve / {u.role} / {page}
             </div>
@@ -85,7 +133,7 @@ export function Shell({ d, nav, page, setPage, children }) {
               className="av avbtn"
               title="Open my profile"
               aria-label="Open my profile"
-              onClick={() => setPage("My Profile")}
+              onClick={() => goTo("My Profile")}
             >
               {u.avatarData ? (
                 <img src={u.avatarData} alt="" className="av-photo" />
@@ -95,7 +143,9 @@ export function Shell({ d, nav, page, setPage, children }) {
             </button>
           </div>
         </header>
-        {children}
+        <div className="page-enter" key={page}>
+          {children}
+        </div>
         <footer className="foot">
           <span>Campus Serve</span>
           <span>

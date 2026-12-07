@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Hero, IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
+import { IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
 import {
   Badge,
   activityStatus,
@@ -301,29 +301,90 @@ export default function SuperAdminHomePage({
 
   return (
     <>
-      <Hero
-        title="Oversee every service, everywhere."
-        text="Review activity requests, manage academic periods, and follow volunteer impact across WMSU from one place."
-      >
-        <div className="ov-hero-meta">
-          <span className="ov-chip">
-            {activeYear
-              ? `${activeYear.year} · ${activeYear.semester}`
-              : "No active academic period"}
-          </span>
-          <span className="ov-chip ov-chip-alert">
-            {pending.length} awaiting review
-          </span>
+      <section className="ov-hero" aria-label="Overview">
+        <div className="ov-hero-main">
+          <h2>Oversee every service, everywhere.</h2>
+          <p>
+            Review activity requests, manage academic periods, and follow
+            volunteer impact across WMSU from one place.
+          </p>
+          <div className="ov-hero-meta">
+            <span className="ov-meta-item">
+              <i className="ov-meta-dot" aria-hidden="true" />
+              {activeYear
+                ? `${activeYear.year} · ${activeYear.semester}`
+                : "No active academic period"}
+            </span>
+            <span className="ov-meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="ov-meta-item">
+              <i
+                className={`ov-meta-dot${pending.length ? " is-alert" : ""}`}
+                aria-hidden="true"
+              />
+              <span>
+                <strong>{pending.length}</strong> awaiting review
+              </span>
+            </span>
+          </div>
+          <div className="ov-hero-actions">
+            <button
+              type="button"
+              className="btn sm"
+              onClick={() => onNavigate("Approvals")}
+            >
+              Review requests
+            </button>
+            <button
+              type="button"
+              className="btn out sm"
+              onClick={() => onNavigate("Reports & Analytics")}
+            >
+              Open analytics
+            </button>
+          </div>
         </div>
-        <div className="ov-hero-actions">
-          <button type="button" className="btn sm" onClick={() => onNavigate("Approvals")}>
-            Review requests
-          </button>
-          <button type="button" className="btn out sm" onClick={() => onNavigate("Reports & Analytics")}>
-            Open analytics
+        <div className="ov-hero-queue">
+          <div className="ov-queue-head">
+            <h3>Awaiting approval</h3>
+            <span className="ov-queue-count">{pending.length}</span>
+          </div>
+          {pending.length ? (
+            <ul className="ov-queue-list">
+              {pending.slice(0, 3).map((activity) => {
+                const owner = users.find((user) => user.id === activity.by);
+                return (
+                  <li key={activity.id}>
+                    <button
+                      type="button"
+                      className="ov-queue-item"
+                      onClick={() => onNavigate("Approvals")}
+                    >
+                      <span className="ov-queue-title">{activity.title}</span>
+                      <span className="ov-queue-sub">
+                        {owner?.college || activity.category || "Office not set"}{" "}
+                        · {fmtDate(activity.date)}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="ov-queue-empty">
+              No pending requests. You’re all caught up.
+            </p>
+          )}
+          <button
+            type="button"
+            className="tb ov-queue-all"
+            onClick={() => onNavigate("Approvals")}
+          >
+            Open approvals
           </button>
         </div>
-      </Hero>
+      </section>
 
       <MagicBento className="ov-highlights magic-bento--overview" aria-label="Key highlights">
         <Highlight
