@@ -8315,15 +8315,6 @@ small,
 .btn:active {
   transform: scale(0.97);
 }
-.ni {
-  transition:
-    background 0.18s,
-    color 0.18s,
-    transform 0.12s;
-}
-.ni:active {
-  transform: scale(0.98);
-}
 ::selection {
   background: rgba(215, 25, 63, 0.28);
 }
@@ -8373,7 +8364,7 @@ small,
     z-index: 70;
     padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
     transform: translateX(-105%);
-    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     box-shadow: 12px 0 40px rgba(22, 9, 13, 0.28);
     overscroll-behavior: contain;
   }
@@ -8390,7 +8381,7 @@ small,
     background: rgba(22, 9, 13, 0.52);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.24s ease-out;
+    transition: opacity 0.3s ease-out;
   }
   .side-backdrop.show {
     opacity: 1;
@@ -8819,6 +8810,87 @@ small,
   }
 }
 
+/* Mobile nav-bar animation only. Everything in this block is scoped to
+   <=760px, so desktop/website nav animation is unchanged. */
+@media (max-width: 760px) {
+  @keyframes cs-nav-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes cs-nav-bar-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  @keyframes cs-nav-pop {
+    from {
+      opacity: 0.55;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Nav item feedback (mobile only; desktop .ni transitions unchanged) */
+  .side .ni,
+  .stu > .snav .ni {
+    transition:
+      background 0.18s,
+      color 0.18s,
+      transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .side .ni:active,
+  .stu > .snav .ni:active {
+    transform: scale(0.95);
+  }
+  .menu-btn {
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Drawer opens: items stagger in from the left (capped at ~0.24s). */
+  .side.open .ni {
+    animation: cs-nav-item-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .side.open .nav > *:nth-child(3) {
+    animation-delay: 0.04s;
+  }
+  .side.open .nav > *:nth-child(4) {
+    animation-delay: 0.08s;
+  }
+  .side.open .nav > *:nth-child(5) {
+    animation-delay: 0.12s;
+  }
+  .side.open .nav > *:nth-child(6) {
+    animation-delay: 0.16s;
+  }
+  .side.open .nav > *:nth-child(7) {
+    animation-delay: 0.2s;
+  }
+  .side.open .nav > *:nth-child(n + 8) {
+    animation-delay: 0.24s;
+  }
+
+  /* Student bottom bar slides up once on mount; the newly active tab
+     pops so the destination is obvious under the thumb. */
+  .stu > .snav > .tabsbar {
+    animation: cs-nav-bar-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .stu > .snav .ni.on {
+    animation: cs-nav-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
 /* Reduced motion: keep opacity/state feedback, drop spatial movement. */
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
@@ -8833,7 +8905,10 @@ small,
   .modal-backdrop,
   .modal-backdrop > *,
   .toast.fx,
-  .auth-box {
+  .auth-box,
+  .side.open .ni,
+  .stu > .snav > .tabsbar,
+  .stu > .snav .ni.on {
     animation: none !important;
   }
   .side,
