@@ -213,7 +213,7 @@ export function SuperAdminPage({ d, start }) {
     const alphabet =
       "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     try {
-      const randomBytes = new Uint8Array(32);
+      const randomBytes = new Uint8Array(10);
       window.crypto.getRandomValues(randomBytes);
       setTemporaryPassword(
         Array.from(randomBytes, (byte) => alphabet[byte & 63]).join(""),
@@ -767,7 +767,7 @@ export function SuperAdminPage({ d, start }) {
         <Panel
           eyebrow="SUPER ADMIN CONSOLE"
           title="Admin accounts"
-          sub="Each college or office can have one Admin account. The Students column shows how many students are registered under that Admin’s college or office. A random temporary password is shown here once and emailed to the Admin, who must change it at first sign-in. Deactivating suspends access but keeps the organization assigned; deleting the account makes it available again."
+          sub="Each college or office can have one Admin account. The Students column shows how many students are registered under that Admin’s college or office. A random 10-character temporary password is shown here once and emailed to the Admin (email address and password only, no link), who logs in and is redirected to the sign-up page to change it at first sign-in. Deactivating suspends access but keeps the organization assigned; deleting the account makes it available again."
         >
           <form className="form" onSubmit={addAdmin}>
             <label>
@@ -821,8 +821,8 @@ export function SuperAdminPage({ d, start }) {
               />
             </label>
             <p className="sub w">
-              Generate a strong temporary password, then send it to the Admin’s
-              email. They must change it at first sign-in.
+              Generate a 10-character temporary password, then send it to the
+              Admin’s email. They must change it at first sign-in.
             </p>
             <label className="w">
               Temporary password

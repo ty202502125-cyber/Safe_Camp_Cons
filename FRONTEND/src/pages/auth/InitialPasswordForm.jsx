@@ -72,14 +72,14 @@ export default function InitialPasswordForm({ d }) {
     }
   }
 
+  // Rendered inside the AuthScreen sign-up tab: pre-created Admin accounts
+  // are redirected there on first login to finish setting up their password.
   return (
-    <div className="auth">
-      <section className="auth-side" style={{ gridColumn: "1 / -1" }}>
-        <div className="card auth-box">
+    <>
           <h2>Set your new password</h2>
           <p className="sub">
-            Your account was created with a temporary password. Change it to
-            continue to Campus Serve.
+            Your Admin account was created for you with a temporary password.
+            Set your new password here to continue to Campus Serve.
           </p>
           <form className="f" onSubmit={submit}>
             <PasswordField
@@ -110,8 +110,6 @@ export default function InitialPasswordForm({ d }) {
           <button type="button" className="tb" onClick={d.logout}>
             Log out
           </button>
-        </div>
-      </section>
-    </div>
+    </>
   );
 }

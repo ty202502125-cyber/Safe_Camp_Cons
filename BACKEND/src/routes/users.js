@@ -28,14 +28,13 @@ const validText = (value, max = 254) =>
   typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
 
 function adminPasswordEmail(user, password) {
-  const appUrl =
-    process.env.FRONTEND_URL ||
-    process.env.CLIENT_ORIGIN?.split(",")[0]?.trim() ||
-    "http://localhost:5173";
+  // No link/URL in the email by design: the Admin opens Campus Serve manually,
+  // logs in with the credentials below, and is redirected to the sign-up page
+  // (AuthScreen "register" view) to set a new password there.
   return {
     to: user.email,
     subject: "Your Campus Serve Admin account",
-    text: `Hello ${user.first},\n\nA Campus Serve Admin account has been created for ${user.college}.\n\nSign in at ${appUrl} with this email address and temporary password:\n\nEmail: ${user.email}\nTemporary password: ${password}\n\nYou will be required to change this password before using the portal. Do not share this email or password.\n`,
+    text: `Hello ${user.first},\n\nA Campus Serve Admin account has been created for ${user.college}.\n\nEmail: ${user.email}\nTemporary password: ${password}\n\nOpen Campus Serve and log in with this email and temporary password. You will be redirected to the sign-up page to set your new password before using the portal. Do not share this email or password.\n`,
   };
 }
 

@@ -3,9 +3,14 @@ import { IMG } from "../../data/appData.js";
 import { Logo, ThemeToggle } from "../../components/common/SharedUi.jsx";
 import LoginForm from "./LoginForm.jsx";
 import RegisterForm from "./RegisterForm.jsx";
+import InitialPasswordForm from "./InitialPasswordForm.jsx";
 
-export function AuthScreen({ d }) {
-  const [view, setView] = useState("login");
+export function AuthScreen({ d, startView }) {
+  // Pre-created accounts that must change their temporary password are
+  // redirected to the sign-up page (register tab) on first login; App.jsx
+  // passes startView="register" with a distinct key so a fresh mount picks
+  // it up as the initial tab.
+  const [view, setView] = useState(startView || "login");
   const studentColleges = d.eligibleColleges;
 
   return (
@@ -74,6 +79,11 @@ export function AuthScreen({ d }) {
           </div>
           {view === "login" ? (
             <LoginForm d={d} />
+          ) : d.me?.mustChangePassword ? (
+            // Sign-up tab doubles as the first-login setup screen for
+            // Super-Admin-created Admins: the student form would reject
+            // their email as already registered.
+            <InitialPasswordForm d={d} />
           ) : (
             <RegisterForm d={d} studentColleges={studentColleges} />
           )}

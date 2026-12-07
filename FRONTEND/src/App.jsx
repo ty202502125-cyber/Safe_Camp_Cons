@@ -10,7 +10,6 @@ import {
 import SuperAdminPage from "./pages/super-admin/SuperAdminPage.jsx";
 import AdminPage from "./pages/admin/AdminPage.jsx";
 import StudentPage from "./pages/student/StudentPage.jsx";
-import InitialPasswordForm from "./pages/auth/InitialPasswordForm.jsx";
 import { authApi, userApi } from "./services/api.js";
 
 const EMPTY_ACADEMIC_YEARS = [];
@@ -200,7 +199,9 @@ export default function App() {
       {!me ? (
         <AuthScreen d={appData} />
       ) : me.mustChangePassword ? (
-        <InitialPasswordForm d={appData} />
+        // New Admins log in with the emailed temporary password and are
+        // redirected to the sign-up page to set their new password there.
+        <AuthScreen key="admin-signup-setup" d={appData} startView="register" />
       ) : me.role === "Super Admin" ? (
         <SuperAdminPage d={appData} />
       ) : me.role === "Admin" ? (
