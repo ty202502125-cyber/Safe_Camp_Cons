@@ -21,6 +21,7 @@ import {
   initials,
   timeRange,
 } from "../../shared/appCommon.jsx";
+import MagicBento, { MagicBentoCard } from "../../components/analytics/MagicBento.jsx";
 
 export default function AdminHomePage({
   me,
@@ -162,6 +163,21 @@ export default function AdminHomePage({
     </div>
   );
 
+  const AdminChartTooltip = ({ active, payload, label }) => {
+    if (!active || !payload?.length) return null;
+    return (
+      <div className="admin-chart-tooltip">
+        {label && <strong>{label}</strong>}
+        {payload.map((entry) => (
+          <div key={entry.dataKey || entry.name}>
+            <span><i style={{ background: entry.color || entry.fill }} />{entry.name || entry.dataKey}</span>
+            <b>{entry.value}</b>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   return (
     <>
       <section className="admin-dash-welcome">
@@ -178,23 +194,24 @@ export default function AdminHomePage({
         </button>
       </section>
 
-      <div className="admin-dash-stats">
-        {stats.map((item) => (
-          <article className={`admin-dash-stat ${item.key}`} key={item.key}>
-            <b>{item.value}</b>
-            <span>{item.label}</span>
-            <small>{item.detail}</small>
-          </article>
-        ))}
-      </div>
+      <MagicBento
+        className="magic-bento--admin"
+        items={stats.map((item) => ({
+          label: item.label,
+          value: item.value,
+          hint: item.detail,
+          visual: item.key === "hours" || item.key === "requests" ? "bars" : item.key === "pending-activities" ? "funnel" : "chart",
+          tone: item.key === "verified" ? "ok" : item.key === "hours" ? "gold" : "rose",
+        }))}
+      />
 
       <Panel
         eyebrow="DEPARTMENT ANALYTICS"
         title="Students & attendance"
         sub={`A quick view of ${me.college} volunteers in your activities.`}
       >
-        <div className="admin-dash-analytics">
-          <article className="admin-dash-chart-card">
+        <MagicBento className="magic-bento--analytics">
+          <MagicBentoCard className="admin-dash-chart-card" tone="ok">
             <div className="admin-dash-chart-head">
               <h3>Student status</h3>
               <span>{students.length} students</span>
@@ -216,7 +233,7 @@ export default function AdminHomePage({
                           <Cell key={entry.name} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip content={<AdminChartTooltip />} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -225,9 +242,9 @@ export default function AdminHomePage({
             ) : (
               <p className="admin-dash-empty">No students in this college yet.</p>
             )}
-          </article>
+          </MagicBentoCard>
 
-          <article className="admin-dash-chart-card">
+          <MagicBentoCard className="admin-dash-chart-card" tone="rose">
             <div className="admin-dash-chart-head">
               <h3>Activity participation</h3>
               <span>{acceptedRows.length} accepted</span>
@@ -240,7 +257,7 @@ export default function AdminHomePage({
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                      <Tooltip />
+                      <Tooltip content={<AdminChartTooltip />} />
                       <Bar dataKey="Accepted" fill="#b5122b" radius={[5, 5, 0, 0]} />
                       <Bar dataKey="Attended" fill="#d97706" radius={[5, 5, 0, 0]} />
                       <Bar dataKey="Verified" fill="#177b4b" radius={[5, 5, 0, 0]} />
@@ -258,9 +275,9 @@ export default function AdminHomePage({
             ) : (
               <p className="admin-dash-empty">No accepted participants yet.</p>
             )}
-          </article>
+          </MagicBentoCard>
 
-          <article className="admin-dash-chart-card">
+          <MagicBentoCard className="admin-dash-chart-card" tone="gold">
             <div className="admin-dash-chart-head">
               <h3>Request pipeline</h3>
               <span>{myEnrollments.length} total</span>
@@ -273,7 +290,7 @@ export default function AdminHomePage({
                       <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                       <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10 }} />
                       <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 10 }} />
-                      <Tooltip />
+                      <Tooltip content={<AdminChartTooltip />} />
                       <Bar dataKey="value" radius={[0, 5, 5, 0]}>
                         {requestData.map((item) => (
                           <Cell key={item.name} fill={item.color} />
@@ -287,9 +304,9 @@ export default function AdminHomePage({
             ) : (
               <p className="admin-dash-empty">No student requests yet.</p>
             )}
-          </article>
+          </MagicBentoCard>
 
-          <article className="admin-dash-chart-card">
+          <MagicBentoCard className="admin-dash-chart-card" tone="ok">
             <div className="admin-dash-chart-head">
               <h3>Verified hours by activity</h3>
               <span>{verifiedHours} hours</span>
@@ -301,7 +318,7 @@ export default function AdminHomePage({
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                    <Tooltip />
+                    <Tooltip content={<AdminChartTooltip />} />
                     <Bar dataKey="Hours" fill="#701426" radius={[5, 5, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -309,10 +326,11 @@ export default function AdminHomePage({
             ) : (
               <p className="admin-dash-empty">No verified hours yet.</p>
             )}
-          </article>
-        </div>
+          </MagicBentoCard>
+        </MagicBento>
 
-        <div className="admin-dash-top">
+        <MagicBento className="magic-bento--analytics-single">
+          <MagicBentoCard className="admin-dash-top" tone="muted">
           <div className="admin-dash-section-head">
             <h3>Most active students</h3>
             <span>Top 5 by verified hours</span>
@@ -349,7 +367,8 @@ export default function AdminHomePage({
               students here.
             </p>
           )}
-        </div>
+          </MagicBentoCard>
+        </MagicBento>
       </Panel>
 
       <Panel

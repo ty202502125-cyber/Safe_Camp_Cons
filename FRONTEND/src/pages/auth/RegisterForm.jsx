@@ -1,4 +1,5 @@
 import { useState } from "react";
+import GlideSelect from "../../components/common/GlideSelect.jsx";
 
 export default function RegisterForm({ d, studentColleges }) {
   const [error, setError] = useState("");
@@ -123,21 +124,15 @@ export default function RegisterForm({ d, studentColleges }) {
         </label>
         <label className="w">
           College
-          <select
+          <GlideSelect
             name="college"
             defaultValue=""
+            placeholder={studentColleges.length ? "Select your college" : "No colleges have an active Admin yet"}
             required
             disabled={!studentColleges.length}
-          >
-            <option value="">
-              {studentColleges.length
-                ? "Select your college"
-                : "No colleges have an active Admin yet"}
-            </option>
-            {studentColleges.map((college) => (
-              <option key={college}>{college}</option>
-            ))}
-          </select>
+            options={[{ value: "", label: studentColleges.length ? "Select your college" : "No colleges have an active Admin yet" }, ...studentColleges.map((value) => ({ value, label: value }))]}
+            ariaLabel="College"
+          />
         </label>
         <label>
           Password

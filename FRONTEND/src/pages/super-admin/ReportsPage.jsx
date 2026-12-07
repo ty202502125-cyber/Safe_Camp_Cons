@@ -16,6 +16,8 @@ import {
 } from "recharts";
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { reportApi } from "../../services/api.js";
+import MagicBento from "../../components/analytics/MagicBento.jsx";
+import GlideSelect from "../../components/common/GlideSelect.jsx";
 
 const EMPTY_FILTERS = {
   from: "",
@@ -322,14 +324,15 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
   }
 
   const kpiCards = [
-    { label: "Students", value: fmt(kpis.students), hint: "Active registered students", tone: "rose" },
-    { label: "Active admins", value: fmt(kpis.activeAdmins), hint: "Admin / Super Admin accounts", tone: "rose" },
-    { label: "Activities", value: fmt(kpis.activities), hint: "Within the selected filters", tone: "rose" },
+    { label: "Students", value: fmt(kpis.students), hint: "Active registered students", tone: "rose", visual: "chart" },
+    { label: "Active admins", value: fmt(kpis.activeAdmins), hint: "Admin / Super Admin accounts", tone: "rose", visual: "bars" },
+    { label: "Activities", value: fmt(kpis.activities), hint: "Within the selected filters", tone: "rose", visual: "chart" },
     {
       label: "Requested",
       value: fmt(kpis.requested),
       hint: "Enrollment requests",
       tone: "rose",
+      visual: "funnel",
       progress: num(kpis.requested) > 0 ? 100 : 0,
     },
     {
@@ -337,6 +340,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
       value: fmt(kpis.accepted),
       hint: "Approved enrollments",
       tone: "gold",
+      visual: "bars",
       progress: pct(kpis.accepted, kpis.requested),
     },
     {
@@ -344,6 +348,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
       value: fmt(kpis.attended),
       hint: "Marked as attended",
       tone: "gold",
+      visual: "bars",
       progress: pct(kpis.attended, kpis.requested),
     },
     {
@@ -352,6 +357,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
       hint: "Admin-verified attendance",
       tone: "ok",
       feature: true,
+      visual: "chart",
       progress: pct(kpis.verified, kpis.requested),
     },
     {
@@ -359,13 +365,15 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
       value: fmt(kpis.hours),
       hint: `Hours = verified only · submitted ${fmt(kpis.submittedHours)}`,
       tone: "ok",
+      visual: "bars",
     },
-    { label: "Pending", value: fmt(kpis.pending), hint: "Awaiting an admin decision", tone: "muted" },
+    { label: "Pending", value: fmt(kpis.pending), hint: "Awaiting an admin decision", tone: "muted", visual: "funnel" },
     {
       label: "Completion rate",
       value: `${fmt(kpis.completionRate)}%`,
       hint: "Completed / activities",
       tone: "ok",
+      visual: "chart",
     },
   ];
 
@@ -379,18 +387,13 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           <div className="report-scope-inline">
             <label>
               College
-              <select
+              <GlideSelect
                 value={college}
-                onChange={(event) => drillInto(event.target.value)}
+                onChange={(value) => drillInto(value)}
                 disabled={Boolean(collegeError)}
-              >
-                <option value="">All colleges (university)</option>
-                {colleges.map((row) => (
-                  <option key={row.college} value={row.college}>
-                    {row.college}
-                  </option>
-                ))}
-              </select>
+                ariaLabel="College scope"
+                options={[{ value: "", label: "All colleges (university)" }, ...colleges.map((row) => ({ value: row.college, label: row.college }))]}
+              />
             </label>
             {college && (
               <button
@@ -423,43 +426,39 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           </label>
           <label>
             Category
-            <select
+            <GlideSelect
               value={draft.category}
-              onChange={(event) => updateDraft("category", event.target.value)}
-            >
-              <option value="">All categories</option>
-              <OptionList values={CATEGORY_OPTIONS} selected={draft.category} />
-            </select>
+              onChange={(value) => updateDraft("category", value)}
+              ariaLabel="Category"
+              options={[{ value: "", label: "All categories" }, ...CATEGORY_OPTIONS.map((value) => ({ value, label: value }))]}
+            />
           </label>
           <label>
             Status
-            <select
+            <GlideSelect
               value={draft.status}
-              onChange={(event) => updateDraft("status", event.target.value)}
-            >
-              <option value="">All statuses</option>
-              <OptionList values={STATUS_OPTIONS} selected={draft.status} />
-            </select>
+              onChange={(value) => updateDraft("status", value)}
+              ariaLabel="Status"
+              options={[{ value: "", label: "All statuses" }, ...STATUS_OPTIONS.map((value) => ({ value, label: value }))]}
+            />
           </label>
           <label>
             Semester
-            <select
+            <GlideSelect
               value={draft.semester}
-              onChange={(event) => updateDraft("semester", event.target.value)}
-            >
-              <option value="">All semesters</option>
-              <OptionList values={SEMESTER_OPTIONS} selected={draft.semester} />
-            </select>
+              onChange={(value) => updateDraft("semester", value)}
+              ariaLabel="Semester"
+              options={[{ value: "", label: "All semesters" }, ...SEMESTER_OPTIONS.map((value) => ({ value, label: value }))]}
+            />
           </label>
           <label>
             School year
-            <select
+            <GlideSelect
               value={draft.schoolYear}
-              onChange={(event) => updateDraft("schoolYear", event.target.value)}
-            >
-              <option value="">All school years</option>
-              <OptionList values={schoolYearOptions} selected={draft.schoolYear} />
-            </select>
+              onChange={(value) => updateDraft("schoolYear", value)}
+              ariaLabel="School year"
+              options={[{ value: "", label: "All school years" }, ...schoolYearOptions.map((value) => ({ value, label: value }))]}
+            />
           </label>
           <label>
             As of (optional)
@@ -538,26 +537,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
 
       {!error && report && (
         <>
-          <div className="stats report-stats">
-            {kpiCards.map((card) => (
-              <div
-                className={`card stat report-stat report-stat--${card.tone}${
-                  card.feature ? " report-stat--feature" : ""
-                }`}
-                key={card.label}
-              >
-                <span className="st">
-                  <i className="report-dot" />
-                  {card.label}
-                </span>
-                <div className="sv">{card.value}</div>
-                <small className="sd">{card.hint}</small>
-                {card.progress != null && (
-                  <MiniBar value={card.progress} max={100} />
-                )}
-              </div>
-            ))}
-          </div>
+          <MagicBento items={kpiCards} />
 
           <Panel
             className="report-notes-panel"

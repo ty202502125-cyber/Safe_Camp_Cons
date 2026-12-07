@@ -35,6 +35,7 @@ import {
   Shell,
   Profile,
 } from "../../shared/appCommon.jsx";
+import GlideSelect from "../../components/common/GlideSelect.jsx";
 import { MemoPreview } from "../../components/common/MemoPreview.jsx";
 
 const blank = {
@@ -678,11 +679,12 @@ export function AdminPage({ d, start }) {
               )}
               <label>
                 Category
-                <select value={form.category} onChange={setF("category")}>
-                  {CATEGORIES.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
+                <GlideSelect
+                  value={form.category}
+                  onChange={(value) => setF("category")({ target: { value } })}
+                  ariaLabel="Activity category"
+                  options={CATEGORIES.map((value) => ({ value, label: value }))}
+                />
               </label>
               <label>
                 Location

@@ -19,6 +19,7 @@ import {
   ActivityDetails,
 } from "../../shared/appCommon.jsx";
 import api from "../../services/api.js";
+import GlideSelect from "../../components/common/GlideSelect.jsx";
 
 const ReportsPage = lazy(() => import("./ReportsPage.jsx"));
 const isoNow = () => new Date().toISOString();
@@ -476,13 +477,12 @@ export function SuperAdminPage({ d, start }) {
               {activeYear && (
                 <label>
                   Current semester
-                  <select
+                  <GlideSelect
                     value={activeYear.semester}
-                    onChange={(e) => changeSemester(e.target.value)}
-                  >
-                    <option>1st Semester</option>
-                    <option>2nd Semester</option>
-                  </select>
+                    onChange={(value) => changeSemester(value)}
+                    ariaLabel="Current semester"
+                    options={["1st Semester", "2nd Semester"]}
+                  />
                 </label>
               )}
             </div>
@@ -500,15 +500,12 @@ export function SuperAdminPage({ d, start }) {
               </label>
               <label>
                 Semester
-                <select
+                <GlideSelect
                   value={yearForm.semester}
-                  onChange={(e) =>
-                    setYearForm({ ...yearForm, semester: e.target.value })
-                  }
-                >
-                  <option>1st Semester</option>
-                  <option>2nd Semester</option>
-                </select>
+                  onChange={(value) => setYearForm({ ...yearForm, semester: value })}
+                  ariaLabel="Semester"
+                  options={["1st Semester", "2nd Semester"]}
+                />
               </label>
               <button className="btn sm" type="submit">
                 {activeYear ? "Set new active year" : "Set active year"}
@@ -609,10 +606,7 @@ export function SuperAdminPage({ d, start }) {
             </label>
             <label>
               Organization type
-              <select name="type" defaultValue="College">
-                <option>College</option>
-                <option>Office</option>
-              </select>
+              <GlideSelect name="type" defaultValue="College" ariaLabel="Organization type" options={["College", "Office"]} />
             </label>
             <button className="btn sm" type="submit">
               {" "}
@@ -785,11 +779,14 @@ export function SuperAdminPage({ d, start }) {
             </label>
             <label className="w">
               Assigned college or office
-              <select
+              <GlideSelect
                 name="organization"
                 defaultValue=""
+                placeholder="Select an organization"
                 required
                 disabled={!availableOrganizations.length}
+                ariaLabel="Assigned college or office"
+                options={availableOrganizations.map((org) => ({ value: org.name, label: `${org.name} · ${org.type}` }))}
               >
                 <option value="">
                   {availableOrganizations.length
@@ -801,7 +798,7 @@ export function SuperAdminPage({ d, start }) {
                     {org.name} · {org.type}
                   </option>
                 ))}
-              </select>
+              </GlideSelect>
               {!availableOrganizations.length && (
                 <small>
                   Add a new college or office, or delete an Admin account to

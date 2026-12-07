@@ -11,6 +11,7 @@ import {
   registrationState,
 } from "../../utils/appUtils.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
+import MagicBento, { MagicBentoCard } from "../../components/analytics/MagicBento.jsx";
 
 const MONTHS = (() => {
   const now = new Date();
@@ -30,7 +31,7 @@ const monthKey = (value) =>
 
 function Highlight({ label, value, detail, tone = "mute", progress }) {
   return (
-    <article className={`card ov-highlight ov-${tone}`}>
+    <MagicBentoCard className={`ov-highlight ov-${tone}`} tone={tone === "mute" ? "muted" : tone}>
       <span className="ov-highlight-label">{label}</span>
       <strong className="ov-highlight-value">{value}</strong>
       <span className="ov-highlight-detail">{detail}</span>
@@ -39,7 +40,7 @@ function Highlight({ label, value, detail, tone = "mute", progress }) {
           <i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
         </div>
       )}
-    </article>
+    </MagicBentoCard>
   );
 }
 
@@ -318,7 +319,7 @@ export default function SuperAdminHomePage({
         </div>
       </Hero>
 
-      <section className="ov-highlights" aria-label="Key highlights">
+      <MagicBento className="ov-highlights magic-bento--overview" aria-label="Key highlights">
         <Highlight
           label="Pending approvals"
           value={pending.length}
@@ -345,7 +346,7 @@ export default function SuperAdminHomePage({
           tone="mute"
           progress={pct(mandatoryDone, mandatoryEnrollments.length)}
         />
-      </section>
+      </MagicBento>
 
       <div className="ov-grid">
         <Panel
