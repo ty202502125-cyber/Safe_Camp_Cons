@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { IMG } from "../../data/appData.js";
+﻿import { useState } from "react";
+import wmsuCampus from "../../assets/wmsu-campus.jpg";
 import { Logo, ThemeToggle } from "../../components/common/SharedUi.jsx";
 import LoginForm from "./LoginForm.jsx";
 import RegisterForm from "./RegisterForm.jsx";
@@ -11,24 +11,28 @@ export function AuthScreen({ d }) {
   return (
     <div className="auth">
       <section className="auth-art photo">
-        <div className="brand">
-          <Logo />
-          <div>
-            <b>Campus Serve</b>
-            <small>Western Mindanao State University · Zamboanga City</small>
+        <div className="auth-art-top">
+          <div className="brand">
+            <Logo />
+            <div>
+              <b>Campus Serve</b>
+              <small>Western Mindanao State University • Zamboanga City</small>
+            </div>
           </div>
+          <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
         </div>
-        <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
-        <div>
+
+        <div className="auth-art-copy">
+          <p className="auth-kicker">WMSU Community Service Platform</p>
           <h1>
-            Serve. Log hours.
+            Serve with purpose.
             <br />
-            Make an impact.
+            Grow with your community.
           </h1>
           <p>
-            Campus Serve connects students with meaningful campus and community
-            service. Discover opportunities, coordinate with activity
-            organizers, and build a verified record of service.
+            Campus Serve connects WMSU students with meaningful campus and
+            community service. Discover opportunities, track verified hours, and
+            build a record of impact in a greener, more connected campus.
           </p>
           <div className="landing-points">
             <span>Discover approved opportunities</span>
@@ -36,19 +40,16 @@ export function AuthScreen({ d }) {
             <span>Earn certificates after verified completion</span>
           </div>
         </div>
-        <div className="landing-gallery" aria-label="Campus and service photos">
-          {[
-            [IMG.campus, "Campus life"],
-            [IMG.volunteer, "Community outreach"],
-            [IMG.environment, "Green initiatives"],
-          ].map(([image, label]) => (
-            <div
-              key={label}
-              style={{ backgroundImage: `url(${image})` }}
-              aria-label={label}
-            />
-          ))}
-        </div>
+
+        <figure className="campus-feature">
+          <img src={wmsuCampus} alt="WMSU academic hall with columns, palm trees, and green lawn" />
+          <figcaption>
+            <span className="campus-feature-label">WMSU Campus Environment</span>
+            <strong>A greener campus built for learning, service, and community.</strong>
+            <small>Main Campus, Zamboanga City</small>
+          </figcaption>
+        </figure>
+
         <small className="auth-tagline">
           A Smart Research University by 2040
         </small>
@@ -56,6 +57,9 @@ export function AuthScreen({ d }) {
 
       <section className="auth-side">
         <div className="card auth-box">
+          <div className="auth-box-head">
+            <p className="auth-box-kicker">Welcome to Campus Serve</p>
+          </div>
           <div className="tabs">
             <button
               type="button"

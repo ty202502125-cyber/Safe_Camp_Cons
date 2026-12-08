@@ -98,15 +98,15 @@ export default function RegisterForm({ d, studentColleges }) {
       <form className="f" onSubmit={register}>
         <label>
           Last name
-          <input name="last" required />
+          <input name="last" required placeholder="Dela Cruz" autoComplete="family-name" />
         </label>
         <label>
           First name
-          <input name="first" required />
+          <input name="first" required placeholder="Juan" autoComplete="given-name" />
         </label>
         <label>
           Middle initial
-          <input name="mi"  placeholder="Middle initial" />
+          <input name="mi" placeholder="M." maxLength={3} />
         </label>
         <label>
           ID number
@@ -119,6 +119,7 @@ export default function RegisterForm({ d, studentColleges }) {
             type="email"
             required
             placeholder="name@wmsu.edu.ph"
+            autoComplete="email"
           />
         </label>
         <label className="w">
@@ -207,9 +208,12 @@ export default function RegisterForm({ d, studentColleges }) {
             </button>
           </div>
         </label>
+          <p className="form-note w" style={{ gridColumn: "1 / -1", margin: "2px 0 0", fontSize: 11, color: "var(--muted)", lineHeight: 1.6 }}>
+            Use your official WMSU email. Your password must be at least 8 characters.
+          </p>
           {error && <div className="err">{error}</div>}
-          <button className="btn full" style={{ gridColumn: "1 / -1" }} disabled={busy}>
-            {busy ? "Sending code…" : "Send verification code"}
+          <button className="btn full" style={{ gridColumn: "1 / -1", marginTop: 4 }} disabled={busy}>
+            {busy ? "Sending code..." : "Send verification code"}
           </button>
         </form>
         </>
@@ -237,8 +241,8 @@ export default function RegisterForm({ d, studentColleges }) {
               />
             </label>
             {error && <div className="err">{error}</div>}
-            <button className="btn full" style={{ gridColumn: "1 / -1" }} disabled={busy}>
-              {busy ? "Verifying…" : "Verify & create account"}
+            <button className="btn full" style={{ gridColumn: "1 / -1", marginTop: 4 }} disabled={busy}>
+              {busy ? "Verifying..." : "Verify & create account"}
             </button>
             <button type="button" className="tb" onClick={resendCode} disabled={busy}>
               Resend code

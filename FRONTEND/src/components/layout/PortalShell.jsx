@@ -1,12 +1,38 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { IMG } from "../../data/appData.js";
 import { Logo, ThemeToggle } from "../common/SharedUi.jsx";
 import { displayName, initials } from "../../utils/appUtils.jsx";
+
+const navKey = (label) =>
+  label
+    .split(/\s+/)
+    .filter((w) => /[A-Za-z0-9]/.test(w[0] || ""))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
 
 export function Shell({ d, nav, page, setPage, children }) {
   const u = d.me,
     sa = u.role === "Super Admin";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("campusserve:side-collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const navRef = useRef(null);
+  const [indicator, setIndicator] = useState({ top: 0, height: 0, ready: false });
+
+  // Remember the desktop collapse preference across visits.
+  useEffect(() => {
+    try {
+      localStorage.setItem("campusserve:side-collapsed", collapsed ? "1" : "0");
+    } catch {
+      /* storage unavailable */
+    }
+  }, [collapsed]);
 
   // Lock body scroll while the drawer is open; close with Escape.
   useEffect(() => {
@@ -22,6 +48,32 @@ export function Shell({ d, nav, page, setPage, children }) {
       window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
+
+  // Super Admin: sliding active indicator for the sidebar nav.
+  useEffect(() => {
+    if (!sa) return;
+    const navEl = navRef.current;
+    if (!navEl) return;
+
+    const sync = () => {
+      const active = navEl.querySelector(".ni.on");
+      if (!active) {
+        setIndicator((s) => ({ ...s, ready: false }));
+        return;
+      }
+      const navRect = navEl.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      setIndicator({
+        top: rect.top - navRect.top,
+        height: rect.height,
+        ready: true,
+      });
+    };
+
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, [sa, page, menuOpen, nav, collapsed]);
 
   const goTo = (target) => {
     setPage(target);
@@ -39,7 +91,9 @@ export function Shell({ d, nav, page, setPage, children }) {
         tabIndex={menuOpen ? 0 : -1}
         onClick={() => setMenuOpen(false)}
       />
-      <aside className={`side${sa ? " sa" : ""}${menuOpen ? " open" : ""}`}>
+      <aside
+        className={`side${sa ? " sa" : ""}${menuOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}
+      >
         <button
           type="button"
           className="brand brand-link"
@@ -47,7 +101,7 @@ export function Shell({ d, nav, page, setPage, children }) {
           onClick={() => goTo(sa ? "Overview" : "Dashboard")}
         >
           <Logo />
-          <span>
+          <span className="brand-text">
             <b>Campus Serve</b>
             <small>{u.role} Portal</small>
           </span>
@@ -65,25 +119,60 @@ export function Shell({ d, nav, page, setPage, children }) {
               initials(u)
             )}
           </span>
-          <span>
+          <span className="prof-text">
             <b>{displayName(u)}</b>
             <small>{u.college}</small>
           </span>
         </button>
-        <nav className="nav">
+        <nav className={`nav${sa ? " nav-sa-animated" : ""}`} ref={navRef}>
           <span className="nh">WORKSPACE</span>
-          {sideNav.map(([label, count]) => (
+          {sa && (
+            <span
+              className={`nav-indicator${indicator.ready ? " ready" : ""}`}
+              aria-hidden="true"
+              style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height || undefined }}
+            />
+          )}
+          {sideNav.map(([label, count], i) => (
             <button
               key={label}
               type="button"
               className={`ni ${page === label ? "on" : ""}`}
+              style={{ "--nav-i": i }}
+              title={label}
               onClick={() => goTo(label)}
             >
-              {label}
+              <span className="ni-key" aria-hidden="true">
+                {navKey(label)}
+              </span>
+              <span className="ni-label">{label}</span>
               {count > 0 && <em>{count}</em>}
             </button>
           ))}
         </nav>
+        <button
+          type="button"
+          className="side-collapse"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={() => setCollapsed((v) => !v)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14.5 6.5 8 12l6.5 5.5" />
+          </svg>
+          <span className="side-collapse-label">
+            {collapsed ? "Expand" : "Collapse"}
+          </span>
+        </button>
         <div className="sb">
           <div
             className="sidepic"
@@ -94,11 +183,26 @@ export function Shell({ d, nav, page, setPage, children }) {
           </div>
           <button
             type="button"
-            className="btn out sm full"
+            className="btn out sm full logout-btn"
             style={{ marginTop: 12 }}
             onClick={d.logout}
+            title="Log out"
           >
-            Log out
+            <svg
+              className="logout-ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" />
+              <path d="M16 17l5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+            <span className="logout-label">Log out</span>
           </button>
         </div>
       </aside>
