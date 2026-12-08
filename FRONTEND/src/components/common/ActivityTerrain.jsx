@@ -139,11 +139,34 @@ export default function ActivityTerrain({ data = DEFAULT_DATA, endDate = "2026-1
   }, [weeks]);
 
   const drawLabels = useCallback((ctx, p, lift, palette) => {
-    const alpha = clamp(1 - lift * 1.6, 0, 1); if (alpha === 0) return;
-    const list = cellsRef.current; ctx.globalAlpha = alpha; ctx.fillStyle = palette.text; ctx.font = `11px ${palette.font}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    const alpha = clamp(1 - lift * 1.6, 0, 1);
+    if (alpha === 0) return;
+    const list = cellsRef.current;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = palette.text;
+    ctx.font = `12px ${palette.font}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
     let month = -1;
-    for (const cell of list) { if (cell.row !== 0 && cell.index !== 0) continue; const m = cell.date.getUTCMonth(); if (m !== month && cell.col < weeks - 1) { month = m; const [x, y] = project(p, cell.col - weeks / 2, 0, -0.75 - DAYS / 2); ctx.fillText(formatMonth(cell.date), x, y); } }
-    ctx.textAlign = "right"; for (let row = 0; row < DAYS; row++) { if (LABELS[row]) { const [x, y] = project(p, -0.35 - weeks / 2, 0, row + 0.4 - DAYS / 2); ctx.fillText(LABELS[row], x, y); } }
+    let lastLabelX = -Infinity;
+    for (const cell of list) {
+      if (cell.row !== 0 && cell.index !== 0) continue;
+      const m = cell.date.getUTCMonth();
+      if (m !== month && cell.col < weeks - 1) {
+        const [x, y] = project(p, cell.col - weeks / 2, 0, -0.9 - DAYS / 2);
+        if (x - lastLabelX < 34) continue;
+        month = m;
+        lastLabelX = x;
+        ctx.fillText(formatMonth(cell.date), x, y);
+      }
+    }
+    ctx.textAlign = "right";
+    ctx.fillStyle = palette.text;
+    for (let row = 0; row < DAYS; row++) {
+      if (!LABELS[row]) continue;
+      const [x, y] = project(p, -0.45 - weeks / 2, 0, row + 0.4 - DAYS / 2);
+      ctx.fillText(LABELS[row], x, y);
+    }
     ctx.globalAlpha = 1;
   }, [weeks]);
 

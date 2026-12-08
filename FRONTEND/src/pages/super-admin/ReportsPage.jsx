@@ -311,6 +311,9 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
     1,
     ...[...bySemester, ...bySchoolYear].map((row) => num(row.count)),
   );
+  const coverageTarget = byCollege.length;
+  const coverageCurrent = byCollege.filter((row) => num(row.activeAdmins) > 0).length;
+  const completedActivities = Math.round((num(kpis.completionRate) / 100) * num(kpis.activities));
   const hoursByMonthMap = new Map(hoursByMonth.map((row) => [row.month, num(row.hours)]));
   const monthlyOverview = activitiesByMonth.map((row) => ({
     month: row.month,
@@ -611,8 +614,8 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
             <div className="campus-analytics-summary" aria-label="Campus Analytics summary">
               <div>
                 <span>Coverage</span>
-                <strong>{fmt(kpis.coverageCurrent)} <small>of {fmt(kpis.coverageTarget)} colleges</small></strong>
-                <em>{fmt(pct(kpis.coverageCurrent, kpis.coverageTarget))}%</em>
+                <strong>{fmt(coverageCurrent)} <small>of {fmt(coverageTarget)} colleges</small></strong>
+                <em>{fmt(pct(coverageCurrent, coverageTarget))}%</em>
               </div>
               <div>
                 <span>Verified</span>
@@ -620,9 +623,9 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 <em>{fmt(pct(kpis.verified, kpis.requested))}%</em>
               </div>
               <div>
-                <span>Mandatory</span>
-                <strong>{fmt(kpis.mandatoryDone)} <small>of {fmt(kpis.mandatoryTarget)} done</small></strong>
-                <em>{fmt(pct(kpis.mandatoryDone, kpis.mandatoryTarget))}%</em>
+                <span>Completed</span>
+                <strong>{fmt(completedActivities)} <small>of {fmt(kpis.activities)} activities</small></strong>
+                <em>{fmt(kpis.completionRate)}%</em>
               </div>
             </div>
             <ActivityTerrain

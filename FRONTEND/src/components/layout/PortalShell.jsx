@@ -1,5 +1,20 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { IMG } from "../../data/appData.js";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  Analytics02Icon,
+  Building02Icon,
+  Calendar02Icon,
+  CheckmarkBadge01Icon,
+  Clock01Icon,
+  DashboardSquare02Icon,
+  GraduationCapIcon,
+  Medal01Icon,
+  ShieldUserIcon,
+  Ticket01Icon,
+  TimelineEventIcon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import { Logo, ThemeToggle } from "../common/SharedUi.jsx";
 import { displayName, initials } from "../../utils/appUtils.jsx";
 
@@ -10,6 +25,24 @@ const navKey = (label) =>
     .slice(0, 2)
     .map((w) => w[0].toUpperCase())
     .join("");
+
+const navIcons = {
+  Overview: DashboardSquare02Icon,
+  Dashboard: DashboardSquare02Icon,
+  Approvals: CheckmarkBadge01Icon,
+  "Academic Years": Calendar02Icon,
+  "School Events": TimelineEventIcon,
+  "Colleges & Offices": Building02Icon,
+  "Admin Accounts": ShieldUserIcon,
+  Monitoring: Activity01Icon,
+  "Reports & Analytics": Analytics02Icon,
+  Students: GraduationCapIcon,
+  "My Activities": Activity01Icon,
+  Mandatory: Medal01Icon,
+  Registrations: Ticket01Icon,
+  "Attendance & Hours": Clock01Icon,
+  "Student Accounts": UsersIcon,
+};
 
 export function Shell({ d, nav, page, setPage, children }) {
   const u = d.me,
@@ -143,7 +176,15 @@ export function Shell({ d, nav, page, setPage, children }) {
               onClick={() => goTo(label)}
             >
               <span className="ni-key" aria-hidden="true">
-                {navKey(label)}
+                {navIcons[label] ? (
+                  <HugeiconsIcon
+                    icon={navIcons[label]}
+                    size={18}
+                    strokeWidth={1.8}
+                  />
+                ) : (
+                  navKey(label)
+                )}
               </span>
               <span className="ni-label">{label}</span>
               {count > 0 && <em>{count}</em>}
@@ -174,13 +215,6 @@ export function Shell({ d, nav, page, setPage, children }) {
           </span>
         </button>
         <div className="sb">
-          <div
-            className="sidepic"
-            style={{ backgroundImage: `url(${IMG.campus})` }}
-          >
-            <b>Make an impact</b>
-            <small>Every activity is a step toward a stronger community.</small>
-          </div>
           <button
             type="button"
             className="btn out sm full logout-btn"

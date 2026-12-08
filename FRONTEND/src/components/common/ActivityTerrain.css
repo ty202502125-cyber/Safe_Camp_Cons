@@ -1,22 +1,187 @@
-﻿.terrain-card{width:100%;max-width:100%;user-select:none;border-radius:1.5rem;border:1px solid #e4e4e7;background:#fff;color:#18181b;--terrain-0:#f4f4f5;--terrain-1:#f3d7d7;--terrain-2:#e6a8a8;--terrain-3:#b94a4a;--terrain-4:#7a1f1f;--terrain-accent:#c24141;--terrain-text:#a1a1aa;}
-[data-theme="dark"] .terrain-card{border-color:#27272a;background:#09090b;color:#f4f4f5;--terrain-0:#27272a;--terrain-1:#4a2a2a;--terrain-2:#7a3a3a;--terrain-3:#c45a5a;--terrain-4:#f0b0b0;--terrain-accent:#f87171;--terrain-text:#71717a;}
-.terrain-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.25rem 1.25rem 0;}
-.terrain-head-left{min-width:0;}
-.terrain-title{margin:0;font-size:1rem;font-weight:700;font-family:"Georgia","Times New Roman",serif;}
-.terrain-readout{margin:.25rem 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.875rem;color:#71717a;font-variant-numeric:tabular-nums;}
-[data-theme="dark"] .terrain-readout{color:#a1a1aa;}
-.terrain-toggle{display:flex;flex-shrink:0;border-radius:999px;background:#f4f4f5;padding:.125rem;font-size:.75rem;}
-[data-theme="dark"] .terrain-toggle{background:#18181b;}
-.terrain-toggle-btn{border:0;border-radius:999px;padding:.35rem .75rem;font:inherit;font-weight:500;color:#71717a;background:transparent;cursor:pointer;transition:all .2s ease-out;}
-.terrain-toggle-btn:hover{color:#18181b;}
-.terrain-toggle-btn.is-on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08);}
-[data-theme="dark"] .terrain-toggle-btn{color:#a1a1aa;}
-[data-theme="dark"] .terrain-toggle-btn:hover{color:#f4f4f5;}
-[data-theme="dark"] .terrain-toggle-btn.is-on{background:#3f3f46;color:#fafafa;}
-.terrain-canvas{display:block;height:18rem;width:100%;touch-action:pan-y;border-bottom-left-radius:1.5rem;border-bottom-right-radius:1.5rem;outline:none;cursor:grab;}
-.terrain-canvas.is-dragging{cursor:grabbing;}
-.terrain-canvas:focus-visible{box-shadow:inset 0 0 0 2px #a1a1aa;}
-.terrain-legend{display:flex;align-items:center;justify-content:flex-end;gap:.25rem;padding:0 1.25rem 1rem;font-size:.75rem;color:#71717a;}
-[data-theme="dark"] .terrain-legend{color:#a1a1aa;}
-.terrain-legend .mr{margin-right:.25rem;}.terrain-legend .ml{margin-left:.25rem;}
-.terrain-swatch{width:.625rem;height:.625rem;border-radius:3px;}
+﻿.terrain-card {
+  width: 100%;
+  max-width: 100%;
+  user-select: none;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 0%, color-mix(in srgb, var(--c) 10%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--card) 96%, var(--soft)) 0%, var(--card) 100%);
+  color: var(--ink);
+  --terrain-0: color-mix(in srgb, var(--line) 70%, var(--card));
+  --terrain-1: #cfead9;
+  --terrain-2: #8fd7ad;
+  --terrain-3: #3fb874;
+  --terrain-4: #1a7a4a;
+  --terrain-accent: #34c46f;
+  --terrain-text: var(--muted);
+  box-shadow: 0 10px 28px rgba(15, 40, 24, 0.06);
+}
+
+[data-theme="dark"] .terrain-card {
+  border-color: var(--line);
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 0%, rgba(126, 232, 176, 0.12), transparent 70%),
+    linear-gradient(180deg, #122a1f 0%, #0f2119 100%);
+  color: var(--ink);
+  --terrain-0: #1a3328;
+  --terrain-1: #1f4a37;
+  --terrain-2: #2f7a57;
+  --terrain-3: #52d98f;
+  --terrain-4: #a8f4cc;
+  --terrain-accent: #7ee8b0;
+  --terrain-text: #9fd8b8;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .terrain-card {
+    border-color: var(--line);
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 0%, rgba(126, 232, 176, 0.12), transparent 70%),
+      linear-gradient(180deg, #122a1f 0%, #0f2119 100%);
+    color: var(--ink);
+    --terrain-0: #1a3328;
+    --terrain-1: #1f4a37;
+    --terrain-2: #2f7a57;
+    --terrain-3: #52d98f;
+    --terrain-4: #a8f4cc;
+    --terrain-accent: #7ee8b0;
+    --terrain-text: #9fd8b8;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.terrain-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px 0;
+  flex-wrap: wrap;
+}
+
+.terrain-head-left {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.terrain-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  font-family: inherit;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.terrain-readout {
+  margin: 5px 0 0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.terrain-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--soft) 88%, var(--card));
+  padding: 4px;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+
+.terrain-toggle-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease-out;
+  white-space: nowrap;
+}
+
+.terrain-toggle-btn:hover {
+  color: var(--c);
+}
+
+.terrain-toggle-btn.is-on {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c) 18%, var(--card)) 0%, color-mix(in srgb, var(--c) 10%, var(--card)) 100%);
+  color: var(--c);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.terrain-canvas {
+  display: block;
+  height: 320px;
+  width: 100%;
+  touch-action: pan-y;
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  outline: none;
+  cursor: grab;
+}
+
+.terrain-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.terrain-canvas:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.terrain-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0 20px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.terrain-legend .mr {
+  margin-right: 4px;
+}
+
+.terrain-legend .ml {
+  margin-left: 4px;
+}
+
+.terrain-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+@media (max-width: 760px) {
+  .terrain-head {
+    padding: 16px 16px 0;
+  }
+  .terrain-canvas {
+    height: 260px;
+  }
+  .terrain-legend {
+    padding: 0 16px 14px;
+  }
+  .terrain-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .terrain-toggle-btn {
+    flex: 1;
+    text-align: center;
+  }
+}
