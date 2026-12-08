@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import AnimBarChart from "../../components/common/AnimBarChart.jsx";
 import {
   Badge,
   IMG,
@@ -92,6 +93,60 @@ export default function AdminHomePage({
     .filter((row) => row.Hours > 0)
     .sort((a, b) => b.Hours - a.Hours)
     .slice(0, 6);
+
+  const fillData = activities
+    .map((activity) => {
+      const participants = acceptedRows.filter((e) => e.actId === activity.id).length;
+      const fill = activity.slots
+        ? Math.min(100, Math.round((participants / activity.slots) * 100))
+        : 0;
+      return {
+        label: `${activity.title}: ${participants}/${activity.slots} filled (${fill}%)`,
+        name: shortName(activity.title),
+        progress: fill,
+        participants,
+        slots: activity.slots,
+      };
+    })
+    .filter((item) => item.slots > 0)
+    .slice(0, 12);
+
+  const requestAcceptanceRate = myEnrollments.length
+    ? Math.round((acceptedRows.length / myEnrollments.length) * 100)
+    : 0;
+  const approvedActivityRate = activities.length
+    ? Math.round((activities.filter((a) => a.status === "Active").length / activities.length) * 100)
+    : 0;
+  const rateOverview = [
+    {
+      key: "Attendance",
+      label: `Attendance rate ${attendanceRate}%`,
+      progress: attendanceRate,
+      color: "linear-gradient(180deg, #7ee8b0 0%, #1f8f4d 100%)",
+      value: `${attendanceRate}%`,
+    },
+    {
+      key: "Verification",
+      label: `Verification rate ${verificationRate}%`,
+      progress: verificationRate,
+      color: "linear-gradient(180deg, #a7f3c8 0%, #177b4b 100%)",
+      value: `${verificationRate}%`,
+    },
+    {
+      key: "Accepted requests",
+      label: `Request acceptance ${requestAcceptanceRate}%`,
+      progress: requestAcceptanceRate,
+      color: "linear-gradient(180deg, #f6d487 0%, #d97706 100%)",
+      value: `${requestAcceptanceRate}%`,
+    },
+    {
+      key: "Approved activities",
+      label: `Approved activities ${approvedActivityRate}%`,
+      progress: approvedActivityRate,
+      color: "linear-gradient(180deg, #f29b9b 0%, #b5122b 100%)",
+      value: `${approvedActivityRate}%`,
+    },
+  ];
 
   const topStudents = activeStudents
     .map((student) => {
@@ -194,6 +249,58 @@ export default function AdminHomePage({
         sub={`A quick view of ${me.college} volunteers in your activities.`}
       >
         <div className="admin-dash-analytics">
+          <article className="admin-dash-chart-card admin-dash-chart-card--wide">
+            <div className="admin-dash-chart-head">
+              <h3>Engagement overview</h3>
+              <span>Key performance rates</span>
+            </div>
+            <div className="admin-dash-rate-chart">
+              <AnimBarChart items={rateOverview} className="admin-dash-anim-bars" />
+              <div className="admin-dash-rate-labels">
+                {rateOverview.map((item) => (
+                  <div className="admin-dash-rate-label" key={item.key}>
+                    <span className="admin-dash-rate-swatch" style={{ background: item.color }} />
+                    <span className="admin-dash-rate-name">{item.key}</span>
+                    <b className="admin-dash-rate-value">{item.value}</b>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          <article className="admin-dash-chart-card admin-dash-chart-card--wide">
+            <div className="admin-dash-chart-head">
+              <h3>Activity slot fill</h3>
+              <span>{fillData.length ? `${fillData.length} activities` : "No slot data"}</span>
+            </div>
+            {fillData.length ? (
+              <div className="admin-dash-fill-chart">
+                <AnimBarChart
+                  items={fillData.map((item) => ({
+                    ...item,
+                    color:
+                      item.progress >= 100
+                        ? "linear-gradient(180deg, #7ee8b0 0%, #177b4b 100%)"
+                        : item.progress >= 50
+                          ? "linear-gradient(180deg, #9cf5c8 0%, #2fbe6f 100%)"
+                          : "linear-gradient(180deg, #f6d487 0%, #d97706 100%)",
+                  }))}
+                  className="admin-dash-anim-bars"
+                />
+                <div className="admin-dash-fill-labels">
+                  {fillData.map((item) => (
+                    <div className="admin-dash-fill-label" key={`${item.name}-${item.label}`} title={item.label}>
+                      <span className="admin-dash-fill-name">{item.name}</span>
+                      <b>{item.progress}%</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="admin-dash-empty">No activity slot data yet.</p>
+            )}
+          </article>
+
           <article className="admin-dash-chart-card">
             <div className="admin-dash-chart-head">
               <h3>Student status</h3>

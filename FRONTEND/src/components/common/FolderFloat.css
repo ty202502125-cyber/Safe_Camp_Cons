@@ -140,6 +140,50 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.folder-float__badge {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  z-index: 4;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Glassy translucent finish: frosted faces, readable label. */
+.folder-float--glass .folder-float__back {
+  background: color-mix(in srgb, var(--ff-back) 52%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.folder-float--glass .folder-float__front {
+  background:
+    linear-gradient(
+      180deg,
+      transparent 30%,
+      color-mix(in srgb, var(--ff-front) 78%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--ff-front) 42%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.folder-float--glass .folder-float__label,
+.folder-float--glass .folder-float__sub {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
 .folder-float[data-open] .folder-float__front {
   transform: perspective(600px) rotateX(calc(-1 * var(--ff-angle)));
 }

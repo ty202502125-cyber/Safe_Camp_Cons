@@ -34,6 +34,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
+import DateRangePicker from "../../components/common/DateRangePicker.jsx";
 import { reportApi } from "../../services/api.js";
 import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
 
@@ -488,22 +489,15 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
         }
       >
         <form className="form report-filters" onSubmit={applyFilters}>
-          <label>
-            From
-            <input
-              type="date"
-              value={draft.from}
-              onChange={(event) => updateDraft("from", event.target.value)}
-            />
-          </label>
-          <label>
-            To
-            <input
-              type="date"
-              value={draft.to}
-              onChange={(event) => updateDraft("to", event.target.value)}
-            />
-          </label>
+          <DateRangePicker
+            label="Date range"
+            from={draft.from}
+            to={draft.to}
+            onChange={({ from, to }) => {
+              updateDraft("from", from);
+              updateDraft("to", to);
+            }}
+          />
           <label>
             Category
             <select

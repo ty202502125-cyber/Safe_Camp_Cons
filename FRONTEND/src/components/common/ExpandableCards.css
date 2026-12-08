@@ -1,0 +1,184 @@
+.xp-root {
+  min-width: 0;
+}
+
+.xp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 18, 13, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.xp-card {
+  cursor: zoom-in;
+}
+
+.xp-modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.xp-modal {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 32px 80px rgba(10, 18, 13, 0.35);
+}
+
+.xp-modal-close {
+  pointer-events: auto;
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
+  z-index: 101;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(10, 18, 13, 0.25);
+}
+
+.xp-close-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.xp-modal-photo {
+  height: 210px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 20px 20px 0 0;
+}
+
+.xp-modal-body {
+  padding: 18px 20px 20px;
+}
+
+.xp-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.xp-modal-body h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.xp-modal-sub {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.xp-modal-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.xp-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.xp-modal-grid > div {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.xp-modal-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.xp-modal-grid b {
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-modal-stats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.xp-modal-stats > div {
+  flex: 1;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 6px;
+}
+
+.xp-modal-stats b {
+  display: block;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.xp-modal-stats span {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.xp-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.xp-modal-foot {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .xp-modal {
+    max-height: 92dvh;
+  }
+  .xp-modal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-backdrop,
+  .xp-modal-close {
+    transition: none;
+  }
+}

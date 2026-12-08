@@ -1,5 +1,29 @@
 import { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Analytics02Icon,
+  ArrowRight01Icon,
+  BellDotIcon,
+  Building02Icon,
+  Calendar02Icon,
+  CancelCircleIcon,
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  EyeIcon,
+  HourglassIcon,
+  Medal01Icon,
+} from "@hugeicons/core-free-icons";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
+import SwipeRow from "../../components/common/SwipeRow.jsx";
 import {
   Badge,
   activityStatus,
@@ -11,6 +35,7 @@ import {
   registrationState,
   timeRange,
 } from "../../utils/appUtils.jsx";
+import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
 import CardStack from "../../components/common/CardStack.jsx";
 import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
@@ -32,15 +57,29 @@ const fmtCount = (value) => Number(value || 0).toLocaleString();
 const monthKey = (value) =>
   typeof value === "string" && value.length >= 7 ? value.slice(0, 7) : "";
 
-function Highlight({ label, value, detail, tone = "mute", progress }) {
+function Highlight({ icon, accent, label, value, suffix = "", detail, progress, index = 0 }) {
   return (
-    <article className={`card ov-highlight ov-${tone}`}>
-      <span className="ov-highlight-label">{label}</span>
-      <strong className="ov-highlight-value">{value}</strong>
-      <span className="ov-highlight-detail">{detail}</span>
+    <article
+      className="sa-kpi sa-reveal"
+      style={{ "--i": index, "--accent": accent }}
+    >
+      <span className="sa-kpi-icon" aria-hidden="true">
+        <HugeiconsIcon icon={icon} size={20} strokeWidth={1.8} />
+      </span>
+      <div className="sa-kpi-body">
+        <b>
+          <CountUp value={value} />
+          {suffix}
+        </b>
+        <span>{label}</span>
+        <small>{detail}</small>
+      </div>
       {progress !== undefined && (
-        <div className="ov-progress" aria-hidden="true">
-          <i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
+        <div className="sa-kpi-progress" aria-hidden="true">
+          <span className="report-mini-bar">
+            <span style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
+          </span>
+          <small>{Math.round(progress)}%</small>
         </div>
       )}
     </article>
@@ -48,46 +87,31 @@ function Highlight({ label, value, detail, tone = "mute", progress }) {
 }
 
 function Sparkline({ points }) {
-  const max = Math.max(1, ...points.map((point) => point.hours));
-  const coords = points
-    .map(
-      (point, index) =>
-        `${(index / Math.max(1, points.length - 1)) * 100},${38 - (point.hours / max) * 32}`,
-    )
-    .join(" ");
+  const data = points.map((point) => ({ month: point.label, hours: point.hours }));
   return (
-    <svg
-      className="ov-spark"
-      viewBox="0 0 100 40"
-      preserveAspectRatio="none"
-      role="img"
-      aria-label="Verified service hours over the last six months"
-    >
-      <defs>
-        <linearGradient id="ovSparkFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--c)" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="var(--c)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <line x1="0" y1="38" x2="100" y2="38" className="ov-spark-base" />
-      <polygon points={`0,40 ${coords} 100,40`} fill="url(#ovSparkFill)" />
-      <polyline points={coords} className="ov-spark-line" />
-      {points.map((point, index) => (
-        <circle
-          key={point.key}
-          cx={(index / Math.max(1, points.length - 1)) * 100}
-          cy={38 - (point.hours / max) * 32}
-          r="1.6"
-          className="ov-spark-dot"
-        />
-      ))}
-    </svg>
+    <div className="ov-spark-chart" role="img" aria-label="Verified service hours over the last six months">
+      <ResponsiveContainer width="100%" height={190}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+          <defs>
+            <linearGradient id="ovTrendFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1f8f4d" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="#1f8f4d" stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
+          <XAxis dataKey="month" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={34} />
+          <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelStyle={{ fontWeight: 700 }} />
+          <Area type="monotone" dataKey="hours" name="Verified hours" stroke="#1f8f4d" strokeWidth={2.5} fill="url(#ovTrendFill)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
   );
 }
 
-function FunnelRow({ label, value, max, tone }) {
+function FunnelRow({ label, value, max, tone, index = 0 }) {
   return (
-    <div className="ov-funnel-row">
+    <div className="ov-funnel-row sa-reveal" style={{ "--i": index }}>
       <span className="ov-funnel-label">{label}</span>
       <div className="ov-funnel-track">
         <i
@@ -95,7 +119,9 @@ function FunnelRow({ label, value, max, tone }) {
           style={{ width: `${(value / max) * 100}%` }}
         />
       </div>
-      <strong>{value}</strong>
+      <strong>
+        <CountUp value={value} />
+      </strong>
     </div>
   );
 }
@@ -113,51 +139,94 @@ export function PendingActivityTable({
   }
 
   return (
-    <div className="tw">
-      <table>
-        <thead>
-          <tr>
-            <th>ACTIVITY</th>
-            <th>REQUESTED BY</th>
-            <th>SCHEDULE</th>
-            <th>HOURS / SLOTS</th>
-            <th>DECISION</th>
-          </tr>
-        </thead>
-        <tbody>
-          {list.map((activity) => (
-            <tr key={activity.id}>
-              <td>
-                <strong>{activity.title}</strong>
-                <small>{activity.category}</small>
-              </td>
-              <td>
-                {owner(activity)?.first || ""} {owner(activity)?.last || ""}
-                <small>{owner(activity)?.college}</small>
-              </td>
-              <td>
-                {activity.date} · {activity.time}
-                <small>{activity.location}</small>
-              </td>
-              <td>
-                {activity.hours} h<small>{activity.slots} slots</small>
-              </td>
-              <td>
-                <button type="button" className="tb" onClick={() => setSelected(activity)}>
-                  View and review
+    <>
+      {list.length > 0 && (
+        <p className="sw-hint">
+          Swipe a request left to reveal its actions — tap to review, approve,
+          or reject. Swipe all the way to approve instantly.
+        </p>
+      )}
+      {list.length ? (
+        <div className="sw-list">
+          {list.map((activity) => {
+            const requester = owner(activity);
+            return (
+              <SwipeRow
+                key={activity.id}
+                actions={[
+                  {
+                    id: "approve",
+                    label: "Approve",
+                    icon: <HugeiconsIcon icon={CheckmarkCircle01Icon} size={20} />,
+                  },
+                  {
+                    id: "review",
+                    label: "Review",
+                    icon: <HugeiconsIcon icon={EyeIcon} size={20} />,
+                  },
+                  {
+                    id: "reject",
+                    label: "Reject",
+                    icon: <HugeiconsIcon icon={CancelCircleIcon} size={20} color="#f3b7be" />,
+                  },
+                ]}
+                onAction={(action) => {
+                  if (action.id === "review") setSelected(activity);
+                  else if (action.id === "approve") onDecide(activity.id, "Open");
+                  else if (action.id === "reject") onDecide(activity.id, "Rejected");
+                }}
+                onCommit={() => onDecide(activity.id, "Open")}
+                actionColor="#177b4b"
+                drawerColor="#3f3f46"
+                rowColor="var(--card)"
+                textColor="var(--ink)"
+                height={78}
+                radius={16}
+                actionWidth={84}
+                direction="left"
+                drawer="all"
+                fullSwipe
+                style={{ marginBottom: 10 }}
+              >
+                <button
+                  type="button"
+                  className="sw-row-main"
+                  onClick={() => setSelected(activity)}
+                  aria-label={`Review ${activity.title}`}
+                >
+                  <span
+                    className="sw-thumb"
+                    aria-hidden="true"
+                    style={{
+                      backgroundImage: `url(${activity.images?.[0] || activity.image || PHOTO[activity.category] || IMG.campus})`,
+                    }}
+                  />
+                  <span className="sw-text">
+                    <strong>{activity.title}</strong>
+                    <small>
+                      {activity.category}
+                      {requester
+                        ? ` · ${requester.first || ""} ${requester.last || ""}`.trimEnd()
+                        : ""}
+                    </small>
+                  </span>
+                  <span className="sw-meta">
+                    {activity.date} · {activity.time}
+                    <small>{activity.location}</small>
+                  </span>
+                  <span className="sw-slots">
+                    {activity.hours} h<small>{activity.slots} slots</small>
+                  </span>
                 </button>
-              </td>
-            </tr>
-          ))}
-          {list.length === 0 && (
-            <tr>
-              <td colSpan={5} className="empty">
-                No pending requests. You're all caught up.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+              </SwipeRow>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="report-empty">
+          No pending requests. You&apos;re all caught up.
+        </div>
+      )}
       {selected && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setSelected(null);
@@ -197,7 +266,7 @@ export function PendingActivityTable({
           </section>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -314,30 +383,29 @@ export default function SuperAdminHomePage({
 
   return (
     <>
-      <section className="ov-hero" aria-label="Overview">
+      <section className="ov-hero ov-hero-banner" aria-label="Overview">
         <div className="ov-hero-main">
-          <h2>Oversee every service, everywhere.</h2>
+          <h2>
+            <BlurText text="Oversee every service, everywhere." />
+          </h2>
           <p>
             Review activity requests, manage academic periods, and follow
             volunteer impact across WMSU from one place.
           </p>
           <div className="ov-hero-meta">
-            <span className="ov-meta-item">
-              <i className="ov-meta-dot" aria-hidden="true" />
+            <span className="ov-meta-chip">
+              <HugeiconsIcon icon={Calendar02Icon} size={14} strokeWidth={2} aria-hidden="true" />
               {activeYear
                 ? `${activeYear.year} · ${activeYear.semester}`
                 : "No active academic period"}
             </span>
-            <span className="ov-meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="ov-meta-item">
-              <i
-                className={`ov-meta-dot${pending.length ? " is-alert" : ""}`}
-                aria-hidden="true"
-              />
+            <span className={`ov-meta-chip${pending.length ? " is-alert" : ""}`}>
+              <HugeiconsIcon icon={HourglassIcon} size={14} strokeWidth={2} aria-hidden="true" />
               <span>
-                <strong>{pending.length}</strong> awaiting review
+                <strong>
+                  <CountUp value={pending.length} />
+                </strong>{" "}
+                awaiting review
               </span>
             </span>
           </div>
@@ -348,36 +416,49 @@ export default function SuperAdminHomePage({
               onClick={() => onNavigate("Approvals")}
             >
               Review requests
+              <HugeiconsIcon icon={ArrowRight01Icon} size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
             <button
               type="button"
               className="btn out sm"
               onClick={() => onNavigate("Reports & Analytics")}
             >
+              <HugeiconsIcon icon={Analytics02Icon} size={15} strokeWidth={2} aria-hidden="true" />
               Open analytics
             </button>
           </div>
         </div>
-        <div className="ov-hero-queue">
+        <div className="ov-hero-queue ov-queue-card">
           <div className="ov-queue-head">
-            <h3>Awaiting approval</h3>
-            <span className="ov-queue-count">{pending.length}</span>
+            <h3>
+              <HugeiconsIcon icon={BellDotIcon} size={16} strokeWidth={2} aria-hidden="true" />
+              Awaiting approval
+            </h3>
+            <span className={`ov-queue-count${pending.length ? " is-hot" : ""}`}>
+              <CountUp value={pending.length} />
+            </span>
           </div>
           {pending.length ? (
             <ul className="ov-queue-list">
-              {pending.slice(0, 3).map((activity) => {
+              {pending.slice(0, 3).map((activity, qi) => {
                 const owner = users.find((user) => user.id === activity.by);
                 return (
                   <li key={activity.id}>
                     <button
                       type="button"
-                      className="ov-queue-item"
+                      className="ov-queue-item sa-reveal"
+                      style={{ "--i": qi }}
                       onClick={() => onNavigate("Approvals")}
                     >
-                      <span className="ov-queue-title">{activity.title}</span>
-                      <span className="ov-queue-sub">
-                        {owner?.college || activity.category || "Office not set"}{" "}
-                        · {fmtDate(activity.date)}
+                      <span className="ov-queue-num" aria-hidden="true">
+                        {qi + 1}
+                      </span>
+                      <span className="ov-queue-text">
+                        <span className="ov-queue-title">{activity.title}</span>
+                        <span className="ov-queue-sub">
+                          {owner?.college || activity.category || "Office not set"}{" "}
+                          · {fmtDate(activity.date)}
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -385,8 +466,12 @@ export default function SuperAdminHomePage({
               })}
             </ul>
           ) : (
-            <p className="ov-queue-empty">
-              No pending requests. You're all caught up.
+            <p className="ov-queue-calm">
+              <HugeiconsIcon icon={CheckmarkCircle01Icon} size={18} strokeWidth={2} aria-hidden="true" />
+              <span>
+                <strong>All caught up.</strong>
+                No pending requests right now.
+              </span>
             </p>
           )}
           <button
@@ -395,35 +480,46 @@ export default function SuperAdminHomePage({
             onClick={() => onNavigate("Approvals")}
           >
             Open approvals
+            <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2.2} aria-hidden="true" />
           </button>
         </div>
       </section>
 
-      <section className="ov-highlights" aria-label="Key highlights">
+      <section className="sa-kpis ov-highlight-grid" aria-label="Key highlights">
         <Highlight
+          index={0}
+          icon={HourglassIcon}
+          accent="#d7193f"
           label="Pending approvals"
           value={pending.length}
           detail="Activity requests waiting for a decision"
-          tone="rose"
         />
         <Highlight
+          index={1}
+          icon={Building02Icon}
+          accent="#4a7fc9"
           label="College coverage"
-          value={`${staffedColleges.length}/${activeColleges.length}`}
+          value={staffedColleges.length}
+          suffix={`/${activeColleges.length}`}
           detail="Active colleges with an Admin account"
-          tone="gold"
           progress={pct(staffedColleges.length, activeColleges.length)}
         />
         <Highlight
+          index={2}
+          icon={Clock01Icon}
+          accent="#b07a1e"
           label="Verified hours"
           value={totalHours}
           detail={`${verified.length} verified attendance records`}
-          tone="ok"
         />
         <Highlight
+          index={3}
+          icon={Medal01Icon}
+          accent="#1f8f4d"
           label="Mandatory completion"
-          value={`${pct(mandatoryDone, mandatoryEnrollments.length)}%`}
+          value={pct(mandatoryDone, mandatoryEnrollments.length)}
+          suffix="%"
           detail={`${mandatoryDone}/${mandatoryEnrollments.length} required activities completed`}
-          tone="mute"
           progress={pct(mandatoryDone, mandatoryEnrollments.length)}
         />
       </section>
@@ -457,11 +553,12 @@ export default function SuperAdminHomePage({
           className="ov-panel"
         >
           <div className="ov-funnel">
-            {pipeline.map((step) => (
+            {pipeline.map((step, index) => (
               <FunnelRow
                 key={step.label}
                 {...step}
                 max={maxPipeline}
+                index={index}
               />
             ))}
           </div>
@@ -486,11 +583,6 @@ export default function SuperAdminHomePage({
           action={<span className="ov-trend-total">{trendTotal} h</span>}
         >
           <Sparkline points={trend} />
-          <div className="ov-months">
-            {trend.map((month) => (
-              <span key={month.key}>{month.label}</span>
-            ))}
-          </div>
           <div className="ov-trend-list">
             {trend
               .slice()
@@ -518,7 +610,7 @@ export default function SuperAdminHomePage({
         >
           <div className="ov-leaders">
             {collegeLeaders.map((row, index) => (
-              <div className="ov-leader" key={row.name}>
+              <div className="ov-leader sa-reveal" style={{ "--i": index }} key={row.name}>
                 <span className="ov-leader-rank">{index + 1}</span>
                 <div className="ov-leader-main">
                   <span>{row.name}</span>
@@ -526,7 +618,9 @@ export default function SuperAdminHomePage({
                     <i style={{ width: `${(row.hours / maxCollegeHours) * 100}%` }} />
                   </div>
                 </div>
-                <strong>{row.hours} h</strong>
+                <strong>
+                  <CountUp value={row.hours} /> h
+                </strong>
               </div>
             ))}
             {collegeLeaders.length === 0 && (

@@ -188,7 +188,7 @@ export function Shell({ d, nav, page, setPage, children }) {
             <button
               key={label}
               type="button"
-              className={`ni ${page === label ? "on" : ""}`}
+              className={`ni${page === label ? " on" : ""}${count > 0 ? " has-count" : ""}`}
               style={{ "--nav-i": i, "--ni-accent": navAccents[label] }}
               title={label}
               onClick={() => goTo(label)}

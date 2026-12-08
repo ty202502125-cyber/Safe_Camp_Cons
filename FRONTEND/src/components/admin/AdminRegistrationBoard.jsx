@@ -31,6 +31,100 @@ const FOLDER_TONES = {
   "Health and Wellness": { back: "#8f1f2e", front: "#d7193f" },
 };
 
+function CategoryFolderRow({
+  category,
+  groups,
+  stu,
+  onSelectStudent,
+  onSelectActivity,
+}) {
+  const [previewId, setPreviewId] = useState(groups[0]?.activity.id ?? null);
+  const preview =
+    groups.find((g) => g.activity.id === previewId)?.activity ??
+    groups[0]?.activity;
+  return (
+    <section
+      className="reg-folder-row sa-reveal"
+      style={{ "--cat": FOLDER_TONES[category]?.front || "#64748b" }}
+      aria-label={`${category} activities`}
+    >
+      <div className="reg-folder-row-head">
+        <span className="reg-folder-col-dot" aria-hidden="true" />
+        <h3>{category}</h3>
+        <span className="sa-reg-pill">{groups.length} activities</span>
+      </div>
+      <div className="reg-folder-divider" aria-hidden="true" />
+      <div className="reg-folder-stack">
+        {groups.map(({ activity, rows }, position) => (
+          <div
+            className="reg-folder-cell"
+            key={activity.id}
+            onMouseEnter={() => setPreviewId(activity.id)}
+            onFocus={() => setPreviewId(activity.id)}
+          >
+            <FolderFloat
+              label={activity.title}
+              badge={String(position + 1).padStart(2, "0")}
+              glass={activity.category === "Environment"}
+              cover={
+                activity.images?.[0] ||
+                activity.image ||
+                PHOTO[activity.category] ||
+                IMG.campus
+              }
+              sublabel={`${rows.length} joined`}
+              folderColor={
+                FOLDER_TONES[activity.category]?.back || "#3f3f46"
+              }
+              frontColor={
+                FOLDER_TONES[activity.category]?.front || "#52525b"
+              }
+              spread={150}
+              lift={24}
+              items={rows.slice(0, 6).map((e) => {
+                const student = stu(e.userId);
+                return {
+                  label: student ? displayName(student) : "Unknown student",
+                  value: String(e.userId),
+                };
+              })}
+              trigger="hover"
+              closeOnSelect
+              physics
+              onSelect={(userId) => {
+                const enrollment = rows.find(
+                  (r) => String(r.userId) === String(userId),
+                );
+                const student = stu(
+                  enrollment ? enrollment.userId : userId,
+                );
+                if (student) onSelectStudent({ student, enrollment });
+              }}
+            />
+          </div>
+        ))}
+      </div>
+      {preview && (
+        <div className="reg-folder-preview">
+          <div>
+            <strong>{preview.title}</strong>
+            <p className="reg-folder-desc">
+              {preview.desc || "No description yet."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="tb"
+            onClick={() => onSelectActivity(preview)}
+          >
+            View details →
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function AdminRegistrationBoard({
   activities,
   registrations,
@@ -236,86 +330,16 @@ export default function AdminRegistrationBoard({
       {groups.length ? (
         <div className="reg-folder-board">
           {orderedCategories.map((category) => (
-            <section className="reg-folder-col" key={category}>
-              <div className="reg-folder-col-head">
-                <span
-                  className="reg-folder-col-dot"
-                  style={{
-                    "--cat":
-                      FOLDER_TONES[category]?.front || "#64748b",
-                  }}
-                  aria-hidden="true"
-                />
-                <h3>{category}</h3>
-                <span className="sa-reg-pill">
-                  {
-                    groups.filter(
-                      (g) =>
-                        (g.activity.category || "Uncategorized") ===
-                        category,
-                    ).length
-                  }{" "}
-                  activities
-                </span>
-              </div>
-              {groups
-                .filter(
-                  (g) =>
-                    (g.activity.category || "Uncategorized") === category,
-                )
-                .map(({ activity, rows }) => (
-                  <div className="reg-folder-cell" key={activity.id}>
-                    <FolderFloat
-                      label={activity.title}
-                      cover={
-                        activity.images?.[0] ||
-                        activity.image ||
-                        PHOTO[activity.category] ||
-                        IMG.campus
-                      }
-                      sublabel={`${rows.length} joined`}
-                      folderColor={
-                        FOLDER_TONES[activity.category]?.back || "#3f3f46"
-                      }
-                      frontColor={
-                        FOLDER_TONES[activity.category]?.front || "#52525b"
-                      }
-                      items={rows.slice(0, 8).map((e) => {
-                        const student = stu(e.userId);
-                        return {
-                          label: student
-                            ? displayName(student)
-                            : "Unknown student",
-                          value: String(e.userId),
-                        };
-                      })}
-                      trigger="hover"
-                      closeOnSelect
-                      physics
-                      onSelect={(userId) => {
-                        const enrollment = rows.find(
-                          (r) => String(r.userId) === String(userId),
-                        );
-                        const student = stu(
-                          enrollment ? enrollment.userId : userId,
-                        );
-                        if (student)
-                          onSelectStudent({ student, enrollment });
-                      }}
-                    />
-                    <p className="reg-folder-desc">
-                      {activity.desc || "No description yet."}
-                    </p>
-                    <button
-                      type="button"
-                      className="tb"
-                      onClick={() => onSelectActivity(activity)}
-                    >
-                      View details →
-                    </button>
-                  </div>
-                ))}
-            </section>
+            <CategoryFolderRow
+              key={category}
+              category={category}
+              groups={groups.filter(
+                (g) => (g.activity.category || "Uncategorized") === category,
+              )}
+              stu={stu}
+              onSelectStudent={onSelectStudent}
+              onSelectActivity={onSelectActivity}
+            />
           ))}
         </div>
       ) : (

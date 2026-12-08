@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BoardSelect from "../common/BoardSelect.jsx";
+import ExpandableCards from "../common/ExpandableCards.jsx";
 import {
   Badge,
   CATEGORIES,
@@ -112,7 +113,7 @@ export default function SuperSchoolEventsBoard({
     setEditSource(event);
   }
 
-  function useAgain(event) {
+  function reuseEvent(event) {
     setForm({
       ...blankEvent(),
       ...event,
@@ -435,8 +436,42 @@ export default function SuperSchoolEventsBoard({
               <h3>{group.name}</h3>
               <span>{group.events.length} event(s)</span>
             </div>
-            <div className="super-event-grid">
-              {group.events.map((event) => {
+            <ExpandableCards
+              items={group.events}
+              listClassName="super-event-grid"
+              renderCollapsed={(event) => {
+                const status = activityStatus(event, clockNow);
+                const photo =
+                  event.images?.[0] ||
+                  event.image ||
+                  PHOTO[event.category] ||
+                  IMG.campus;
+                return (
+                  <article className="super-event-card xp-collapsed">
+                    <div
+                      className="super-event-cover xp-collapsed-cover"
+                      style={{ backgroundImage: `url(${photo})` }}
+                    >
+                      <div className="super-event-cover-badges">
+                        <Badge s={status} />
+                        {event.mandatory && <Badge s="Mandatory" />}
+                      </div>
+                      <span className="xp-expand-hint" aria-hidden="true">
+                        Click to expand
+                      </span>
+                    </div>
+                    <div className="super-event-body">
+                      <div className="super-event-head">
+                        <span className="eb">{event.category}</span>
+                        <span>{periodLabel(event)}</span>
+                      </div>
+                      <h4>{event.title}</h4>
+                      <p>{event.desc || "No description yet."}</p>
+                    </div>
+                  </article>
+                );
+              }}
+              renderExpanded={(event, { close }) => {
                 const locked = isArchivedActivity(event, academicYears);
                 const status = activityStatus(event, clockNow);
                 const ended =
@@ -453,55 +488,82 @@ export default function SuperSchoolEventsBoard({
                   (e) => e.actId === event.id && e.attended,
                 ).length;
                 return (
-                  <article className="super-event-card" key={event.id}>
+                  <>
                     <div
-                      className="super-event-cover"
+                      className="xp-modal-photo"
                       style={{ backgroundImage: `url(${photo})` }}
-                    >
-                      <div className="super-event-cover-badges">
+                    />
+                    <div className="xp-modal-body">
+                      <div className="xp-modal-badges">
                         <Badge s={status} />
                         <span className="bd school">School event</span>
                         {event.mandatory && <Badge s="Mandatory" />}
                         {ended && <span className="bd ok">Back in list</span>}
                       </div>
-                    </div>
-                    <div className="super-event-body">
-                      <div className="super-event-head">
-                        <span className="eb">{event.category}</span>
-                        <span>{periodLabel(event)}</span>
+                      <h3>{event.title}</h3>
+                      <p className="xp-modal-sub">
+                        {event.category} · {periodLabel(event)}
+                      </p>
+                      <p className="xp-modal-desc">
+                        {event.desc || "No description yet."}
+                      </p>
+                      <div className="xp-modal-grid">
+                        <div>
+                          <span>Schedule</span>
+                          <b>
+                            {fmtDate(event.date)} · {timeRange(event)}
+                          </b>
+                        </div>
+                        <div>
+                          <span>Location</span>
+                          <b>{event.location || "Not set"}</b>
+                        </div>
+                        <div>
+                          <span>Slots</span>
+                          <b>{event.slots}</b>
+                        </div>
+                        <div>
+                          <span>Colleges</span>
+                          <b>
+                            {event.colleges?.length
+                              ? event.colleges.length
+                              : "All eligible"}
+                          </b>
+                        </div>
                       </div>
-                      <h4>{event.title}</h4>
-                      <p>{event.desc || "No description yet."}</p>
-                      <div className="super-event-meta">
-                        <span>
-                          {fmtDate(event.date)} · {timeRange(event)}
-                        </span>
-                        <span>{event.location}</span>
+                      <div className="xp-modal-stats">
+                        <div>
+                          <b>{registered}</b>
+                          <span>registered</span>
+                        </div>
+                        <div>
+                          <b>{attended}</b>
+                          <span>attended</span>
+                        </div>
+                        <div>
+                          <b>{event.slots}</b>
+                          <span>slots</span>
+                        </div>
                       </div>
-                      <div className="super-event-counts">
-                        <span>
-                          <b>{registered}</b> registered
-                        </span>
-                        <span>
-                          <b>{attended}</b> attended
-                        </span>
-                        <span>
-                          <b>{event.slots}</b> slots
-                        </span>
-                      </div>
-                      <div className="super-event-actions">
+                      <div className="xp-modal-actions">
                         <button
                           type="button"
                           className="tb"
-                          onClick={() => onPreview(event)}
+                          onClick={() => {
+                            close();
+                            onPreview(event);
+                          }}
                         >
-                          Details
+                          Full details
                         </button>
                         {ended && (
                           <button
                             type="button"
                             className="tb"
-                            onClick={() => useAgain(event)}
+                            onClick={() => {
+                              reuseEvent(event);
+                              close();
+                            }}
                           >
                             Use again
                           </button>
@@ -510,7 +572,10 @@ export default function SuperSchoolEventsBoard({
                           type="button"
                           className="tb"
                           disabled={locked}
-                          onClick={() => startEdit(event)}
+                          onClick={() => {
+                            startEdit(event);
+                            close();
+                          }}
                         >
                           Edit
                         </button>
@@ -526,16 +591,24 @@ export default function SuperSchoolEventsBoard({
                           type="button"
                           className="tb bad"
                           disabled={locked}
-                          onClick={() => removeEvent(event)}
+                          onClick={() => {
+                            removeEvent(event);
+                            close();
+                          }}
                         >
                           Delete
                         </button>
                       </div>
+                      {locked && (
+                        <p className="xp-modal-foot">
+                          Archived activities are read-only.
+                        </p>
+                      )}
                     </div>
-                  </article>
+                  </>
                 );
-              })}
-            </div>
+              }}
+            />
           </section>
         ))
       ) : (

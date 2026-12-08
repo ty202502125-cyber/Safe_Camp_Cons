@@ -48,6 +48,8 @@ export default function FolderFloat({
   items = [],
   label = "Folder",
   cover = "",
+  badge = "",
+  glass = false,
   sublabel = "",
   trigger = "hover",
   defaultOpen = false,
@@ -320,7 +322,7 @@ export default function FolderFloat({
 
   return (
     <div
-      className={`folder-float${className ? ` ${className}` : ""}`}
+      className={`folder-float${glass ? " folder-float--glass" : ""}${className ? ` ${className}` : ""}`}
       data-open={open ? "" : undefined}
       data-live={live ? "" : undefined}
       data-physics={physics ? "" : undefined}
@@ -360,6 +362,11 @@ export default function FolderFloat({
         "--ff-spring": `cubic-bezier(0.34, ${(1 + bounce * 1.9).toFixed(2)}, 0.64, 1)`,
       }}
     >
+      {badge ? (
+        <span className="folder-float__badge" aria-hidden="true">
+          {badge}
+        </span>
+      ) : null}
       <div ref={anchorRef} className="folder-float__items">
         {list.map((item, i) => {
           const p = pos[i];
