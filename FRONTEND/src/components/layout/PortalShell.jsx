@@ -44,6 +44,24 @@ const navIcons = {
   "Student Accounts": UsersIcon,
 };
 
+const navAccents = {
+  Overview: "#3b82c4",
+  Dashboard: "#3b82c4",
+  Approvals: "#d7193f",
+  "Academic Years": "#b07a1e",
+  "School Events": "#9a63b8",
+  "Colleges & Offices": "#2a7f8f",
+  "Admin Accounts": "#64748b",
+  Monitoring: "#c2701d",
+  "Reports & Analytics": "#1f8f4d",
+  Students: "#d14d7e",
+  "My Activities": "#7c5cd6",
+  Mandatory: "#e0aa3e",
+  Registrations: "#d7193f",
+  "Attendance & Hours": "#2a7f8f",
+  "Student Accounts": "#1f8f4d",
+};
+
 export function Shell({ d, nav, page, setPage, children }) {
   const u = d.me,
     sa = u.role === "Super Admin";
@@ -171,7 +189,7 @@ export function Shell({ d, nav, page, setPage, children }) {
               key={label}
               type="button"
               className={`ni ${page === label ? "on" : ""}`}
-              style={{ "--nav-i": i }}
+              style={{ "--nav-i": i, "--ni-accent": navAccents[label] }}
               title={label}
               onClick={() => goTo(label)}
             >

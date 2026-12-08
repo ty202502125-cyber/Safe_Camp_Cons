@@ -5826,6 +5826,41 @@ small,
     animation: none;
   }
 }
+
+/* ========================================
+   Sidebar nav icons: bold per-item character
+   colors in expanded rows and the rail
+======================================== */
+.side .nav .ni .ni-key {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  color: var(--ni-accent, var(--muted));
+  background: color-mix(in srgb, var(--ni-accent, var(--muted)) 18%, var(--card));
+  border: 1.5px solid color-mix(in srgb, var(--ni-accent, var(--muted)) 48%, transparent);
+  box-shadow: 0 2px 8px rgba(22, 9, 13, 0.1);
+}
+.side .nav .ni.on .ni-key {
+  background: var(--ni-accent, var(--c));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22, 9, 13, 0.22);
+}
+.side .ni-key svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (min-width: 761px) {
+  .side.collapsed .nav .ni .ni-key {
+    width: 38px;
+    height: 38px;
+  }
+  .side.collapsed .ni-key svg {
+    width: 20px;
+    height: 20px;
+  }
+}
 .report-notes-panel {
   padding-top: 18px;
   padding-bottom: 18px;
