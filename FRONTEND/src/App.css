@@ -10428,7 +10428,358 @@ small,
   }
 }
 
+/* ========================================
+   Super Admin Students analytics redesign
+   KPI tiles, 3D spotlight, charts, leaderboard
+======================================== */
+
+/* Staggered entrance shared by the new analytics blocks and cards. */
+.sa-reveal {
+  animation: saRise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes saRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* KPI stat tiles with icon, rolling number and sparkline. */
+.sa-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.sa-kpi {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.sa-kpi:hover {
+  transform: translateY(-3px);
+  border-color: var(--c);
+  box-shadow: 0 12px 28px rgba(22, 9, 13, 0.12);
+}
+.sa-kpi-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--c);
+}
+.sa-kpi-body {
+  min-width: 0;
+  flex: 1;
+}
+.sa-kpi-body b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.sa-kpi-body span {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.sa-kpi-body small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.sa-spark {
+  flex-basis: 100%;
+  height: 66px;
+  margin-top: 4px;
+}
+.sa-kpi {
+  flex-wrap: wrap;
+}
+.sa-spark small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* Most-active-student spotlight: profile + draggable 3D terrain. */
+.sa-spotlight {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+}
+.sa-spot-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sa-spot-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sa-spot-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sa-spot-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--g);
+  box-shadow: 0 8px 20px var(--glow);
+  overflow: hidden;
+}
+.sa-spot-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sa-spot-profile h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.sa-spot-profile h3 + small,
+.sa-spot-person small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.sa-spot-stats {
+  display: flex;
+  gap: 10px;
+}
+.sa-spot-stats > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 6px;
+}
+.sa-spot-stats b {
+  display: block;
+  font-size: 18px;
+}
+.sa-spot-stats span {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.sa-spot-profile .tb {
+  align-self: flex-start;
+}
+.sa-spot-hint {
+  color: var(--muted);
+  font-size: 10px;
+}
+.sa-spotlight .terrain-card {
+  min-height: 320px;
+  margin: 0;
+}
+
+/* Charts row: top activities bars + department leaderboard. */
+.sa-charts {
+  display: grid;
+  grid-template-columns: 1.05fr minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.sa-chart-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  min-width: 0;
+}
+.sa-chart-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.sa-chart-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--c);
+}
+.sa-chart-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.sa-chart {
+  height: 264px;
+  color: var(--muted);
+}
+.sa-chart-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 24px 0;
+  text-align: center;
+}
+.sa-chart-foot {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sa-dept-list {
+  display: flex;
+  flex-direction: column;
+}
+.sa-dept-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.sa-dept-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.sa-dept-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.sa-dept-row:first-child .sa-dept-rank {
+  background: var(--g);
+  border-color: transparent;
+  color: #fff;
+}
+.sa-dept-info {
+  flex: 1;
+  min-width: 0;
+}
+.sa-dept-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sa-dept-line > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-dept-line b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sa-dept-total {
+  color: var(--muted);
+  font-weight: 600;
+}
+.sa-dept-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.sa-dept-bar span {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: var(--g);
+  animation: deptFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+@keyframes deptFill {
+  from {
+    width: 0;
+  }
+}
+.sa-dept-info small {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Registry cards ride the same entrance rhythm. */
+.super-student-card.sa-reveal {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.super-student-card.sa-reveal:hover {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 1100px) {
+  .sa-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sa-spotlight,
+  .sa-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .sa-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sa-reveal {
+    animation: none;
+  }
+  .sa-dept-bar span {
+    animation: none;
+  }
   .side {
     transition: none !important;
   }
