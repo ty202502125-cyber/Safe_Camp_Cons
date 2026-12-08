@@ -367,7 +367,7 @@ async function buildReport(query, forcedCollege) {
   ).length;
   kpis.activeAdmins = users.filter(
     (user) =>
-      ["Admin", "Super Admin"].includes(user.role) && user.status === "Active" &&
+      user.role === "Admin" && user.status === "Active" &&
       (!forcedCollege || normalizeCollege(user.college, collegeDirectory) === forcedCollege),
   ).length;
   kpis.activities = scopedActivities.length;
@@ -621,10 +621,7 @@ async function buildReport(query, forcedCollege) {
     if (!forcedCollege || college === forcedCollege) {
       const row = ensureCollegeRow(college);
       if (user.role === "User" && user.status === "Active") row.students += 1;
-      if (
-        ["Admin", "Super Admin"].includes(user.role) &&
-        user.status === "Active"
-      )
+      if (user.role === "Admin" && user.status === "Active")
         row.activeAdmins += 1;
     }
   }

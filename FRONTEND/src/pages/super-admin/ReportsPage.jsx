@@ -354,7 +354,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
 
   const kpiCards = [
     { label: "Students", value: fmt(kpis.students), hint: "Active registered students", tone: "rose" },
-    { label: "Active admins", value: fmt(kpis.activeAdmins), hint: "Admin / Super Admin accounts", tone: "rose" },
+    { label: "Active admins", value: fmt(kpis.activeAdmins), hint: "Admin accounts", tone: "rose" },
     { label: "Activities", value: fmt(kpis.activities), hint: "Within the selected filters", tone: "rose" },
     {
       label: "Requested",
