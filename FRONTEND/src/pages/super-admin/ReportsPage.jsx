@@ -18,8 +18,6 @@ import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { reportApi } from "../../services/api.js";
 import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
-import MetricCard from "../../components/common/MetricCard.jsx";
-import SpendingRing from "../../components/common/SpendingRing.jsx";
 
 const EMPTY_FILTERS = {
   from: "",
@@ -60,6 +58,7 @@ const PIE_COLORS = [
   "#87666e",
   "#4d0612",
 ];
+const CATEGORY_COLORS = ["#b5122b", "#177b4b", "#8d5b08", "#87666e", "#4d0612", "#d7193f"];
 
 const asArray = (value) => (Array.isArray(value) ? value : []);
 const num = (value) => {
@@ -293,6 +292,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
   const activitiesByMonth = asArray(report?.series?.activitiesByMonth);
   const enrollmentsByMonth = asArray(report?.series?.enrollmentsByMonth);
   const hoursByMonth = asArray(report?.series?.hoursByMonth);
+  const participationByDay = asArray(report?.series?.participationByDay);
   const notes = asArray(report?.notes);
   const scope = college || "University-wide";
   const fileScope = scopeSlug(college);
@@ -311,6 +311,30 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
     1,
     ...[...bySemester, ...bySchoolYear].map((row) => num(row.count)),
   );
+  const hoursByMonthMap = new Map(hoursByMonth.map((row) => [row.month, num(row.hours)]));
+  const monthlyOverview = activitiesByMonth.map((row) => ({
+    month: row.month,
+    activities: num(row.count),
+    hours: hoursByMonthMap.get(row.month) || 0,
+  }));
+  const categoryData = byCategory
+    .filter((row) => num(row.activities) > 0)
+    .map((row, index) => ({
+      ...row,
+      value: num(row.activities),
+      fill: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
+    }));
+  const engagementData = [
+    { name: "Requested", value: num(kpis.requested), fill: SERIES_COLORS.requested },
+    { name: "Accepted", value: num(kpis.accepted), fill: SERIES_COLORS.accepted },
+    { name: "Attended", value: num(kpis.attended), fill: SERIES_COLORS.attended },
+    { name: "Verified", value: num(kpis.verified), fill: SERIES_COLORS.verified },
+  ];
+  const terrainData = participationByDay.length
+    ? participationByDay.map((row) => num(row.count))
+    : [0];
+  const terrainEndDate =
+    participationByDay.at(-1)?.date || report?.asOf?.slice?.(0, 10) || new Date().toISOString().slice(0, 10);
 
   const schoolYearOptions = [
     ...new Set([
@@ -517,18 +541,6 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
         </div>
       </Panel>
 
-      <div className="grid2">
-        <Panel eyebrow="ACTIVITY TERRAIN" title="Participation terrain" sub="Drag to tilt, hover days, switch between flat and terrain views.">
-          <ActivityTerrain title="Participation" />
-        </Panel>
-        <Panel eyebrow="ENGAGEMENT METRICS" title="Volunteer engagement" sub="Scrub a day, drag a range, or pick a segment.">
-          <MetricCard label="Volunteer activity" segments={["Verified","Accepted","Requested"]} format="number" />
-        </Panel>
-      </div>
-      <Panel eyebrow="CATEGORY BREAKDOWN" title="Activity distribution" sub="Spin the ring or pick a category to inspect its share.">
-        <SpendingRing title="Activity breakdown" format="number" categories={[{name:"Environment",amount:42,change:8.2,color:"#10b981"},{name:"Education",amount:31,change:-3.4,color:"#0ea5e9"},{name:"Health",amount:24,change:12.1,color:"#f43f5e"},{name:"Community",amount:18,change:0,color:"#fbbf24"},{name:"Livelihood",amount:12,change:-5,color:"#8b5cf6"},{name:"Other",amount:7,change:2,color:"#a1a1aa"}]} />
-      </Panel>
-
       {error && (
         <Panel
           eyebrow="REQUEST FAILED"
@@ -589,6 +601,103 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
               )}
             </ul>
           </Panel>
+
+          <Panel
+            className="report-campus-analytics"
+            eyebrow="CAMPUS ANALYTICS"
+            title="Daily verified participation"
+            sub="Drag the terrain to inspect verified participation by activity date."
+          >
+            <div className="campus-analytics-summary" aria-label="Campus Analytics summary">
+              <div>
+                <span>Coverage</span>
+                <strong>{fmt(kpis.coverageCurrent)} <small>of {fmt(kpis.coverageTarget)} colleges</small></strong>
+                <em>{fmt(pct(kpis.coverageCurrent, kpis.coverageTarget))}%</em>
+              </div>
+              <div>
+                <span>Verified</span>
+                <strong>{fmt(kpis.verified)} <small>of {fmt(kpis.requested)} records</small></strong>
+                <em>{fmt(pct(kpis.verified, kpis.requested))}%</em>
+              </div>
+              <div>
+                <span>Mandatory</span>
+                <strong>{fmt(kpis.mandatoryDone)} <small>of {fmt(kpis.mandatoryTarget)} done</small></strong>
+                <em>{fmt(pct(kpis.mandatoryDone, kpis.mandatoryTarget))}%</em>
+              </div>
+            </div>
+            <ActivityTerrain
+              title="Verified participation"
+              data={terrainData}
+              endDate={terrainEndDate}
+              className="report-campus-terrain"
+            />
+          </Panel>
+
+          <div className="report-grid report-overview-grid">
+            <Panel
+              eyebrow="PARTICIPATION OVERVIEW"
+              title="Activities and verified hours"
+              sub="Both series are calculated from the selected report scope and filters."
+            >
+              {monthlyOverview.length ? (
+                <div className="chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={monthlyOverview} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
+                      <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
+                      <XAxis dataKey="month" tick={{ fontSize: 11, fill: "currentColor" }} tickFormatter={(value) => String(value).slice(2)} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={36} />
+                      <Tooltip content={<ChartTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 11, color: "var(--muted)" }} />
+                      <Line type="monotone" dataKey="activities" name="Activities" stroke="#b5122b" strokeWidth={2.5} dot={false} />
+                      <Line type="monotone" dataKey="hours" name="Verified hours" stroke="#177b4b" strokeWidth={2.5} dot={false} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : <ChartEmpty />}
+            </Panel>
+
+            <Panel
+              eyebrow="ENGAGEMENT FUNNEL"
+              title="Participation conversion"
+              sub="Current enrollment states for activities in scope."
+            >
+              <div className="chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={engagementData} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={36} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar dataKey="value" name="Enrollments" radius={[6, 6, 0, 0]} maxBarSize={42}>
+                      {engagementData.map((row) => <Cell key={row.name} fill={row.fill} />)}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Panel>
+
+            <Panel
+              eyebrow="CATEGORY MIX"
+              title="Activities by category"
+              sub="Counts come from activities in the selected scope."
+            >
+              {categoryData.length ? (
+                <div className="chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={2} stroke="none">
+                        {categoryData.map((row) => <Cell key={row.name} fill={row.fill} />)}
+                      </Pie>
+                      <text x="50%" y="47%" textAnchor="middle" dominantBaseline="middle" className="report-pie-total">{fmt(kpis.activities)}</text>
+                      <text x="50%" y="58%" textAnchor="middle" dominantBaseline="middle" className="report-pie-label">activities</text>
+                      <Tooltip content={<ChartTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 11, color: "var(--muted)" }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : <ChartEmpty text="No categories match the selected filters." />}
+            </Panel>
+          </div>
 
           <div className="report-grid">
             <Panel

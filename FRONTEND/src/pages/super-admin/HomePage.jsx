@@ -13,7 +13,7 @@ import {
 } from "../../utils/appUtils.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
 import CardStack from "../../components/common/CardStack.jsx";
-import AppleActivityCard from "../../components/common/AppleActivityCard.jsx";
+import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
 
 const MONTHS = (() => {
   const now = new Date();
@@ -28,6 +28,7 @@ const MONTHS = (() => {
 
 const pct = (value, total) =>
   total ? Math.round((Number(value) / Number(total)) * 100) : 0;
+const fmtCount = (value) => Number(value || 0).toLocaleString();
 const monthKey = (value) =>
   typeof value === "string" && value.length >= 7 ? value.slice(0, 7) : "";
 
@@ -241,6 +242,17 @@ export default function SuperAdminHomePage({
   const mandatoryDone = mandatoryEnrollments.filter(
     (entry) => entry.attended && entry.verified,
   ).length;
+  const activityById = new Map(activities.map((activity) => [String(activity.id), activity]));
+  const verifiedByDay = new Map();
+  for (const enrollment of verified) {
+    const date = activityById.get(String(enrollment.actId))?.date?.slice?.(0, 10);
+    if (date) verifiedByDay.set(date, (verifiedByDay.get(date) || 0) + 1);
+  }
+  const terrainDays = [...verifiedByDay.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, count]) => ({ date, count }));
+  const terrainData = terrainDays.length ? terrainDays.map((row) => row.count) : [0];
+  const terrainEndDate = terrainDays.at(-1)?.date || new Date().toISOString().slice(0, 10);
 
   const pipeline = [
     { label: "Requested", value: activities.filter((a) => a.status === "Pending").length, tone: "muted" },
@@ -416,38 +428,24 @@ export default function SuperAdminHomePage({
         />
       </section>
 
-      <section className="ov-activity-rings card" aria-label="Overview analytics">
-        <AppleActivityCard
-          title="Campus Analytics"
-          activities={[
-            {
-              label: "COVERAGE",
-              color: "#7a1f1f",
-              colorEnd: "#d45a5a",
-              size: 200,
-              current: staffedColleges.length,
-              target: Math.max(activeColleges.length, 1),
-              unit: "COLLEGES",
-            },
-            {
-              label: "VERIFIED",
-              color: "#2f7a5a",
-              colorEnd: "#67c89a",
-              size: 160,
-              current: verified.length,
-              target: Math.max(enrollments.length, 1),
-              unit: "RECORDS",
-            },
-            {
-              label: "MANDATORY",
-              color: "#c48a2a",
-              colorEnd: "#f0c36a",
-              size: 120,
-              current: mandatoryDone,
-              target: Math.max(mandatoryEnrollments.length, 1),
-              unit: "DONE",
-            },
-          ]}
+      <section className="ov-activity-rings ov-campus-terrain card" aria-label="Overview analytics">
+        <div className="ov-campus-terrain-head">
+          <div>
+            <p className="ov-campus-terrain-kicker">CAMPUS ANALYTICS</p>
+            <h2>Daily verified participation</h2>
+            <p>Drag the terrain to inspect verified participation by activity date.</p>
+          </div>
+        </div>
+        <div className="campus-analytics-summary" aria-label="Campus Analytics summary">
+          <div><span>Coverage</span><strong>{fmtCount(staffedColleges.length)} <small>of {fmtCount(activeColleges.length)} colleges</small></strong><em>{pct(staffedColleges.length, activeColleges.length)}%</em></div>
+          <div><span>Verified</span><strong>{fmtCount(verified.length)} <small>of {fmtCount(enrollments.length)} records</small></strong><em>{pct(verified.length, enrollments.length)}%</em></div>
+          <div><span>Mandatory</span><strong>{fmtCount(mandatoryDone)} <small>of {fmtCount(mandatoryEnrollments.length)} done</small></strong><em>{pct(mandatoryDone, mandatoryEnrollments.length)}%</em></div>
+        </div>
+        <ActivityTerrain
+          title="Verified participation"
+          data={terrainData}
+          endDate={terrainEndDate}
+          className="ov-campus-terrain-widget"
         />
       </section>
 

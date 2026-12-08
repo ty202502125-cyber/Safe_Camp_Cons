@@ -338,7 +338,7 @@ async function buildReport(query, forcedCollege) {
         colleges,
         college: colleges.join(", "),
         category: normalizeCategory(activity.category),
-        effectiveStatus: derivedStatus(activity, useEvents ? asOf : now),
+        effectiveStatus: derivedStatus(activity, asOf || now),
         ...academicPeriod(activity),
       };
     });
@@ -404,6 +404,39 @@ async function buildReport(query, forcedCollege) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, count]) => ({ month, count }));
 
+  // Daily series feed the interactive campus analytics widgets. They use the
+  // activity date as the common grain so every widget describes the same scope.
+  const engagementByDayMap = new Map();
+  const enrollmentsByActivity = new Map();
+  for (const enrollment of enrollments) {
+    const key = String(enrollment.actId);
+    if (!enrollmentsByActivity.has(key)) enrollmentsByActivity.set(key, []);
+    enrollmentsByActivity.get(key).push(enrollment);
+  }
+  for (const activity of scopedActivities) {
+    const date = activityDateKey(activity);
+    if (!date) continue;
+    if (!engagementByDayMap.has(date))
+      engagementByDayMap.set(date, {
+        date,
+        requested: 0,
+        accepted: 0,
+        attended: 0,
+        verified: 0,
+      });
+    const row = engagementByDayMap.get(date);
+    const rows = enrollmentsByActivity.get(String(activity.id)) || [];
+    row.requested += rows.length;
+    row.accepted += rows.filter((enrollment) => enrollment.status === "Accepted").length;
+    row.attended += rows.filter((enrollment) => enrollment.attended).length;
+    row.verified += rows.filter((enrollment) => enrollment.attended && enrollment.verified).length;
+  }
+  const engagementByDay = [...engagementByDayMap.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const participationByDay = engagementByDay.map(({ date, verified }) => ({
+    date,
+    count: verified,
+  }));
+
   const enrollmentEvents = events.filter(
     (event) => event.collection === "enrollments" && event.type !== "deleted",
   );
@@ -431,6 +464,7 @@ async function buildReport(query, forcedCollege) {
   };
 
   const scopedEnrollmentEvents = enrollmentEvents
+    .filter(({ event }) => !asOf || event.at <= asOf)
     .map((event) => ({ event, activity: resolvesToScope(event) }))
     .filter((item) => item.activity);
 
@@ -675,7 +709,14 @@ async function buildReport(query, forcedCollege) {
       excludeTest,
     },
     kpis,
-    series: { activitiesByMonth, enrollmentsByMonth, hoursByMonth, pendingByMonth },
+    series: {
+      activitiesByMonth,
+      engagementByDay,
+      participationByDay,
+      enrollmentsByMonth,
+      hoursByMonth,
+      pendingByMonth,
+    },
     breakdowns: {
       byCategory: [...byCategoryMap.values()],
       byStatus,
