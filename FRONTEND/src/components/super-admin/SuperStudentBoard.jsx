@@ -13,10 +13,14 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics02Icon,
+  ArrowRight01Icon,
   BarChartIcon,
   Building02Icon,
   Clock01Icon,
+  IdCardIcon,
+  Mail01Icon,
   Medal01Icon,
+  Search01Icon,
   Ticket01Icon,
   UsersIcon,
 } from "@hugeicons/core-free-icons";
@@ -190,6 +194,8 @@ export default function SuperStudentBoard({
       sub: `Across ${departments.length} colleges`,
       icon: UsersIcon,
       spark: null,
+      accent: "#4a7fc9",
+      sparkColor: "#4a7fc9",
     },
     {
       label: "Colleges",
@@ -197,13 +203,17 @@ export default function SuperStudentBoard({
       sub: "With enrolled students",
       icon: Building02Icon,
       spark: null,
+      accent: "#9a63b8",
+      sparkColor: "#9a63b8",
     },
     {
       label: "Accepted registrations",
       value: accepted.length,
-      sub: "Last 30 days",
+      sub: "All time",
       icon: Ticket01Icon,
       spark: acceptedSpark,
+      accent: "#1f8f4d",
+      sparkColor: "#1f8f4d",
     },
     {
       label: "Hours logged",
@@ -211,6 +221,8 @@ export default function SuperStudentBoard({
       sub: "Verified hours",
       icon: Clock01Icon,
       spark: hoursSpark,
+      accent: "#b07a1e",
+      sparkColor: "#b07a1e",
     },
   ];
 
@@ -241,7 +253,7 @@ export default function SuperStudentBoard({
         {kpis.map((kpi, i) => (
           <article
             className="sa-kpi sa-reveal"
-            style={{ "--i": i }}
+            style={{ "--i": i, "--accent": kpi.accent }}
             key={kpi.label}
           >
             <span className="sa-kpi-icon" aria-hidden="true">
@@ -264,10 +276,10 @@ export default function SuperStudentBoard({
                     <Area
                       type="monotone"
                       dataKey="value"
-                      stroke="#1f8f4d"
+                      stroke={kpi.sparkColor}
                       strokeWidth={2}
-                      fill="#1f8f4d"
-                      fillOpacity={0.18}
+                      fill={kpi.sparkColor}
+                      fillOpacity={0.16}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -400,7 +412,7 @@ export default function SuperStudentBoard({
                   />
                   <Bar
                     dataKey="Attended"
-                    fill="#8fd7ad"
+                    fill="#c2d4ca"
                     radius={[0, 6, 6, 0]}
                     barSize={12}
                   />
@@ -479,22 +491,24 @@ export default function SuperStudentBoard({
         </article>
       </div>
 
-      <div className="reg-toolbar super-student-toolbar">
-        <div className="reg-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+      <div className="sa-reg-toolbar sa-reveal" style={{ "--i": 4 }}>
+        <div className="sa-reg-search">
+          <HugeiconsIcon
+            icon={Search01Icon}
+            size={18}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
           <input
             aria-label="Search students"
-            placeholder="Search students…"
+            placeholder="Search name, ID, or email…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           {query && (
             <button
               type="button"
-              className="reg-search-clear"
+              className="sa-reg-clear"
               aria-label="Clear search"
               onClick={() => setQuery("")}
             >
@@ -516,28 +530,49 @@ export default function SuperStudentBoard({
           ]}
         />
       </div>
+      <p className="sa-reg-countline">
+        Showing <b>{visibleStudents.length}</b> of {students.length} students
+        {college !== "All" ? ` · ${college}` : ""}
+        {query ? ` · “${query.trim()}”` : ""}
+      </p>
 
       {groups.length ? (
-        groups.map((group) => (
-          <section className="super-college-group" key={group.name}>
-            <div className="super-college-head">
+        groups.map((group, gi) => (
+          <section className="sa-reg-group" key={group.name}>
+            <div
+              className="sa-reg-group-head sa-reveal"
+              style={{ "--i": gi }}
+            >
+              <span
+                className="sa-reg-group-icon"
+                aria-hidden="true"
+              >
+                <HugeiconsIcon
+                  icon={Building02Icon}
+                  size={18}
+                  strokeWidth={1.8}
+                />
+              </span>
               <h3>{group.name}</h3>
-              <span>{group.students.length} students</span>
+              <span className="sa-reg-pill">
+                {group.students.length}{" "}
+                {group.students.length === 1 ? "student" : "students"}
+              </span>
             </div>
-            <div className="super-student-grid">
+            <div className="sa-reg-grid">
               {group.students.map((student) => {
                 const mine = accepted.filter((e) => e.userId === student.id);
                 const serial = cardSerial++;
                 return (
                   <article
-                    className="super-student-card sa-reveal"
+                    className="sa-reg-card sa-reveal"
                     style={{ "--i": serial }}
                     key={student.id}
                   >
-                    <div className="super-student-top">
+                    <div className="sa-reg-top">
                       <button
                         type="button"
-                        className="super-student-avatar"
+                        className="sa-reg-avatar"
                         onClick={() => setSelected(student)}
                         aria-label={`View ${displayName(student)}'s profile`}
                       >
@@ -546,16 +581,28 @@ export default function SuperStudentBoard({
                         ) : (
                           initials(student)
                         )}
+                        <span
+                          className={`sa-reg-dot ${student.status === "Active" ? "on" : ""}`}
+                          aria-hidden="true"
+                        />
                       </button>
-                      <div className="super-student-person">
+                      <div className="sa-reg-id">
                         <button
                           type="button"
-                          className="activity-title"
+                          className="sa-reg-name"
                           onClick={() => setSelected(student)}
                         >
                           {displayName(student)}
                         </button>
-                        <small>{student.email}</small>
+                        <small>
+                          <HugeiconsIcon
+                            icon={Mail01Icon}
+                            size={12}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
+                          {student.email || "No email"}
+                        </small>
                       </div>
                       <span
                         className={`bd ${student.status === "Active" ? "ok" : "no"}`}
@@ -563,27 +610,53 @@ export default function SuperStudentBoard({
                         {student.status || "Inactive"}
                       </span>
                     </div>
-                    <div className="super-student-meta">
-                      <span>ID: {student.idno || "—"}</span>
-                      <span>College: {student.college || "Unassigned"}</span>
-                    </div>
-                    <div className="super-student-counts">
+                    <div className="sa-reg-meta">
                       <span>
-                        <b>{mine.length}</b> accepted
+                        <HugeiconsIcon
+                          icon={IdCardIcon}
+                          size={14}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                        {student.idno || "—"}
                       </span>
                       <span>
-                        <b>{hoursOf(enrollments, student.id)}</b> hours
+                        <HugeiconsIcon
+                          icon={Building02Icon}
+                          size={14}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                        {student.college || "Unassigned"}
                       </span>
                     </div>
-                    <div className="super-student-actions">
-                      <button
-                        type="button"
-                        className="tb"
-                        onClick={() => setSelected(student)}
-                      >
-                        View profile
-                      </button>
+                    <div className="sa-reg-stats">
+                      <div>
+                        <b>
+                          <CountUp value={mine.length} />
+                        </b>
+                        <span>accepted</span>
+                      </div>
+                      <div>
+                        <b>
+                          <CountUp value={hoursOf(enrollments, student.id)} />
+                        </b>
+                        <span>hours</span>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      className="sa-reg-view"
+                      onClick={() => setSelected(student)}
+                    >
+                      View profile
+                      <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={15}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    </button>
                   </article>
                 );
               })}
