@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 1.1rem 8.5rem 1.1rem 1.5rem;
+  padding: 0.9rem 8.75rem 0.9rem 1.5rem;
   background: transparent;
   pointer-events: none;
   z-index: 20;
@@ -51,14 +51,18 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  background: transparent;
-  border: none;
+  gap: 0.45rem;
+  background: var(--card, #ffffff);
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 999px;
+  padding: 0.65rem 0.9rem;
   cursor: pointer;
   color: #e9e9ef;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 0.85rem;
   line-height: 1;
   overflow: visible;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
 }
 
 .sm-toggle:focus-visible {

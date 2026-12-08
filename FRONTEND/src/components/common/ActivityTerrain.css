@@ -1,0 +1,22 @@
+﻿.terrain-card{width:100%;max-width:100%;user-select:none;border-radius:1.5rem;border:1px solid #e4e4e7;background:#fff;color:#18181b;--terrain-0:#f4f4f5;--terrain-1:#f3d7d7;--terrain-2:#e6a8a8;--terrain-3:#b94a4a;--terrain-4:#7a1f1f;--terrain-accent:#c24141;--terrain-text:#a1a1aa;}
+[data-theme="dark"] .terrain-card{border-color:#27272a;background:#09090b;color:#f4f4f5;--terrain-0:#27272a;--terrain-1:#4a2a2a;--terrain-2:#7a3a3a;--terrain-3:#c45a5a;--terrain-4:#f0b0b0;--terrain-accent:#f87171;--terrain-text:#71717a;}
+.terrain-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.25rem 1.25rem 0;}
+.terrain-head-left{min-width:0;}
+.terrain-title{margin:0;font-size:1rem;font-weight:700;font-family:"Georgia","Times New Roman",serif;}
+.terrain-readout{margin:.25rem 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.875rem;color:#71717a;font-variant-numeric:tabular-nums;}
+[data-theme="dark"] .terrain-readout{color:#a1a1aa;}
+.terrain-toggle{display:flex;flex-shrink:0;border-radius:999px;background:#f4f4f5;padding:.125rem;font-size:.75rem;}
+[data-theme="dark"] .terrain-toggle{background:#18181b;}
+.terrain-toggle-btn{border:0;border-radius:999px;padding:.35rem .75rem;font:inherit;font-weight:500;color:#71717a;background:transparent;cursor:pointer;transition:all .2s ease-out;}
+.terrain-toggle-btn:hover{color:#18181b;}
+.terrain-toggle-btn.is-on{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+[data-theme="dark"] .terrain-toggle-btn{color:#a1a1aa;}
+[data-theme="dark"] .terrain-toggle-btn:hover{color:#f4f4f5;}
+[data-theme="dark"] .terrain-toggle-btn.is-on{background:#3f3f46;color:#fafafa;}
+.terrain-canvas{display:block;height:18rem;width:100%;touch-action:pan-y;border-bottom-left-radius:1.5rem;border-bottom-right-radius:1.5rem;outline:none;cursor:grab;}
+.terrain-canvas.is-dragging{cursor:grabbing;}
+.terrain-canvas:focus-visible{box-shadow:inset 0 0 0 2px #a1a1aa;}
+.terrain-legend{display:flex;align-items:center;justify-content:flex-end;gap:.25rem;padding:0 1.25rem 1rem;font-size:.75rem;color:#71717a;}
+[data-theme="dark"] .terrain-legend{color:#a1a1aa;}
+.terrain-legend .mr{margin-right:.25rem;}.terrain-legend .ml{margin-left:.25rem;}
+.terrain-swatch{width:.625rem;height:.625rem;border-radius:3px;}

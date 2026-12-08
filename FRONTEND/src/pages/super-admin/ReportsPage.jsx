@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -17,6 +17,7 @@ import {
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { reportApi } from "../../services/api.js";
+import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
 
 const EMPTY_FILTERS = {
   from: "",
@@ -72,9 +73,9 @@ const toIso = (value) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "" : date.toISOString();
 };
-const displayDate = (value) => (value ? String(value).slice(0, 10) : "—");
+const displayDate = (value) => (value ? String(value).slice(0, 10) : "â€”");
 const displayMoment = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
 };
@@ -358,7 +359,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
     {
       label: "Verified hours",
       value: fmt(kpis.hours),
-      hint: `Hours = verified only · submitted ${fmt(kpis.submittedHours)}`,
+      hint: `Hours = verified only Â· submitted ${fmt(kpis.submittedHours)}`,
       tone: "ok",
     },
     { label: "Pending", value: fmt(kpis.pending), hint: "Awaiting an admin decision", tone: "muted" },
@@ -482,7 +483,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           </label>
           <div className="report-filter-actions">
             <button className="btn sm" type="submit" disabled={refreshing}>
-              {refreshing ? "Refreshing…" : "Refresh"}
+              {refreshing ? "Refreshingâ€¦" : "Refresh"}
             </button>
             <button
               className="btn out sm"
@@ -508,10 +509,14 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           )}
           {refreshing && (
             <span className="bd gold" aria-live="polite">
-              Refreshing…
+              Refreshingâ€¦
             </span>
           )}
         </div>
+      </Panel>
+
+      <Panel eyebrow="ACTIVITY TERRAIN" title="Participation terrain" sub="Drag to tilt, hover days, switch between flat and terrain views.">
+        <ActivityTerrain title="Participation" />
       </Panel>
 
       {error && (
@@ -530,10 +535,10 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
       {!error && !report && loading && (
         <Panel
           eyebrow="REPORTS"
-          title="Loading report…"
+          title="Loading reportâ€¦"
           sub="Aggregating activities, enrollments and verified hours."
         >
-          <p className="sub">Please wait…</p>
+          <p className="sub">Please waitâ€¦</p>
         </Panel>
       )}
 
@@ -839,11 +844,11 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       <td>
                         <strong>{row.title || "Untitled activity"}</strong>
                       </td>
-                      <td>{row.college || "—"}</td>
-                      <td>{row.category || "—"}</td>
+                      <td>{row.college || "â€”"}</td>
+                      <td>{row.category || "â€”"}</td>
                       <td>{displayDate(row.date)}</td>
-                      <td>{row.semester || "—"}</td>
-                      <td>{row.schoolYear || "—"}</td>
+                      <td>{row.semester || "â€”"}</td>
+                      <td>{row.schoolYear || "â€”"}</td>
                       <td>
                         <Badge s={row.status} />
                       </td>
@@ -975,7 +980,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         </span>
                       </td>
                       <td>
-                        <span className="activity-link">View report →</span>
+                        <span className="activity-link">View report â†’</span>
                       </td>
                     </tr>
                   ))}
@@ -1063,7 +1068,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         <td>
                           <span className="report-cell-bar">
                             <MiniBar value={row.count} max={statusTotal} tone="mini-bar--gold" />
-                            <span>{statusTotal ? `${fmt(pct(row.count, statusTotal))}%` : "—"}</span>
+                            <span>{statusTotal ? `${fmt(pct(row.count, statusTotal))}%` : "â€”"}</span>
                           </span>
                         </td>
                       </tr>
@@ -1108,7 +1113,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         <td>
                           <span className="report-cell-bar">
                             <MiniBar value={row.count} max={maxPeriodActivities} />
-                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "—"}</span>
+                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "â€”"}</span>
                           </span>
                         </td>
                       </tr>
@@ -1151,7 +1156,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         <td>
                           <span className="report-cell-bar">
                             <MiniBar value={row.count} max={maxPeriodActivities} tone="mini-bar--gold" />
-                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "—"}</span>
+                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "â€”"}</span>
                           </span>
                         </td>
                       </tr>
@@ -1169,3 +1174,4 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
     </>
   );
 }
+

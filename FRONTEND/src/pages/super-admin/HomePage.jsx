@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
 import {
   Badge,
@@ -12,6 +12,8 @@ import {
   timeRange,
 } from "../../utils/appUtils.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
+import CardStack from "../../components/common/CardStack.jsx";
+import AppleActivityCard from "../../components/common/AppleActivityCard.jsx";
 
 const MONTHS = (() => {
   const now = new Date();
@@ -129,11 +131,11 @@ export function PendingActivityTable({
                 <small>{activity.category}</small>
               </td>
               <td>
-                {owner(activity)?.first || "—"} {owner(activity)?.last || ""}
+                {owner(activity)?.first || "â€”"} {owner(activity)?.last || ""}
                 <small>{owner(activity)?.college}</small>
               </td>
               <td>
-                {activity.date} · {activity.time}
+                {activity.date} Â· {activity.time}
                 <small>{activity.location}</small>
               </td>
               <td>
@@ -149,7 +151,7 @@ export function PendingActivityTable({
           {list.length === 0 && (
             <tr>
               <td colSpan={5} className="empty">
-                No pending requests. You’re all caught up.
+                No pending requests. Youâ€™re all caught up.
               </td>
             </tr>
           )}
@@ -175,7 +177,7 @@ export function PendingActivityTable({
               <span><b>Requested by</b>{owner(selected) ? fullName(owner(selected)) : "Not available"}</span>
               <span><b>Office / college</b>{owner(selected)?.college || "Not available"}</span>
               <span><b>Contact email</b>{owner(selected)?.email || "Not available"}</span>
-              <span><b>Date and time</b>{selected.date || "Date not set"} · {selected.time || "Time not set"}</span>
+              <span><b>Date and time</b>{selected.date || "Date not set"} Â· {selected.time || "Time not set"}</span>
               <span><b>Location</b>{selected.location || "Not provided"}</span>
               <span><b>Service hours</b>{selected.hours ?? "Not provided"} hours</span>
               <span><b>Available slots</b>{selected.slots ?? "Not provided"}</span>
@@ -311,11 +313,11 @@ export default function SuperAdminHomePage({
             <span className="ov-meta-item">
               <i className="ov-meta-dot" aria-hidden="true" />
               {activeYear
-                ? `${activeYear.year} · ${activeYear.semester}`
+                ? `${activeYear.year} Â· ${activeYear.semester}`
                 : "No active academic period"}
             </span>
             <span className="ov-meta-sep" aria-hidden="true">
-              ·
+              Â·
             </span>
             <span className="ov-meta-item">
               <i
@@ -363,7 +365,7 @@ export default function SuperAdminHomePage({
                       <span className="ov-queue-title">{activity.title}</span>
                       <span className="ov-queue-sub">
                         {owner?.college || activity.category || "Office not set"}{" "}
-                        · {fmtDate(activity.date)}
+                        Â· {fmtDate(activity.date)}
                       </span>
                     </button>
                   </li>
@@ -372,7 +374,7 @@ export default function SuperAdminHomePage({
             </ul>
           ) : (
             <p className="ov-queue-empty">
-              No pending requests. You’re all caught up.
+              No pending requests. Youâ€™re all caught up.
             </p>
           )}
           <button
@@ -411,6 +413,41 @@ export default function SuperAdminHomePage({
           detail={`${mandatoryDone}/${mandatoryEnrollments.length} required activities completed`}
           tone="mute"
           progress={pct(mandatoryDone, mandatoryEnrollments.length)}
+        />
+      </section>
+
+      <section className="ov-activity-rings card" aria-label="Overview analytics">
+        <AppleActivityCard
+          title="Campus Analytics"
+          activities={[
+            {
+              label: "COVERAGE",
+              color: "#7a1f1f",
+              colorEnd: "#d45a5a",
+              size: 200,
+              current: staffedColleges.length,
+              target: Math.max(activeColleges.length, 1),
+              unit: "COLLEGES",
+            },
+            {
+              label: "VERIFIED",
+              color: "#2f7a5a",
+              colorEnd: "#67c89a",
+              size: 160,
+              current: verified.length,
+              target: Math.max(enrollments.length, 1),
+              unit: "RECORDS",
+            },
+            {
+              label: "MANDATORY",
+              color: "#c48a2a",
+              colorEnd: "#f0c36a",
+              size: 120,
+              current: mandatoryDone,
+              target: Math.max(mandatoryEnrollments.length, 1),
+              unit: "DONE",
+            },
+          ]}
         />
       </section>
 
@@ -533,79 +570,51 @@ export default function SuperAdminHomePage({
             </button>
           }
         >
-          <div className="ov-recent-grid">
-            {recent.map((activity) => {
-              const participants = accepted(enrollments, activity);
-              const verifiedCount = enrollments.filter(
-                (entry) =>
-                  entry.actId === activity.id && entry.attended && entry.verified,
-              ).length;
-              const available = Math.max(Number(activity.slots || 0) - participants, 0);
-              const fill = activity.slots
-                ? Math.min(100, Math.round((participants / activity.slots) * 100))
-                : 0;
-              const photo =
-                activity.images?.[0] ||
-                activity.image ||
-                PHOTO[activity.category] ||
-                IMG.campus;
-              const owner = users.find((user) => user.id === activity.by);
-
-              return (
-                <button
-                  key={activity.id}
-                  type="button"
-                  className="ov-recent-card"
-                  onClick={() => onSelectActivity?.(activity)}
-                >
-                  <span
-                    className="ov-recent-cover"
-                    style={{ backgroundImage: `url(${photo})` }}
-                  >
-                    <span className="ov-recent-badges">
-                      <Badge s={activityStatus(activity, clockNow)} />
-                      {activity.mandatory && <Badge s="Mandatory" />}
-                    </span>
-                    <span className="ov-recent-hint">View details</span>
-                  </span>
-                  <span className="ov-recent-body">
-                    <span className="ov-recent-head">
-                      <b>{activity.title}</b>
-                      <small>{activity.category}</small>
-                    </span>
-                    <span className="ov-recent-meta">
-                      {fmtDate(activity.date)} · {timeRange(activity)}
-                    </span>
-                    <span className="ov-recent-meta">
-                      {activity.location} · {periodLabel(activity)}
-                    </span>
-                    <span className="ov-recent-owner">
-                      {owner?.college || "Office not set"}
-                    </span>
-                    <span className="ov-recent-bar" aria-hidden="true">
-                      <i style={{ width: `${fill}%` }} />
-                    </span>
-                    <span className="ov-recent-counts">
-                      <span>
-                        <b>{participants}</b> accepted
-                      </span>
-                      <span>
-                        <b>{available}</b> slots open
-                      </span>
-                      <span>
-                        <b>{verifiedCount}</b> verified
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-            {recent.length === 0 && (
-              <p className="ov-recent-empty">No activities have been added yet.</p>
-            )}
-          </div>
+          {recent.length > 0 ? (
+            <CardStack
+              accent="#8b1a1a"
+              actionLabel="View details"
+              onAction={(card) => {
+                const activity = recent.find((a) => a.id === card.id);
+                if (activity) onSelectActivity?.(activity);
+              }}
+              cards={recent.map((activity) => {
+                const participants = accepted(enrollments, activity);
+                const verifiedCount = enrollments.filter(
+                  (entry) => entry.actId === activity.id && entry.attended && entry.verified,
+                ).length;
+                const available = Math.max(Number(activity.slots || 0) - participants, 0);
+                const photo =
+                  activity.images?.[0] ||
+                  activity.image ||
+                  PHOTO[activity.category] ||
+                  IMG.campus;
+                const owner = users.find((user) => user.id === activity.by);
+                const status = activityStatus(activity, clockNow);
+                return {
+                  id: activity.id,
+                  title: activity.title,
+                  subtitle: `${activity.category} · ${fmtDate(activity.date)}`,
+                  art: photo,
+                  description: `${activity.location || "Location not set"} · ${periodLabel(activity)} · ${owner?.college || "Office not set"}. ${timeRange(activity)}.`,
+                  specs: [
+                    { label: "Status", value: status },
+                    { label: "Accepted", value: `${participants} / ${activity.slots || 0}` },
+                    { label: "Verified", value: `${verifiedCount}` },
+                    { label: "Slots open", value: `${available}` },
+                    { label: "Required", value: activity.mandatory ? "Mandatory" : "Optional" },
+                    { label: "Office", value: owner?.college || "Not set" },
+                  ],
+                  price: status,
+                };
+              })}
+            />
+          ) : (
+            <p className="ov-recent-empty">No activities have been added yet.</p>
+          )}
         </Panel>
       </div>
     </>
   );
 }
+
