@@ -1031,6 +1031,31 @@ export function AdminPage({ d, start }) {
               </p>
             )}
 
+            {selectedStudent.enrollment && (
+              <div
+                className="reg-status-chips"
+                aria-label="Enrollment progress"
+              >
+                <span
+                  className={`bd ${selectedStudent.enrollment.status === "Accepted" ? "ok" : "no"}`}
+                >
+                  {selectedStudent.enrollment.status === "Accepted"
+                    ? "Accepted"
+                    : `Not accepted (${selectedStudent.enrollment.status})`}
+                </span>
+                <span
+                  className={`bd ${selectedStudent.enrollment.attended ? "ok" : "no"}`}
+                >
+                  {selectedStudent.enrollment.attended ? "Attended" : "Not attended"}
+                </span>
+                <span
+                  className={`bd ${selectedStudent.enrollment.verified ? "ok" : "no"}`}
+                >
+                  {selectedStudent.enrollment.verified ? "Verified" : "Not verified"}
+                </span>
+              </div>
+            )}
+
             <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
               {selectedStudent.enrollment?.status === "Pending" ? (
                 <>

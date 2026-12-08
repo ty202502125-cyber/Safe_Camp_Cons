@@ -5161,6 +5161,96 @@ small,
   outline: 2px solid var(--cb);
   outline-offset: -2px;
 }
+
+/* Admin registrations: one column per category, folder + description only. */
+.reg-folder-board {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.reg-folder-col {
+  flex: 1 1 0;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.reg-folder-col-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.reg-folder-col-head h3 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reg-folder-col-dot {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cat, #64748b);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cat, #64748b) 18%, transparent);
+}
+.reg-folder-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.reg-folder-cell:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.reg-folder-cell .folder-float[data-open] {
+  z-index: 30;
+}
+.reg-folder-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.reg-folder-cell .tb {
+  align-self: flex-start;
+}
+@media (max-width: 900px) {
+  .reg-folder-col {
+    min-width: min(78vw, 320px);
+  }
+}
+.reg-folder-hint {
+  margin: 0 0 10px;
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.reg-status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
 .report-click-row .activity-link {
   color: var(--c);
   font-weight: 800;

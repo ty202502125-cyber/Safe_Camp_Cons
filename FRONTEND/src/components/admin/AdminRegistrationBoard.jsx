@@ -12,26 +12,29 @@ import {
   YAxis,
 } from "recharts";
 import {
-  Badge,
+  CATEGORIES,
   Empty,
   IMG,
   PHOTO,
   accepted,
-  activityStatus,
   displayName,
-  fmtDate,
-  initials,
 } from "../../shared/appCommon.jsx";
 import BoardSelect from "../common/BoardSelect.jsx";
+import FolderFloat from "../common/FolderFloat.jsx";
 
 const FILTERS = ["All", "Pending", "Accepted", "Declined"];
+
+const FOLDER_TONES = {
+  "Community Service": { back: "#7a4a12", front: "#c2701d" },
+  Environment: { back: "#14532d", front: "#1f8f4d" },
+  Education: { back: "#1e4f8f", front: "#3b82c4" },
+  "Health and Wellness": { back: "#8f1f2e", front: "#d7193f" },
+};
 
 export default function AdminRegistrationBoard({
   activities,
   registrations,
   users,
-  clockNow,
-  onRespond,
   onSelectStudent,
   onSelectActivity,
 }) {
@@ -80,11 +83,16 @@ export default function AdminRegistrationBoard({
     }))
     .filter((group) => group.rows.length);
 
-  const attendanceLabel = (e) => {
-    if (e.verified) return "Verified";
-    if (e.attended) return "Awaiting review";
-    return "Not attended";
-  };
+  const orderedCategories = [
+    ...CATEGORIES.filter((name) =>
+      groups.some((group) => group.activity.category === name),
+    ),
+    ...Array.from(
+      new Set(
+        groups.map((group) => group.activity.category || "Uncategorized"),
+      ),
+    ).filter((name) => !CATEGORIES.includes(name)),
+  ];
 
   const stats = [
     { label: "Registered", value: registrations.length, key: "total" },
@@ -226,123 +234,89 @@ export default function AdminRegistrationBoard({
       </div>
 
       {groups.length ? (
-        <div className="reg-groups">
-          {groups.map(({ activity, rows }) => {
-            const acceptedCount = accepted(registrations, activity);
-            return (
-              <section className="reg-group" key={activity.id}>
-                <header className="reg-group-head">
-                  <button
-                    type="button"
-                    className="reg-group-cover"
-                    title="View activity details"
-                    aria-label={`View ${activity.title}`}
-                    style={{
-                      backgroundImage: `url(${activity.images?.[0] || activity.image || PHOTO[activity.category] || IMG.campus})`,
-                    }}
-                    onClick={() => onSelectActivity(activity)}
-                  />
-                  <div className="reg-group-info">
+        <div className="reg-folder-board">
+          {orderedCategories.map((category) => (
+            <section className="reg-folder-col" key={category}>
+              <div className="reg-folder-col-head">
+                <span
+                  className="reg-folder-col-dot"
+                  style={{
+                    "--cat":
+                      FOLDER_TONES[category]?.front || "#64748b",
+                  }}
+                  aria-hidden="true"
+                />
+                <h3>{category}</h3>
+                <span className="sa-reg-pill">
+                  {
+                    groups.filter(
+                      (g) =>
+                        (g.activity.category || "Uncategorized") ===
+                        category,
+                    ).length
+                  }{" "}
+                  activities
+                </span>
+              </div>
+              {groups
+                .filter(
+                  (g) =>
+                    (g.activity.category || "Uncategorized") === category,
+                )
+                .map(({ activity, rows }) => (
+                  <div className="reg-folder-cell" key={activity.id}>
+                    <FolderFloat
+                      label={activity.title}
+                      cover={
+                        activity.images?.[0] ||
+                        activity.image ||
+                        PHOTO[activity.category] ||
+                        IMG.campus
+                      }
+                      sublabel={`${rows.length} joined`}
+                      folderColor={
+                        FOLDER_TONES[activity.category]?.back || "#3f3f46"
+                      }
+                      frontColor={
+                        FOLDER_TONES[activity.category]?.front || "#52525b"
+                      }
+                      items={rows.slice(0, 8).map((e) => {
+                        const student = stu(e.userId);
+                        return {
+                          label: student
+                            ? displayName(student)
+                            : "Unknown student",
+                          value: String(e.userId),
+                        };
+                      })}
+                      trigger="hover"
+                      closeOnSelect
+                      physics
+                      onSelect={(userId) => {
+                        const enrollment = rows.find(
+                          (r) => String(r.userId) === String(userId),
+                        );
+                        const student = stu(
+                          enrollment ? enrollment.userId : userId,
+                        );
+                        if (student)
+                          onSelectStudent({ student, enrollment });
+                      }}
+                    />
+                    <p className="reg-folder-desc">
+                      {activity.desc || "No description yet."}
+                    </p>
                     <button
                       type="button"
-                      className="reg-group-title"
+                      className="tb"
                       onClick={() => onSelectActivity(activity)}
                     >
-                      {activity.title}
+                      View details →
                     </button>
-                    <div className="reg-group-meta">
-                      <span>{fmtDate(activity.date)}</span>
-                      <span>{rows.length} registered</span>
-                      <span>
-                        {acceptedCount} / {activity.slots} accepted
-                      </span>
-                    </div>
-                    <div
-                      className="reg-progress"
-                      role="progressbar"
-                      aria-label={`${acceptedCount} of ${activity.slots} places filled`}
-                      aria-valuenow={acceptedCount}
-                      aria-valuemin={0}
-                      aria-valuemax={activity.slots}
-                    >
-                      <span
-                        style={{
-                          width: `${Math.min(100, Math.round((acceptedCount / Math.max(1, activity.slots)) * 100))}%`,
-                        }}
-                      />
-                    </div>
                   </div>
-                  <Badge s={activityStatus(activity, clockNow)} />
-                </header>
-                <div className="reg-list">
-                  {rows.map((e) => {
-                    const student = stu(e.userId);
-                    if (!student) return null;
-                    return (
-                      <article className="reg-card" key={e.id}>
-                        <button
-                          type="button"
-                          className="reg-person"
-                          title="View student details"
-                          onClick={() =>
-                            onSelectStudent({ student, enrollment: e })
-                          }
-                        >
-                          <span className="reg-avatar">
-                            {student.avatarData ? (
-                              <img src={student.avatarData} alt="" />
-                            ) : (
-                              initials(student)
-                            )}
-                          </span>
-                          <span>
-                            <strong>{displayName(student)}</strong>
-                            <small>
-                              {student.idno} · {student.college}
-                            </small>
-                          </span>
-                        </button>
-                        <div className="reg-status">
-                          <Badge s={e.status} />
-                          <span className="reg-chip">{attendanceLabel(e)}</span>
-                        </div>
-                        <div className="reg-actions">
-                          {e.status === "Pending" ? (
-                            <>
-                              <button
-                                type="button"
-                                className="tb"
-                                onClick={() => onRespond(e, "Accepted")}
-                              >
-                                Accept
-                              </button>
-                              <button
-                                type="button"
-                                className="tb bad"
-                                onClick={() => onRespond(e, "Declined")}
-                              >
-                                Decline
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              type="button"
-                              className="tb"
-                              onClick={() =>
-                                onSelectStudent({ student, enrollment: e })
-                              }
-                            >
-                              Details
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
+                ))}
+            </section>
+          ))}
         </div>
       ) : (
         <Empty
