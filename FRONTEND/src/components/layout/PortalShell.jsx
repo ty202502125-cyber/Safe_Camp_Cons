@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { IMG } from "../../data/appData.js";
 import { Logo, ThemeToggle } from "../common/SharedUi.jsx";
 import { displayName, initials } from "../../utils/appUtils.jsx";
-import StaggeredMenu from "../common/StaggeredMenu.jsx";
 
 export function Shell({ d, nav, page, setPage, children }) {
   const u = d.me,
@@ -29,45 +28,17 @@ export function Shell({ d, nav, page, setPage, children }) {
     setMenuOpen(false);
   };
 
-  const menuItems = [
-    ...nav.map(([label]) => ({
-      label,
-      ariaLabel: `Go to ${label}`,
-      link: "#",
-      onClick: () => goTo(label),
-    })),
-    { label: "My Profile", ariaLabel: "Open my profile", link: "#", onClick: () => goTo("My Profile") },
-    { label: "Log out", ariaLabel: "Log out", link: "#", onClick: () => d.logout() },
-  ];
+  const sideNav = nav.filter(([label]) => label !== "My Profile");
 
   return (
     <div className="app">
-      {sa && (
-        <StaggeredMenu
-          position="right"
-          isFixed
-          items={menuItems}
-          socialItems={[]}
-          displaySocials={false}
-          displayItemNumbering={true}
-          menuButtonColor="var(--ink, #1f2937)"
-          openMenuButtonColor="#111111"
-          changeMenuColorOnOpen={true}
-          colors={["#7a1f1f", "#b91c1c"]}
-          logo={<span />}
-          accentColor="#8b1a1a"
-        />
-      )}
-      {!sa && (
-        <button
-          type="button"
-          className={`side-backdrop${menuOpen ? " show" : ""}`}
-          aria-label="Close menu"
-          tabIndex={menuOpen ? 0 : -1}
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      {!sa && (
+      <button
+        type="button"
+        className={`side-backdrop${menuOpen ? " show" : ""}`}
+        aria-label="Close menu"
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
       <aside className={`side${sa ? " sa" : ""}${menuOpen ? " open" : ""}`}>
         <button
           type="button"
@@ -101,7 +72,7 @@ export function Shell({ d, nav, page, setPage, children }) {
         </button>
         <nav className="nav">
           <span className="nh">WORKSPACE</span>
-          {nav.map(([label, count]) => (
+          {sideNav.map(([label, count]) => (
             <button
               key={label}
               type="button"
@@ -131,29 +102,26 @@ export function Shell({ d, nav, page, setPage, children }) {
           </button>
         </div>
       </aside>
-      )}
       <main className="main">
         <header className="top">
-          {!sa && (
-            <button
-              type="button"
-              className="menu-btn"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((open) => !open)}
+          <button
+            type="button"
+            className="menu-btn"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M4 7h16M4 12h16M4 17h16" />
-              </svg>
-            </button>
-          )}
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
           <div className="top-title">
             <div className="bc">
               Campus Serve / {u.role} / {page}
@@ -183,7 +151,7 @@ export function Shell({ d, nav, page, setPage, children }) {
         <footer className="foot">
           <span>Campus Serve</span>
           <span>
-            Western Mindanao State University · {new Date().getFullYear()}
+            Western Mindanao State University A� {new Date().getFullYear()}
           </span>
         </footer>
       </main>

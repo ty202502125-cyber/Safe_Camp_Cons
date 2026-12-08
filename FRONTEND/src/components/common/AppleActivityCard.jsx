@@ -95,13 +95,11 @@ function DetailedActivityInfo({ activities, inView, active, onActive, countRefs 
         <li className={`apple-legend-item${active !== null && active !== index ? " is-dim" : ""}`} key={activity.label}
           onPointerEnter={(event) => { if (event.pointerType === "mouse") onActive(index); }} onPointerLeave={() => onActive(null)}>
           <span className="apple-legend-label">{activity.label}</span>
-          <span className="apple-legend-value" style={{ "--activity-color": activity.color }}>
-            <span className="apple-sr">{activity.current} of {activity.target} {activity.unit}</span>
-            <span aria-hidden="true">
-              <span ref={(node) => { const slot = countRefs[index]; if (slot) slot.current = node; }}>{activity.current}</span>
-              /{activity.target}
-              <span className="apple-legend-unit">{activity.unit}</span>
-            </span>
+          <span className="apple-legend-value" style={{ "--activity-color": activity.color }} aria-label={`${activity.current} of ${activity.target} ${activity.unit}`}>
+            <span ref={(node) => { const slot = countRefs[index]; if (slot) slot.current = node; }}>{activity.current}</span>
+            <span className="apple-legend-sep">/</span>
+            <span className="apple-legend-target">{activity.target}</span>
+            <span className="apple-legend-unit">{activity.unit}</span>
           </span>
         </li>
       ))}

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { IMG, PHOTO, Panel, accepted } from "../../shared/appCommon.jsx";
 import {
   Badge,
@@ -131,11 +131,11 @@ export function PendingActivityTable({
                 <small>{activity.category}</small>
               </td>
               <td>
-                {owner(activity)?.first || "â€”"} {owner(activity)?.last || ""}
+                {owner(activity)?.first || ""} {owner(activity)?.last || ""}
                 <small>{owner(activity)?.college}</small>
               </td>
               <td>
-                {activity.date} Â· {activity.time}
+                {activity.date} · {activity.time}
                 <small>{activity.location}</small>
               </td>
               <td>
@@ -151,7 +151,7 @@ export function PendingActivityTable({
           {list.length === 0 && (
             <tr>
               <td colSpan={5} className="empty">
-                No pending requests. Youâ€™re all caught up.
+                No pending requests. You're all caught up.
               </td>
             </tr>
           )}
@@ -177,7 +177,7 @@ export function PendingActivityTable({
               <span><b>Requested by</b>{owner(selected) ? fullName(owner(selected)) : "Not available"}</span>
               <span><b>Office / college</b>{owner(selected)?.college || "Not available"}</span>
               <span><b>Contact email</b>{owner(selected)?.email || "Not available"}</span>
-              <span><b>Date and time</b>{selected.date || "Date not set"} Â· {selected.time || "Time not set"}</span>
+              <span><b>Date and time</b>{selected.date || "Date not set"} · {selected.time || "Time not set"}</span>
               <span><b>Location</b>{selected.location || "Not provided"}</span>
               <span><b>Service hours</b>{selected.hours ?? "Not provided"} hours</span>
               <span><b>Available slots</b>{selected.slots ?? "Not provided"}</span>
@@ -313,11 +313,11 @@ export default function SuperAdminHomePage({
             <span className="ov-meta-item">
               <i className="ov-meta-dot" aria-hidden="true" />
               {activeYear
-                ? `${activeYear.year} Â· ${activeYear.semester}`
+                ? `${activeYear.year} · ${activeYear.semester}`
                 : "No active academic period"}
             </span>
             <span className="ov-meta-sep" aria-hidden="true">
-              Â·
+              ·
             </span>
             <span className="ov-meta-item">
               <i
@@ -365,7 +365,7 @@ export default function SuperAdminHomePage({
                       <span className="ov-queue-title">{activity.title}</span>
                       <span className="ov-queue-sub">
                         {owner?.college || activity.category || "Office not set"}{" "}
-                        Â· {fmtDate(activity.date)}
+                        · {fmtDate(activity.date)}
                       </span>
                     </button>
                   </li>
@@ -374,7 +374,7 @@ export default function SuperAdminHomePage({
             </ul>
           ) : (
             <p className="ov-queue-empty">
-              No pending requests. Youâ€™re all caught up.
+              No pending requests. You're all caught up.
             </p>
           )}
           <button

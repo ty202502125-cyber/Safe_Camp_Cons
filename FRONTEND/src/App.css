@@ -1,4 +1,4 @@
-/* ========================================
+﻿/* ========================================
    Theme and global styles
 ======================================== */
 
@@ -6630,7 +6630,7 @@ small,
 }
 
 .board-select::after {
-  content: "⌄";
+  content: "âŒ„";
   position: absolute;
   right: 12px;
   bottom: 8px;
@@ -9166,7 +9166,7 @@ small,
    Calm, low-saturation treatment for the Super Admin
    surface: no photo hero, no deep-red sidebar, softer
    tones. Scoped to .ov-* (overview) and .side.sa
-   (Super Admin sidebar) only — other roles unchanged.
+   (Super Admin sidebar) only â€” other roles unchanged.
    ======================================== */
 
 /* Hero: quiet panel + live approval queue (no stock photo) */
@@ -9626,3 +9626,39 @@ small,
     animation: none !important;
   }
 }
+
+.ov-activity-rings{padding:8px 8px 0;margin:0 0 18px;} .ov-activity-rings .apple-activity{padding-top:8px;} @media (max-width:700px){.ov-activity-rings{padding:4px;}}
+
+/* Super Admin pill nav */
+.sa-pill-nav-wrap {
+  margin: -4px 0 20px;
+  width: 100%;
+}
+.sa-pill-nav-wrap .sa-pill-nav {
+  max-width: 100%;
+}
+.sa-pill-nav .pill-nav__mark {
+  width: 28px;
+  height: 28px;
+}
+.sa-pill-nav .pill-nav__mark img,
+.sa-pill-nav .pill-nav__mark svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sa-pill-nav .pill-nav__logo-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+.top.top-sa {
+  margin-bottom: 18px;
+}
+@media (max-width: 900px) {
+  .sa-pill-nav-wrap {
+    margin: -2px 0 16px;
+  }
+}
+

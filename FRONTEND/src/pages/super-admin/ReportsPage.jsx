@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -18,6 +18,8 @@ import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { reportApi } from "../../services/api.js";
 import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
+import MetricCard from "../../components/common/MetricCard.jsx";
+import SpendingRing from "../../components/common/SpendingRing.jsx";
 
 const EMPTY_FILTERS = {
   from: "",
@@ -515,8 +517,16 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
         </div>
       </Panel>
 
-      <Panel eyebrow="ACTIVITY TERRAIN" title="Participation terrain" sub="Drag to tilt, hover days, switch between flat and terrain views.">
-        <ActivityTerrain title="Participation" />
+      <div className="grid2">
+        <Panel eyebrow="ACTIVITY TERRAIN" title="Participation terrain" sub="Drag to tilt, hover days, switch between flat and terrain views.">
+          <ActivityTerrain title="Participation" />
+        </Panel>
+        <Panel eyebrow="ENGAGEMENT METRICS" title="Volunteer engagement" sub="Scrub a day, drag a range, or pick a segment.">
+          <MetricCard label="Volunteer activity" segments={["Verified","Accepted","Requested"]} format="number" />
+        </Panel>
+      </div>
+      <Panel eyebrow="CATEGORY BREAKDOWN" title="Activity distribution" sub="Spin the ring or pick a category to inspect its share.">
+        <SpendingRing title="Activity breakdown" format="number" categories={[{name:"Environment",amount:42,change:8.2,color:"#10b981"},{name:"Education",amount:31,change:-3.4,color:"#0ea5e9"},{name:"Health",amount:24,change:12.1,color:"#f43f5e"},{name:"Community",amount:18,change:0,color:"#fbbf24"},{name:"Livelihood",amount:12,change:-5,color:"#8b5cf6"},{name:"Other",amount:7,change:2,color:"#a1a1aa"}]} />
       </Panel>
 
       {error && (
