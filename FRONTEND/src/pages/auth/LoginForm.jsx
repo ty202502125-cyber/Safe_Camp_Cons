@@ -60,6 +60,7 @@ export default function LoginForm({ d }) {
   async function login(event) {
     event.preventDefault();
     setError("");
+    setMessage("");
     setBusy(true);
     const form = Object.fromEntries(new FormData(event.currentTarget));
     try {
@@ -108,8 +109,9 @@ export default function LoginForm({ d }) {
       );
       setMode("login");
       setCodeSent(false);
-      setMessage(result.message);
+      setMessage("");
       setError("");
+      d.flash(result.message, result.canSignIn === false);
     } catch (requestError) {
       setError(requestError.message);
     } finally {

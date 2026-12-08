@@ -94,8 +94,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-weight: 500;
+  font-kerning: normal;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: auto;
   min-height: 100vh;
 }
@@ -4781,7 +4783,43 @@ input,
 select,
 textarea,
 table {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Shared eyebrow labels: small, tracked, uppercase, muted. */
+.eyebrow {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Headings stay tight and never strand single words. */
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Long-form text gets airy line length rhythm. */
+p,
+dd {
+  line-height: 1.65;
+}
+
+/* Data numerals stay aligned in every stat readout. */
+.sv,
+.sa-kpi-body b,
+.sa-spot-stats b,
+.rp-podium-stats b,
+.sa-reg-stats b {
+  font-variant-numeric: tabular-nums;
 }
 
 body {
@@ -5375,6 +5413,418 @@ small,
   color: var(--muted);
   font-size: 11px;
   line-height: 1.6;
+}
+
+/* ========================================
+   Reports & Analytics redesign
+   Stat tiles, glass tooltips, animated bars,
+   calmer tables and disclosures
+======================================== */
+
+/* KPI tiles reuse the sa-kpi system with per-card accents. */
+.report-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-bottom: 18px;
+}
+.sa-kpi-feature {
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--accent, var(--c)) 55%, var(--line));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent, var(--c)) 10%, transparent), transparent 65%),
+    var(--card);
+}
+.sa-kpi-progress {
+  flex-basis: 100%;
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+}
+.sa-kpi-progress .report-mini-bar {
+  margin-top: 0;
+  background: color-mix(in srgb, var(--line) 65%, transparent);
+}
+.sa-kpi-progress .report-mini-bar > span {
+  background: var(--accent, var(--c));
+}
+.sa-kpi-progress small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bar fills grow on mount instead of snapping in. */
+.report-mini-bar > span {
+  animation: rpFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.report-coverage-track > span {
+  animation: rpFill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes rpFill {
+  from {
+    width: 0;
+  }
+}
+
+/* Dark glass tooltip that reads over any chart. */
+.report-tip {
+  min-width: 180px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(16, 24, 19, 0.92);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  color: #f2f7f4;
+  font-size: 12px;
+  backdrop-filter: blur(6px);
+}
+.report-tip > strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b9d4c5;
+}
+.report-tip-row > span {
+  color: #b9d4c5;
+}
+.report-tip-row i {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+/* Tables: tabular numbers, row hover, sticky-feel header. */
+.tw tbody tr {
+  transition: background 0.15s ease;
+}
+.tw tbody tr:hover {
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+}
+.tw td {
+  font-variant-numeric: tabular-nums;
+}
+.tw thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+  box-shadow: inset 0 -1px 0 var(--line);
+  border-bottom: 0;
+}
+.report-rank {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Disclosure notes as a tinted checklist. */
+.report-notes {
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 45%, transparent);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.report-notes li {
+  position: relative;
+  padding-left: 26px;
+}
+.report-notes li + li {
+  margin-top: 9px;
+}
+.report-notes li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, var(--card));
+  border: 1px solid var(--line);
+}
+
+/* Filter form: clearer labels, roomier grid. */
+.report-filters {
+  gap: 12px 14px;
+}
+.report-filters > label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.report-filters input,
+.report-filters select {
+  margin-top: 6px;
+  border-radius: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 13px;
+}
+.report-filter-actions {
+  align-items: end;
+  padding-bottom: 1px;
+}
+
+/* Taller charts breathe better on wide screens. */
+.chart {
+  height: 300px;
+}
+
+@media (max-width: 760px) {
+  .chart {
+    height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-mini-bar > span,
+  .report-coverage-track > span {
+    animation: none;
+  }
+}
+
+/* ========================================
+   Reports tables: podium, wide-table scroll,
+   visual share breakdowns
+======================================== */
+
+/* Top-3 podium spotlight above the full rankings table. */
+.rp-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.rp-podium-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.rp-podium-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(22, 9, 13, 0.12);
+}
+.rp-podium-card.rp-first {
+  border: 1.5px solid #c9a227;
+  background:
+    linear-gradient(180deg, rgba(201, 162, 39, 0.12), transparent 55%),
+    var(--card);
+}
+.rp-medal {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.rp-medal-1 {
+  background: linear-gradient(135deg, #e3b93c, #9a7414);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(154, 116, 20, 0.4);
+}
+.rp-medal-2 {
+  background: linear-gradient(135deg, #d7dde3, #8d99a5);
+  border-color: transparent;
+  color: #fff;
+}
+.rp-medal-3 {
+  background: linear-gradient(135deg, #d99a5b, #8f5a24);
+  border-color: transparent;
+  color: #fff;
+}
+.rp-podium-card h4 {
+  margin: 10px 0 2px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.rp-podium-card > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.rp-podium-stats {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rp-podium-stats > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 4px;
+}
+.rp-podium-stats b {
+  display: block;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.rp-podium-stats span {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.rp-podium-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin-top: 12px;
+}
+.rp-podium-bar span {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b5122b, #d7193f);
+  animation: rpFill 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: 0.25s;
+}
+.rp-podium-foot {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Wide ranking tables: scroll with a sticky first column. */
+.rp-wide {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.rp-wide table {
+  min-width: 1080px;
+}
+.rp-wide th:first-child,
+.rp-wide td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--card);
+  box-shadow: 1px 0 0 var(--line);
+}
+.rp-wide tbody tr:hover td:first-child {
+  background: color-mix(in srgb, var(--soft) 55%, var(--card));
+}
+.rp-college-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.rp-college-cell strong {
+  color: var(--ink);
+}
+.rp-view-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+  border: 1px solid transparent;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.report-click-row:hover .rp-view-pill {
+  background: var(--c);
+  color: #fff;
+}
+
+/* Visual share breakdowns replacing small tables. */
+.rp-share-list {
+  display: flex;
+  flex-direction: column;
+}
+.rp-share-row {
+  padding: 12px 2px;
+  border-top: 1px dashed var(--line);
+}
+.rp-share-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.rp-share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rp-share-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rp-share-top b {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rp-share-bar {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.rp-share-bar span {
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b5122b, #d7193f);
+  animation: rpFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+.rp-share-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 1000px) {
+  .rp-podium {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-podium-bar span,
+  .rp-share-bar span {
+    animation: none;
+  }
 }
 .report-notes-panel {
   padding-top: 18px;

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Legend,
   Line,
   LineChart,
@@ -14,6 +17,21 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  Building02Icon,
+  CheckmarkBadge01Icon,
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  HourglassIcon,
+  Medal01Icon,
+  ShieldUserIcon,
+  Ticket01Icon,
+  TrophyIcon,
+  UserCheck01Icon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { reportApi } from "../../services/api.js";
@@ -139,6 +157,33 @@ function MiniBar({ value, max = 100, tone = "" }) {
     <span className={`report-mini-bar${tone ? ` ${tone}` : ""}`} aria-hidden="true">
       <span style={{ width: `${width}%` }} />
     </span>
+  );
+}
+
+function ShareRows({ rows, emptyText = "No data for the selected filters." }) {
+  if (!asArray(rows).length) return <ChartEmpty text={emptyText} />;
+  return (
+    <div className="rp-share-list">
+      {asArray(rows).map((row, index) => (
+        <div
+          className="rp-share-row sa-reveal"
+          style={{ "--i": Math.min(index, 8) }}
+          key={row.key ?? row.label ?? index}
+        >
+          <div className="rp-share-top">
+            <span className="rp-share-label">{row.label}</span>
+            <b>
+              <CountUp value={row.value} />
+              {row.suffix || ""}
+            </b>
+          </div>
+          <div className="rp-share-bar" aria-hidden="true">
+            <span style={{ "--w": `${Math.max(0, Math.min(100, num(row.pct)))}%` }} />
+          </div>
+          {row.meta && <small>{row.meta}</small>}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -353,50 +398,57 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
   }
 
   const kpiCards = [
-    { label: "Students", value: fmt(kpis.students), hint: "Active registered students", tone: "rose" },
-    { label: "Active admins", value: fmt(kpis.activeAdmins), hint: "Admin accounts", tone: "rose" },
-    { label: "Activities", value: fmt(kpis.activities), hint: "Within the selected filters", tone: "rose" },
+    { label: "Students", raw: num(kpis.students), hint: "Active registered students", icon: UsersIcon, accent: "#4a7fc9" },
+    { label: "Active admins", raw: num(kpis.activeAdmins), hint: "Admin accounts", icon: ShieldUserIcon, accent: "#9a63b8" },
+    { label: "Activities", raw: num(kpis.activities), hint: "Within the selected filters", icon: Activity01Icon, accent: "#2a7f8f" },
     {
       label: "Requested",
-      value: fmt(kpis.requested),
+      raw: num(kpis.requested),
       hint: "Enrollment requests",
-      tone: "rose",
+      icon: Ticket01Icon,
+      accent: "#87666e",
       progress: num(kpis.requested) > 0 ? 100 : 0,
     },
     {
       label: "Accepted",
-      value: fmt(kpis.accepted),
+      raw: num(kpis.accepted),
       hint: "Approved enrollments",
-      tone: "gold",
+      icon: CheckmarkBadge01Icon,
+      accent: "#d7193f",
       progress: pct(kpis.accepted, kpis.requested),
     },
     {
       label: "Attended",
-      value: fmt(kpis.attended),
+      raw: num(kpis.attended),
       hint: "Marked as attended",
-      tone: "gold",
+      icon: UserCheck01Icon,
+      accent: "#b07a1e",
       progress: pct(kpis.attended, kpis.requested),
     },
     {
       label: "Verified",
-      value: fmt(kpis.verified),
+      raw: num(kpis.verified),
       hint: "Admin-verified attendance",
-      tone: "ok",
+      icon: CheckmarkCircle01Icon,
+      accent: "#177b4b",
       feature: true,
       progress: pct(kpis.verified, kpis.requested),
     },
     {
       label: "Verified hours",
-      value: fmt(kpis.hours),
-      hint: `Hours = verified only Â· submitted ${fmt(kpis.submittedHours)}`,
-      tone: "ok",
+      raw: num(kpis.hours),
+      hint: `Verified only · submitted ${fmt(kpis.submittedHours)}`,
+      icon: Clock01Icon,
+      accent: "#8d5b08",
     },
-    { label: "Pending", value: fmt(kpis.pending), hint: "Awaiting an admin decision", tone: "muted" },
+    { label: "Pending", raw: num(kpis.pending), hint: "Awaiting an admin decision", icon: HourglassIcon, accent: "#64748b" },
     {
       label: "Completion rate",
-      value: `${fmt(kpis.completionRate)}%`,
+      raw: num(kpis.completionRate),
+      suffix: "%",
       hint: "Completed / activities",
-      tone: "ok",
+      icon: Medal01Icon,
+      accent: "#1f8f4d",
     },
   ];
 
@@ -569,24 +621,31 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
 
       {!error && report && (
         <>
-          <div className="stats report-stats">
-            {kpiCards.map((card) => (
-              <div
-                className={`card stat report-stat report-stat--${card.tone}${
-                  card.feature ? " report-stat--feature" : ""
-                }`}
+          <div className="sa-kpis report-kpis">
+            {kpiCards.map((card, index) => (
+              <article
+                className={`sa-kpi sa-reveal${card.feature ? " sa-kpi-feature" : ""}`}
+                style={{ "--i": index, "--accent": card.accent }}
                 key={card.label}
               >
-                <span className="st">
-                  <i className="report-dot" />
-                  {card.label}
+                <span className="sa-kpi-icon" aria-hidden="true">
+                  <HugeiconsIcon icon={card.icon} size={20} strokeWidth={1.8} />
                 </span>
-                <div className="sv">{card.value}</div>
-                <small className="sd">{card.hint}</small>
+                <div className="sa-kpi-body">
+                  <b>
+                    <CountUp value={card.raw} />
+                    {card.suffix || ""}
+                  </b>
+                  <span>{card.label}</span>
+                  <small>{card.hint}</small>
+                </div>
                 {card.progress != null && (
-                  <MiniBar value={card.progress} max={100} />
+                  <div className="sa-kpi-progress" aria-hidden="true">
+                    <MiniBar value={card.progress} max={100} />
+                    <small>{Math.round(num(card.progress))}%</small>
+                  </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
 
@@ -645,15 +704,25 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
               {monthlyOverview.length ? (
                 <div className="chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={monthlyOverview} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
+                    <AreaChart data={monthlyOverview} margin={{ top: 8, right: 12, bottom: 0, left: -16 }}>
+                      <defs>
+                        <linearGradient id="rpActFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#b5122b" stopOpacity={0.32} />
+                          <stop offset="100%" stopColor="#b5122b" stopOpacity={0.02} />
+                        </linearGradient>
+                        <linearGradient id="rpHrsFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#177b4b" stopOpacity={0.32} />
+                          <stop offset="100%" stopColor="#177b4b" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
                       <XAxis dataKey="month" tick={{ fontSize: 11, fill: "currentColor" }} tickFormatter={(value) => String(value).slice(2)} axisLine={false} tickLine={false} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={36} />
                       <Tooltip content={<ChartTooltip />} />
                       <Legend wrapperStyle={{ fontSize: 11, color: "var(--muted)" }} />
-                      <Line type="monotone" dataKey="activities" name="Activities" stroke="#b5122b" strokeWidth={2.5} dot={false} />
-                      <Line type="monotone" dataKey="hours" name="Verified hours" stroke="#177b4b" strokeWidth={2.5} dot={false} />
-                    </LineChart>
+                      <Area type="monotone" dataKey="activities" name="Activities" stroke="#b5122b" strokeWidth={2.5} fill="url(#rpActFill)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+                      <Area type="monotone" dataKey="hours" name="Verified hours" stroke="#177b4b" strokeWidth={2.5} fill="url(#rpHrsFill)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               ) : <ChartEmpty />}
@@ -671,8 +740,9 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={36} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Bar dataKey="value" name="Enrollments" radius={[6, 6, 0, 0]} maxBarSize={42}>
+                    <Bar dataKey="value" name="Enrollments" radius={[8, 8, 4, 4]} maxBarSize={46} animationDuration={700}>
                       {engagementData.map((row) => <Cell key={row.name} fill={row.fill} />)}
+                      <LabelList dataKey="value" position="top" formatter={(v) => fmt(v)} style={{ fontSize: 11, fontWeight: 700, fill: "currentColor" }} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -688,7 +758,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 <div className="chart">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={62} outerRadius={92} paddingAngle={2} stroke="none">
+                      <Pie data={categoryData} dataKey="value" nameKey="name" innerRadius={64} outerRadius={94} paddingAngle={3} cornerRadius={6} stroke="none" animationDuration={800}>
                         {categoryData.map((row) => <Cell key={row.name} fill={row.fill} />)}
                       </Pie>
                       <text x="50%" y="47%" textAnchor="middle" dominantBaseline="middle" className="report-pie-total">{fmt(kpis.activities)}</text>
@@ -745,8 +815,9 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                           dataKey={key}
                           name={key[0].toUpperCase() + key.slice(1)}
                           stroke={color}
-                          strokeWidth={2}
+                          strokeWidth={2.5}
                           dot={false}
+                          activeDot={{ r: 4, strokeWidth: 0 }}
                         />
                       ))}
                     </LineChart>
@@ -769,6 +840,12 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       data={activitiesByMonth}
                       margin={{ top: 8, right: 12, bottom: 0, left: -16 }}
                     >
+                      <defs>
+                        <linearGradient id="rpVolFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#b5122b" />
+                          <stop offset="100%" stopColor="#d7193f" stopOpacity={0.55} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
                       <XAxis
                         dataKey="month"
@@ -788,9 +865,10 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       <Bar
                         dataKey="count"
                         name="Activities"
-                        fill="#b5122b"
-                        radius={[6, 6, 0, 0]}
+                        fill="url(#rpVolFill)"
+                        radius={[8, 8, 4, 4]}
                         maxBarSize={40}
+                        animationDuration={700}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -812,6 +890,12 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       data={hoursByMonth}
                       margin={{ top: 8, right: 12, bottom: 0, left: -16 }}
                     >
+                      <defs>
+                        <linearGradient id="rpHrsBarFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#8d5b08" />
+                          <stop offset="100%" stopColor="#b07a1e" stopOpacity={0.55} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
                       <XAxis
                         dataKey="month"
@@ -830,9 +914,10 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                       <Bar
                         dataKey="hours"
                         name="Verified hours"
-                        fill="#8d5b08"
-                        radius={[6, 6, 0, 0]}
+                        fill="url(#rpHrsBarFill)"
+                        radius={[8, 8, 4, 4]}
                         maxBarSize={40}
+                        animationDuration={700}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -855,10 +940,12 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         data={statusData}
                         dataKey="count"
                         nameKey="name"
-                        innerRadius={62}
-                        outerRadius={92}
-                        paddingAngle={2}
+                        innerRadius={64}
+                        outerRadius={94}
+                        paddingAngle={3}
+                        cornerRadius={6}
                         stroke="none"
+                        animationDuration={800}
                       >
                         {statusData.map((row, index) => (
                           <Cell
@@ -928,7 +1015,72 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
               />
             }
           >
-            <div className="tw">
+            {topActivities.length >= 3 && (
+              <div className="rp-podium" aria-label="Top three activities">
+                {[1, 0, 2].map((position) => {
+                  const row = topActivities[position];
+                  const rank = position + 1;
+                  return (
+                    <article
+                      className={`rp-podium-card sa-reveal${rank === 1 ? " rp-first" : ""}`}
+                      style={{ "--i": position }}
+                      key={row.id ?? `${row.title}-${row.date}`}
+                    >
+                      <span className={`rp-medal rp-medal-${rank}`} aria-hidden="true">
+                        {rank === 1 ? (
+                          <HugeiconsIcon icon={TrophyIcon} size={18} strokeWidth={2} />
+                        ) : (
+                          rank
+                        )}
+                      </span>
+                      <h4>{row.title || "Untitled activity"}</h4>
+                      <small>
+                        {row.college || "—"} · {displayDate(row.date)}
+                      </small>
+                      <div className="rp-podium-stats">
+                        <div>
+                          <b>
+                            <CountUp value={row.accepted} />
+                          </b>
+                          <span>accepted</span>
+                        </div>
+                        <div>
+                          <b>
+                            <CountUp value={row.attended} />
+                          </b>
+                          <span>attended</span>
+                        </div>
+                        <div>
+                          <b>
+                            <CountUp value={row.verified} />
+                          </b>
+                          <span>verified</span>
+                        </div>
+                        <div>
+                          <b>
+                            <CountUp value={row.hours} />
+                          </b>
+                          <span>hours</span>
+                        </div>
+                      </div>
+                      <div className="rp-podium-bar" aria-hidden="true">
+                        <span
+                          style={{
+                            "--w": `${Math.max(0, Math.min(100, num(row.attendanceRate)))}%`,
+                          }}
+                        />
+                      </div>
+                      <small className="rp-podium-foot">
+                        <CountUp value={row.attendanceRate} format={(n) => `${Math.round(n)}%`} /> attendance
+                        {" · "}
+                        {row.status || ""}
+                      </small>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+            <div className="tw rp-wide">
               <table>
                 <thead>
                   <tr>
@@ -1026,7 +1178,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
               />
             }
           >
-            <div className="tw">
+            <div className="tw rp-wide">
               <table>
                 <thead>
                   <tr>
@@ -1068,7 +1220,10 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         </span>
                       </td>
                       <td>
-                        <strong>{row.college}</strong>
+                        <span className="rp-college-cell">
+                          <HugeiconsIcon icon={Building02Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+                          <strong>{row.college}</strong>
+                        </span>
                       </td>
                       <td>
                         <CountUp value={row.students} />
@@ -1102,7 +1257,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                         </span>
                       </td>
                       <td>
-                        <span className="activity-link">View report â†’</span>
+                        <span className="activity-link rp-view-pill">View report â†’</span>
                       </td>
                     </tr>
                   ))}
@@ -1126,38 +1281,17 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 />
               }
             >
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>CATEGORY</th>
-                      <th>ACTIVITIES</th>
-                      <th>PARTICIPANTS</th>
-                      <th>HOURS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byCategory.map((row) => (
-                      <tr key={row.name}>
-                        <td>
-                          <strong>{row.name || "Uncategorized"}</strong>
-                        </td>
-                        <td>
-                          <span className="report-cell-bar">
-                            <MiniBar value={row.activities} max={maxCategoryActivities} />
-                            <span>{fmt(row.activities)}</span>
-                          </span>
-                        </td>
-                        <td>{fmt(row.participants)}</td>
-                        <td>{fmt(row.hours)}</td>
-                      </tr>
-                    ))}
-                    {!byCategory.length && (
-                      <Empty cols={4} text="No categories for the selected filters." />
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <ShareRows
+                rows={byCategory.map((row) => ({
+                  key: row.name || "Uncategorized",
+                  label: row.name || "Uncategorized",
+                  value: num(row.activities),
+                  suffix: num(row.activities) === 1 ? " activity" : " activities",
+                  pct: pct(row.activities, maxCategoryActivities),
+                  meta: `${fmt(row.participants)} participants · ${fmt(row.hours)} verified hours`,
+                }))}
+                emptyText="No categories for the selected filters."
+              />
             </Panel>
 
             <Panel
@@ -1171,36 +1305,17 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 />
               }
             >
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>STATUS</th>
-                      <th>ACTIVITIES</th>
-                      <th>SHARE</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {byStatus.map((row) => (
-                      <tr key={row.name}>
-                        <td>
-                          <Badge s={row.name} />
-                        </td>
-                        <td>{fmt(row.count)}</td>
-                        <td>
-                          <span className="report-cell-bar">
-                            <MiniBar value={row.count} max={statusTotal} tone="mini-bar--gold" />
-                            <span>{statusTotal ? `${fmt(pct(row.count, statusTotal))}%` : "â€”"}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {!byStatus.length && (
-                      <Empty cols={3} text="No statuses for the selected filters." />
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <ShareRows
+                rows={byStatus.map((row) => ({
+                  key: row.name,
+                  label: <Badge s={row.name} />,
+                  value: num(row.count),
+                  suffix: num(row.count) === 1 ? " activity" : " activities",
+                  pct: pct(row.count, statusTotal),
+                  meta: statusTotal ? `${fmt(pct(row.count, statusTotal))}% of activities` : "No activities",
+                }))}
+                emptyText="No statuses for the selected filters."
+              />
             </Panel>
           </div>
 
@@ -1216,36 +1331,17 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 />
               }
             >
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>SEMESTER</th>
-                      <th>ACTIVITIES</th>
-                      <th>SHARE</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bySemester.map((row) => (
-                      <tr key={row.name}>
-                        <td>
-                          <strong>{row.name}</strong>
-                        </td>
-                        <td>{fmt(row.count)}</td>
-                        <td>
-                          <span className="report-cell-bar">
-                            <MiniBar value={row.count} max={maxPeriodActivities} />
-                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "â€”"}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {!bySemester.length && (
-                      <Empty cols={3} text="No semesters for the selected filters." />
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <ShareRows
+                rows={bySemester.map((row) => ({
+                  key: row.name,
+                  label: row.name,
+                  value: num(row.count),
+                  suffix: num(row.count) === 1 ? " activity" : " activities",
+                  pct: pct(row.count, maxPeriodActivities),
+                  meta: kpis.activities ? `${fmt(pct(row.count, kpis.activities))}% of activities` : "No activities",
+                }))}
+                emptyText="No semesters for the selected filters."
+              />
             </Panel>
 
             <Panel
@@ -1259,36 +1355,17 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 />
               }
             >
-              <div className="tw">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>SCHOOL YEAR</th>
-                      <th>ACTIVITIES</th>
-                      <th>SHARE</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bySchoolYear.map((row) => (
-                      <tr key={row.name}>
-                        <td>
-                          <strong>{row.name}</strong>
-                        </td>
-                        <td>{fmt(row.count)}</td>
-                        <td>
-                          <span className="report-cell-bar">
-                            <MiniBar value={row.count} max={maxPeriodActivities} tone="mini-bar--gold" />
-                            <span>{kpis.activities ? `${fmt(pct(row.count, kpis.activities))}%` : "â€”"}</span>
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {!bySchoolYear.length && (
-                      <Empty cols={3} text="No school years for the selected filters." />
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <ShareRows
+                rows={bySchoolYear.map((row) => ({
+                  key: row.name,
+                  label: row.name,
+                  value: num(row.count),
+                  suffix: num(row.count) === 1 ? " activity" : " activities",
+                  pct: pct(row.count, maxPeriodActivities),
+                  meta: kpis.activities ? `${fmt(pct(row.count, kpis.activities))}% of activities` : "No activities",
+                }))}
+                emptyText="No school years for the selected filters."
+              />
             </Panel>
           </div>
         </>

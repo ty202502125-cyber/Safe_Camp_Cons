@@ -51,13 +51,21 @@ router.post("/login", validate(loginSchema), async (req, res, next) => {
       return res.status(400).json({ error: "Email and password are required." });
 
     const user = await findUserByEmail(email.trim().toLowerCase());
-    if (
-      !user ||
-      user.status !== "Active" ||
-      !(await passwordMatches(user, password)) ||
-      !studentCanSignIn(user, await listUsers(), await loadOrganizationsForSignIn())
-    )
+    if (!user || !(await passwordMatches(user, password)))
       return res.status(401).json({ error: "Email or password is incorrect." });
+
+    if (user.status !== "Active")
+      return res.status(403).json({
+        error: "Your account is inactive. Please contact your administrator.",
+      });
+
+    const users = await listUsers();
+    const organizations = await loadOrganizationsForSignIn();
+    if (!studentCanSignIn(user, users, organizations))
+      return res.status(403).json({
+        error:
+          "Your account can't be accessed right now because your college has no active admin assigned. Please contact your campus administrator or the Super Admin.",
+      });
 
     await logAudit(req, "login", user.id, user);
     sendSession(res, user);
@@ -323,15 +331,26 @@ router.post("/password-reset/confirm", validate(resetConfirmSchema), async (req,
       await pool.query("DELETE FROM password_resets WHERE email = $1", [normalizedEmail]);
       return res.status(400).json({ error: "That code is invalid or expired. Request a new code." });
     }
-    await saveUser({
+    const updatedRecord = {
       ...record,
       passwordHash: await bcrypt.hash(password, 12),
       sessionVersion: Number(record.sessionVersion || 0) + 1,
       mustChangePassword: false,
-    });
+    };
+    await saveUser(updatedRecord);
     await pool.query("DELETE FROM password_resets WHERE email = $1", [normalizedEmail]);
     await logAudit(req, "password_reset", record.id, record);
-    res.json({ message: "Password updated. You can now log in with your new password." });
+    const users = await listUsers();
+    const organizations = await loadOrganizationsForSignIn();
+    const canSignIn =
+      updatedRecord.status === "Active" &&
+      studentCanSignIn(updatedRecord, users, organizations);
+    res.json({
+      message: canSignIn
+        ? "Password updated. You can now log in with your new password."
+        : "Password updated, but your account can't be accessed right now because your college has no active admin assigned. Please contact your campus administrator or the Super Admin.",
+      canSignIn,
+    });
   } catch (error) {
     next(error);
   }
