@@ -2400,7 +2400,7 @@ td select {
 
 .admin-activity-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
   gap: 18px;
 }
 
@@ -2541,12 +2541,267 @@ td select {
   border-top: 1px solid var(--line);
 }
 
+/* Category-first My Activities: filter rail + grouped sections. */
+.act-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+}
+
+.act-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.act-filter:hover {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--cat, var(--c)) 10%, var(--soft));
+}
+
+.act-filter.on {
+  border-color: color-mix(in srgb, var(--cat, var(--c)) 78%, #000);
+  background: var(--cat, var(--c));
+  color: #fff;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--cat, var(--c)) 26%, transparent);
+}
+
+.act-filter-icon {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cat, var(--c)) 12%, #fff);
+  color: var(--cat, var(--c));
+}
+
+.act-filter.on .act-filter-icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.act-filter-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat, var(--c)) 12%, #fff);
+  color: var(--cat, var(--c));
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.act-filter.on .act-filter-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.act-groups {
+  display: grid;
+  gap: 16px;
+}
+
+.act-category {
+  --cat: var(--c);
+  position: relative;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--cat) 18%, var(--line));
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cat) 5%, var(--card)) 0,
+    var(--card) 170px
+  );
+}
+
+.act-category::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--cat),
+    color-mix(in srgb, var(--cat) 20%, transparent)
+  );
+}
+
+.act-category .admin-activity-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+
+.act-category-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px 14px;
+}
+
+.act-category-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cat) 25%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--cat) 12%, var(--card));
+  color: var(--cat);
+}
+
+.act-category-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.act-category-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.act-category-title h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.act-category-count {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat) 10%, var(--card));
+  color: var(--cat);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.act-category-copy p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.act-category-stats {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 2px 4px 16px;
+  border-left: 1px solid color-mix(in srgb, var(--cat) 20%, var(--line));
+}
+
+.act-category-stats span {
+  display: grid;
+  gap: 1px;
+  justify-items: end;
+}
+
+.act-category-stats b {
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.act-category-stats small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A lone activity in a category gets a horizontal treatment instead of a
+   stretched full-width card. */
+@media (min-width: 760px) {
+  .act-category .admin-activity-card:only-child {
+    display: grid;
+    grid-template-columns: minmax(240px, 34%) minmax(0, 1fr);
+  }
+  .act-category .admin-activity-card:only-child .admin-activity-cover {
+    height: 100%;
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 700px) {
+  .act-category-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .act-category-stats {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 0 0 56px;
+    border-top: 1px solid color-mix(in srgb, var(--cat) 18%, var(--line));
+    border-left: 0;
+  }
+  .act-category-stats span {
+    justify-items: start;
+  }
+}
+
 @media (max-width: 560px) {
   .admin-activity-grid {
     grid-template-columns: 1fr;
   }
   .admin-activity-meta {
     grid-template-columns: 1fr;
+  }
+  .act-filterbar {
+    gap: 6px;
+    padding: 7px;
+  }
+  .act-filter {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+  .act-filter-icon {
+    width: 20px;
+    height: 20px;
+  }
+  .act-category {
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .act-category-head {
+    padding: 2px 2px 12px;
+  }
+  .act-category-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+  .act-category-stats {
+    padding-left: 0;
   }
 }
 
