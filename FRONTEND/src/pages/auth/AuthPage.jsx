@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { FallingLeaves } from "falling-leaves/react";
 import wmsuCampus from "../../assets/wmsu-campus.jpg";
 import { Logo } from "../../components/common/SharedUi.jsx";
+import { BlurText } from "../../components/common/ReactBits.jsx";
 import RubberSegment from "../../components/common/RubberSegment.jsx";
 import LoginForm from "./LoginForm.jsx";
 import RegisterForm from "./RegisterForm.jsx";
@@ -38,7 +39,7 @@ export function AuthScreen({ d, startView }) {
             <Logo />
             <div>
               <b>Campus Serve</b>
-              <small>Western Mindanao State University • Zamboanga City</small>
+              <small>Western Mindanao State University â€¢ Zamboanga City</small>
             </div>
           </div>
         </div>
@@ -83,7 +84,15 @@ export function AuthScreen({ d, startView }) {
       <section className="auth-side">
         <div className="card auth-box">
           <div className="auth-box-head">
-            <p className="auth-box-kicker">Welcome to Campus Serve</p>
+            <p className="auth-box-kicker">
+              <motion.span
+                className="auth-kicker-dot"
+                aria-hidden="true"
+                animate={{ scale: [1, 1.45, 1], opacity: [1, 0.55, 1] }}
+                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              />
+              <BlurText text="Welcome to Campus Serve" delay={35} />
+            </p>
           </div>
           <RubberSegment
             className="auth-segment"
