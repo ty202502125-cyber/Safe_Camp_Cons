@@ -22,7 +22,13 @@ function mergeLoadedWithEdits(loaded, baseline, current) {
   return merged;
 }
 
-export function useStored(key, initial, collection = null, enabled = true) {
+export function useStored(
+  key,
+  initial,
+  collection = null,
+  enabled = true,
+  readOnly = false,
+) {
   const [value, setValue] = useState(() => {
     try {
       const v = localStorage.getItem(key);
@@ -84,7 +90,7 @@ export function useStored(key, initial, collection = null, enabled = true) {
           } catch {
             /* local cache is optional */
           }
-          return api.saveCollection(collection, merged);
+          return readOnly ? undefined : api.saveCollection(collection, merged);
         }
         if (records.length) {
           valueRef.current = records;
@@ -106,7 +112,9 @@ export function useStored(key, initial, collection = null, enabled = true) {
         } catch {
           /* local cache is optional */
         }
-        return api.saveCollection(collection, initialRecords);
+        return readOnly
+          ? undefined
+          : api.saveCollection(collection, initialRecords);
       })
       .catch((error) =>
         console.error(
@@ -123,9 +131,16 @@ export function useStored(key, initial, collection = null, enabled = true) {
     return () => {
       active = false;
     };
-  }, [collection, enabled, key]);
+  }, [collection, enabled, key, readOnly]);
   useEffect(() => {
-    if (!collection || !enabled || loadingRef.current || !databaseReady) return;
+    if (
+      !collection ||
+      !enabled ||
+      readOnly ||
+      loadingRef.current ||
+      !databaseReady
+    )
+      return;
     const timer = window.setTimeout(() => {
       api
         .saveCollection(collection, value)
@@ -137,7 +152,7 @@ export function useStored(key, initial, collection = null, enabled = true) {
         );
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [collection, databaseReady, enabled, value]);
+  }, [collection, databaseReady, enabled, readOnly, value]);
   const set = (next) => {
     if (collection && (!databaseReady || loadingRef.current))
       changedBeforeLoad.current = true;

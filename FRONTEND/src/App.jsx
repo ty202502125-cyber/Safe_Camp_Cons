@@ -45,6 +45,9 @@ export default function App() {
     EMPTY_ACADEMIC_YEARS,
     "academicYears",
     Boolean(me && !me.mustChangePassword),
+    // Only the Super Admin may write academic years (enforced by the API);
+    // other roles load them read-only so syncs do not fail with 403.
+    me?.role !== "Super Admin",
   );
   const [eligibleColleges, setEligibleColleges] = useState([]);
   const [booting, setBooting] = useState(true);

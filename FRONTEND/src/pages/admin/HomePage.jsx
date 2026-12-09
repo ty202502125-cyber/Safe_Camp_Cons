@@ -173,6 +173,8 @@ export default function AdminHomePage({
     .sort((a, b) => b.hours - a.hours)
     .slice(0, 5);
 
+  const topHours = topStudents[0]?.hours ?? 0;
+
   const stats = [
     {
       label: "My activities",
@@ -421,12 +423,18 @@ export default function AdminHomePage({
           <MagicBentoCard className="admin-dash-top" tone="muted">
           <div className="admin-dash-section-head">
             <h3>Most active students</h3>
-            <span>Top 5 by verified hours</span>
+            <span className="admin-dash-section-head-meta">
+              Top 5 by verified hours
+            </span>
           </div>
           {topStudents.length ? (
             <div className="admin-dash-student-list">
               {topStudents.map(({ student, attended, hours }, index) => (
-                <article className="admin-dash-student-row sa-reveal" style={{ "--i": index }} key={student.id}>
+                <article
+                  className={`admin-dash-student-row sa-reveal${index === 0 ? " is-first" : ""}`}
+                  style={{ "--i": index }}
+                  key={student.id}
+                >
                   <span className={`rp-medal rp-medal-${Math.min(index + 1, 3)}`} aria-hidden="true">
                     {index + 1}
                   </span>
@@ -438,14 +446,28 @@ export default function AdminHomePage({
                     )}
                   </span>
                   <span className="admin-dash-student-name">
-                    <b>{displayName(student)}</b>
+                    <b>
+                      <span className="reg-sr-only">Rank {index + 1}: </span>
+                      {displayName(student)}
+                    </b>
                     <small>{student.idno}</small>
+                    <span className="admin-dash-student-bar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${
+                            topHours
+                              ? Math.max(8, Math.round((hours / topHours) * 100))
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </span>
                   </span>
-                  <span className="admin-dash-student-number">
+                  <span className="admin-dash-student-number admin-dash-student-number--attended">
                     <b>{attended}</b>
                     <small>attended</small>
                   </span>
-                  <span className="admin-dash-student-number">
+                  <span className="admin-dash-student-number admin-dash-student-number--hours">
                     <b>{hours}</b>
                     <small>hours</small>
                   </span>
@@ -453,10 +475,16 @@ export default function AdminHomePage({
               ))}
             </div>
           ) : (
-            <p className="admin-dash-empty">
-              No verified hours yet. Confirm attendance to see your most active
-              students here.
-            </p>
+            <div className="admin-dash-top-empty">
+              <span className="admin-dash-top-empty-icon" aria-hidden="true">
+                <HugeiconsIcon icon={Medal01Icon} size={20} strokeWidth={1.8} />
+              </span>
+              <strong>No verified hours yet</strong>
+              <p>
+                Confirm attendance for an activity to see your most active
+                students here.
+              </p>
+            </div>
           )}
           </MagicBentoCard>
         </MagicBento>

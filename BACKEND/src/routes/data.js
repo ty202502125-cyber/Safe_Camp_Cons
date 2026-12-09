@@ -147,28 +147,82 @@ router.put("/:collection", async (req, res, next) => {
       const before = new Map(
         existing.rows.map((row) => [row.record_id, row.data]),
       );
+      const pairOf = (record) => `${record.actId}|${record.userId}`;
+      const existingPairs = new Map();
+      for (const rec of before.values()) {
+        const pair = pairOf(rec);
+        if (!existingPairs.has(pair)) existingPairs.set(pair, String(rec.id));
+      }
+      const incomingPairs = new Map();
       const activityCache = new Map();
       for (const record of records) {
         const previous = before.get(String(record.id));
+        const pair = pairOf(record);
         if (
           previous &&
           previous.actId === record.actId &&
           previous.userId === record.userId
-        )
-          continue;
-        const activityId = String(record.actId);
-        if (!activityCache.has(activityId)) {
-          const found = await pool.query(
-            "SELECT data FROM app_records WHERE collection = 'activities' AND record_id = $1",
-            [activityId],
+        ) {
+          // Existing enrollment: verification flags are admin-only, and
+          // hours/attendance may only be gained on accepted enrollments.
+          const isAdmin =
+            req.user?.role === "Admin" || req.user?.role === "Super Admin";
+          if (
+            !isAdmin &&
+            ((record.verified ?? false) !== (previous.verified ?? false) ||
+              (record.verifiedBy ?? null) !== (previous.verifiedBy ?? null) ||
+              (record.verifiedAt ?? null) !== (previous.verifiedAt ?? null))
+          )
+            return res
+              .status(403)
+              .json({ error: "Only admins can verify attendance." });
+          if (record.status !== "Accepted") {
+            const gainedHours =
+              Number(record.hours || 0) > Number(previous.hours || 0);
+            const gainedAttendance =
+              record.attended === true && previous.attended !== true;
+            if (gainedHours || gainedAttendance)
+              return res.status(400).json({
+                error: "Hours can only be logged for accepted enrollments.",
+              });
+          }
+        } else {
+          // New enrollment (new id, or id reused for another student/activity).
+          const holder = existingPairs.get(pair);
+          const incomingHolder = incomingPairs.get(pair);
+          if (
+            (holder && holder !== String(record.id)) ||
+            (incomingHolder && incomingHolder !== String(record.id))
+          )
+            return res.status(403).json({
+              error:
+                "Registration rejected: this student is already enrolled in this activity.",
+            });
+          if (
+            req.user?.role === "User" &&
+            String(record.userId) !== String(req.user?.id)
+          )
+            return res
+              .status(403)
+              .json({ error: "Students can only enroll themselves." });
+          const activityId = String(record.actId);
+          if (!activityCache.has(activityId)) {
+            const found = await pool.query(
+              "SELECT data FROM app_records WHERE collection = 'activities' AND record_id = $1",
+              [activityId],
+            );
+            activityCache.set(activityId, found.rows[0]?.data || null);
+          }
+          const error = registrationError(
+            activityCache.get(activityId),
+            dayKey(),
           );
-          activityCache.set(activityId, found.rows[0]?.data || null);
+          if (error)
+            return res
+              .status(403)
+              .json({ error: `Registration rejected: ${error}` });
         }
-        const error = registrationError(activityCache.get(activityId), dayKey());
-        if (error)
-          return res
-            .status(403)
-            .json({ error: `Registration rejected: ${error}` });
+        incomingPairs.set(pair, String(record.id));
       }
     }
 

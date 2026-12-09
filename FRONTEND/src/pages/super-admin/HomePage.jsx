@@ -37,6 +37,8 @@ import {
 } from "../../utils/appUtils.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import { MemoLinks } from "../../components/common/MemoLinks.jsx";
+import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
+import CardStack from "../../components/common/CardStack.jsx";
 import MagicBento, { MagicBentoCard } from "../../components/analytics/MagicBento.jsx";
 
 const MONTHS = (() => {
@@ -57,6 +59,7 @@ const monthKey = (value) =>
   typeof value === "string" && value.length >= 7 ? value.slice(0, 7) : "";
 
 function Highlight({ icon, accent, label, value, suffix = "", detail, progress, index = 0 }) {
+  const tone = ["rose", "mute", "gold", "ok"][index] ?? "mute";
   return (
     <MagicBentoCard className={`ov-highlight ov-${tone}`} tone={tone === "mute" ? "muted" : tone}>
       <span className="ov-highlight-label">{label}</span>

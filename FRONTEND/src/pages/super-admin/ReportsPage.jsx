@@ -38,6 +38,7 @@ import DateRangePicker from "../../components/common/DateRangePicker.jsx";
 import { reportApi } from "../../services/api.js";
 import MagicBento from "../../components/analytics/MagicBento.jsx";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
+import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
 
 const EMPTY_FILTERS = {
   from: "",

@@ -8075,33 +8075,93 @@ small,
 }
 
 .admin-dashboard .admin-dash-top {
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 20px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
 .admin-dashboard .admin-dash-section-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 8px 16px;
+  margin-bottom: 14px;
 }
 
 .admin-dashboard .admin-dash-section-head h3 {
   margin: 0;
-  font-size: 15px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .admin-dashboard .admin-dash-section-head span {
   color: var(--muted);
   font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-dashboard .admin-dash-section-head-meta {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--soft) 70%, transparent);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.admin-dashboard .admin-dash-top-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+  text-align: center;
+}
+
+.admin-dashboard .admin-dash-top-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--muted);
+}
+
+.admin-dashboard .admin-dash-top-empty strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.admin-dashboard .admin-dash-top-empty p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+  text-wrap: pretty;
 }
 
 .admin-dashboard .admin-dash-student-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .admin-dashboard .admin-dash-chart {
@@ -8118,12 +8178,24 @@ small,
   display: grid;
   grid-template-columns: 28px 40px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--soft);
+  transition: border-color 0.18s ease;
+}
+
+.admin-dashboard .admin-dash-student-row:hover {
+  border-color: color-mix(in srgb, var(--cb) 45%, var(--line));
+}
+
+.admin-dashboard .admin-dash-student-row.is-first {
+  border-color: color-mix(in srgb, #c9a227 55%, var(--line));
+  background:
+    linear-gradient(180deg, rgba(201, 162, 39, 0.1), transparent 60%),
+    var(--soft);
 }
 
 .admin-dashboard .admin-dash-avatar {
@@ -8133,7 +8205,7 @@ small,
   height: 40px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 50%;
   background: var(--card);
   color: var(--ink);
   font-size: 11px;
@@ -8155,12 +8227,56 @@ small,
 
 .admin-dashboard .admin-dash-student-name b {
   overflow-wrap: anywhere;
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .admin-dashboard .admin-dash-student-name small {
   color: var(--muted);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.admin-dashboard .admin-dash-student-bar {
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line) 80%, transparent);
+}
+
+.admin-dashboard .admin-dash-student-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cb);
+  transform-origin: left center;
+  animation: adminDashBarGrow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.admin-dashboard .admin-dash-student-row.is-first .admin-dash-student-bar > span {
+  background: linear-gradient(90deg, #d9a92b, #b8860b);
+}
+
+@keyframes adminDashBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard .admin-dash-student-bar > span {
+    animation: none;
+  }
 }
 
 .admin-dashboard .admin-dash-student-number {
@@ -8168,6 +8284,7 @@ small,
   flex-direction: column;
   gap: 2px;
   min-width: 58px;
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -8175,9 +8292,26 @@ small,
   font-size: 14px;
 }
 
+.admin-dashboard .admin-dash-student-number--attended b {
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.admin-dashboard .admin-dash-student-number--hours b {
+  color: var(--cd);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
 .admin-dashboard .admin-dash-student-number small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .admin-dashboard .admin-dash-activity-list {
@@ -8314,10 +8448,18 @@ small,
     height: 150px;
   }
   .admin-dashboard .admin-dash-student-row {
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-columns: 28px 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 12px;
   }
-  .admin-dashboard .admin-dash-student-number:last-child {
+  .admin-dashboard .admin-dash-student-number--attended {
     display: none;
+  }
+  .admin-dashboard .admin-dash-student-number--hours {
+    min-width: 0;
+  }
+  .admin-dashboard .admin-dash-student-number--hours b {
+    font-size: 16px;
   }
   .admin-dashboard .admin-dash-activity {
     grid-template-columns: 1fr;
@@ -13893,5 +14035,90 @@ small,
   .tear-decision__intro {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Registrations board: animated counters, sliding filter pill, status meter */
+.reg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.reg-chip-count {
+  display: inline-block;
+}
+
+.reg-filter--motion {
+  position: relative;
+}
+
+.reg-filter--motion.on {
+  background: transparent;
+}
+
+.reg-filter-active {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--g);
+}
+
+.reg-filter--motion .reg-filter-dot,
+.reg-filter-label {
+  position: relative;
+  z-index: 1;
+}
+
+.reg-activity-card__meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.reg-meter-bar {
+  display: flex;
+  flex: 1;
+  height: 7px;
+  min-width: 80px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--off, #edf7f1);
+}
+
+.reg-meter-seg {
+  display: block;
+  height: 100%;
+}
+
+.reg-meter-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reg-result-count {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.reg-result-count strong {
+  display: inline-block;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-result-count strong,
+  .reg-chip-count {
+    transition: none;
   }
 }
