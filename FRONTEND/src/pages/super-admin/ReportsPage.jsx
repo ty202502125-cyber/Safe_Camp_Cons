@@ -38,6 +38,8 @@ import DateRangePicker from "../../components/common/DateRangePicker.jsx";
 import { reportApi } from "../../services/api.js";
 import MagicBento from "../../components/analytics/MagicBento.jsx";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
+import DatePicker from "../../components/common/DatePicker.jsx";
+import TimePicker from "../../components/common/TimePicker.jsx";
 import ActivityTerrain from "../../components/common/ActivityTerrain.jsx";
 
 const EMPTY_FILTERS = {
@@ -491,10 +493,9 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
             label="Date range"
             from={draft.from}
             to={draft.to}
-            onChange={({ from, to }) => {
-              updateDraft("from", from);
-              updateDraft("to", to);
-            }}
+            onChange={({ from, to }) =>
+              setDraft((current) => ({ ...current, from, to }))
+            }
           />
           <label>
             Category
@@ -534,11 +535,28 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           </label>
           <label>
             As of (optional)
-            <input
-              type="datetime-local"
-              value={draft.asOf}
-              onChange={(event) => updateDraft("asOf", event.target.value)}
-            />
+            <span className="dtp-row">
+              <DatePicker
+                value={draft.asOf ? draft.asOf.slice(0, 10) : ""}
+                onChange={(d) =>
+                  updateDraft(
+                    "asOf",
+                    d ? `${d}T${draft.asOf?.slice(11) || "12:00"}` : "",
+                  )
+                }
+                ariaLabel="As-of date"
+              />
+              <TimePicker
+                value={draft.asOf ? draft.asOf.slice(11) : ""}
+                onChange={(t) =>
+                  updateDraft(
+                    "asOf",
+                    `${draft.asOf?.slice(0, 10) || new Date().toISOString().slice(0, 10)}T${t}`,
+                  )
+                }
+                ariaLabel="As-of time"
+              />
+            </span>
           </label>
           <label className="report-check">
             <input
@@ -552,7 +570,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
           </label>
           <div className="report-filter-actions">
             <button className="btn sm" type="submit" disabled={refreshing}>
-              {refreshing ? "Refreshingâ€¦" : "Refresh"}
+              {refreshing ? "Refreshing…" : "Refresh"}
             </button>
             <button
               className="btn out sm"

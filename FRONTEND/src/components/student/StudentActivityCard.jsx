@@ -14,6 +14,22 @@ function plural(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/* Hover lift and scale for activity cards */
+const cardHover = {
+  transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease",
+  "&:hover": {
+    transform: "translateY(-4px) scale(1.02)",
+    boxShadow: "0 12px 32px rgba(31, 143, 77, 0.18)",
+  },
+};
+
+const cardActive = {
+  transition: "transform 0.1s ease",
+  "&:active": {
+    transform: "translateY(-2px) scale(1)",
+  },
+};
+
 export default function StudentActivityCard({
   activity,
   mine,
@@ -36,7 +52,11 @@ export default function StudentActivityCard({
   );
 
   return (
-    <article className={`card acard ${hideCover ? "no-cover" : ""}`}>
+    <article
+      className={`card acard ${hideCover ? "no-cover" : ""}`}
+      style={cardHover}
+      {...cardActive}
+    >
       {hideCover ? (
         <div className="acard-badges">{badges}</div>
       ) : (
@@ -72,8 +92,7 @@ export default function StudentActivityCard({
           <span>Pre-registration: {registrationLabel(activity)}</span>
           <span>{activity.location}</span>
           <span>
-            {plural(activity.hours, "service hour")} · {Math.max(placesLeft, 0)}{" "}
-            slot(s) left
+            {plural(activity.hours, "service hour")} · {Math.max(placesLeft, 0)}{" "}slot(s) left
           </span>
         </div>
         <div className="foot-row">
@@ -111,8 +130,8 @@ export default function StudentActivityCard({
               {!registration.open
                 ? "Registration closed"
                 : placesLeft <= 0
-                  ? "Full"
-                  : "Enroll"}
+                ? "Full"
+                : "Enroll"}
             </button>
           )}
         </div>

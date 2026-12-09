@@ -55,18 +55,16 @@ export default function StudentHomePage({
     <>
       <section className="stu-dash-welcome">
         <div className="stu-welcome-main">
-          <span className="eyebrow">STUDENT PORTAL</span>
-          <h2>
+          <h1>
             {greetingFor(clockNow)}, {me.first}.
-          </h2>
+          </h1>
           <p>
             Your service, in one place. Find an activity, join it, then log
             your hours when you finish.
           </p>
           <div className="stu-welcome-signals">
             <span className={`stu-signal ${openActivities.length ? "live" : ""}`}>
-              <i aria-hidden="true" />
-              {openActivities.length
+              <i aria-hidden="true" />{openActivities.length
                 ? `${openActivities.length} open now`
                 : "No open activities yet"}
             </span>
@@ -88,7 +86,7 @@ export default function StudentHomePage({
         </button>
       </section>
 
-      <section className="stats">
+      <section className="stats" aria-label="Your service summary">
         <Stat
           label="Hours logged"
           value={totalHours}
@@ -125,24 +123,24 @@ export default function StudentHomePage({
             See all
           </button>
         </div>
-      </section>
-      <section className="acts">
-        {featured.map((activity) => (
-          <StudentActivityCard
-            key={activity.id}
-            activity={activity}
-            mine={mine}
-            enrollments={enrollments}
-            clockNow={clockNow}
-            hideCover
-            onSelect={onSelectActivity}
-            onEnroll={onEnroll}
-            onCancel={onCancel}
-          />
-        ))}
-        {!featured.length && (
-          <p className="note">No open activities right now. Check back soon.</p>
-        )}
+        <section className="acts">
+          {featured.map((activity) => (
+            <StudentActivityCard
+              key={activity.id}
+              activity={activity}
+              mine={mine}
+              enrollments={enrollments}
+              clockNow={clockNow}
+              hideCover
+              onSelect={onSelectActivity}
+              onEnroll={onEnroll}
+              onCancel={onCancel}
+            />
+          ))}
+          {!featured.length && (
+            <p className="note">No open activities right now. Check back soon.</p>
+          )}
+        </section>
       </section>
     </>
   );

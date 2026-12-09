@@ -36,6 +36,8 @@ import {
   Profile,
 } from "../../shared/appCommon.jsx";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
+import DatePicker from "../../components/common/DatePicker.jsx";
+import TimePicker from "../../components/common/TimePicker.jsx";
 import { MemoPreview } from "../../components/common/MemoPreview.jsx";
 import TearTicket from "../../components/common/TearTicket.jsx";
 
@@ -703,29 +705,30 @@ export function AdminPage({ d, start }) {
               </label>
               <label>
                 Date of activity
-                <input
-                  type="date"
+                <DatePicker
                   value={form.date}
-                  onChange={setEventDate}
-                  required
+                  onChange={(v) => setEventDate({ target: { value: v } })}
+                  ariaLabel="Date of activity"
                 />
               </label>
               <label>
                 Pre-registration starts
-                <input
-                  type="date"
+                <DatePicker
                   value={form.registrationStart || ""}
-                  onChange={setF("registrationStart")}
-                  required
+                  onChange={(v) =>
+                    setF("registrationStart")({ target: { value: v } })
+                  }
+                  ariaLabel="Pre-registration starts"
                 />
               </label>
               <label>
                 Pre-registration ends
-                <input
-                  type="date"
+                <DatePicker
                   value={form.registrationEnd || ""}
-                  onChange={setF("registrationEnd")}
-                  required
+                  onChange={(v) =>
+                    setF("registrationEnd")({ target: { value: v } })
+                  }
+                  ariaLabel="Pre-registration ends"
                 />
               </label>
               <p className="note w">
@@ -735,18 +738,20 @@ export function AdminPage({ d, start }) {
               </p>
               <label>
                 Starting time
-                <input
-                  type="time"
+                <TimePicker
                   value={form.time}
-                  onChange={setTime("time")}
+                  onChange={(v) => setTime("time")({ target: { value: v } })}
+                  ariaLabel="Starting time"
                 />
               </label>
               <label>
                 Ending time
-                <input
-                  type="time"
+                <TimePicker
                   value={form.endTime}
-                  onChange={setTime("endTime")}
+                  onChange={(v) =>
+                    setTime("endTime")({ target: { value: v } })
+                  }
+                  ariaLabel="Ending time"
                 />
               </label>
               <label>

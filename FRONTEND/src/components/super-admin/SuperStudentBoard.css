@@ -1,0 +1,61 @@
+.sa-pagination {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.sa-page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.sa-page-btn:hover:not(:disabled) {
+  border-color: var(--c);
+  background: var(--soft);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.sa-page-btn:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 2px;
+}
+
+.sa-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sa-page-info {
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 40px;
+  text-align: center;
+}
+
+.sa-page-btn.sa-prev.HugeiconsIcon:hover:not(:disabled),
+.sa-page-btn.sa-next.HugeiconsIcon:hover:not(:disabled) {
+  color: var(--c);
+}
+
+.sa-page-btn.sa-prev.HugeiconsIcon:focus-visible,
+.sa-page-btn.sa-next.HugeiconsIcon:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 2px;
+}

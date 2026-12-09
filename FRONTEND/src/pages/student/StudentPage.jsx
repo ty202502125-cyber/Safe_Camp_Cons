@@ -4,6 +4,7 @@ import MandatoryActivityCard from "../../components/student/MandatoryActivityCar
 import StudentEnrollmentsBoard from "../../components/student/StudentEnrollmentsBoard.jsx";
 import StudentHoursBoard from "../../components/student/StudentHoursBoard.jsx";
 import BoardSelect from "../../components/common/BoardSelect.jsx";
+import DatePicker from "../../components/common/DatePicker.jsx";
 import FolderFloat from "../../components/common/FolderFloat.jsx";
 import {
   CATEGORIES,
@@ -275,11 +276,13 @@ export function StudentPage({ d, start }) {
             "My Enrollments",
             "Hours & Certificate",
             "My Profile",
-          ].map((label) => (
+          ].map((label, index) => (
             <button
               key={label}
               type="button"
               className={`ni ${page === label ? "on" : ""}`}
+              style={{ "--nav-i": index }}
+              aria-current={page === label ? "page" : undefined}
               onClick={(e) => {
                 setPage(label);
                 e.currentTarget.scrollIntoView({
@@ -292,7 +295,7 @@ export function StudentPage({ d, start }) {
                 });
               }}
             >
-              {label}
+              <span className="ni-label">{label}</span>
             </button>
           ))}
         </div>
@@ -535,13 +538,7 @@ export function StudentPage({ d, start }) {
                 </label>
                 <label>
                   Date attended
-                  <input
-                    type="date"
-                    value={log.date}
-                    max={logA.date}
-                    min={logA.date}
-                    readOnly
-                  />
+                  <DatePicker value={log.date} disabled ariaLabel="Date attended" />
                 </label>
                 <label>
                   Accumulated hours worked (max {logA.hours})

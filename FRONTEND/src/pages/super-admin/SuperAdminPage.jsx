@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import SuperAdminHomePage, { PendingActivityTable } from "./HomePage.jsx";
 import SuperStudentBoard from "../../components/super-admin/SuperStudentBoard.jsx";
 import SuperSchoolEventsBoard from "../../components/super-admin/SuperSchoolEventsBoard.jsx";
@@ -24,6 +24,7 @@ import {
 import api from "../../services/api.js";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
 import SwipeRow from "../../components/common/SwipeRow.jsx";
+import ScrollableAnimatedList from "../../components/common/ScrollableAnimatedList.jsx";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete02Icon, ViewIcon } from "@hugeicons/core-free-icons";
 
@@ -505,6 +506,7 @@ export function SuperAdminPage({ d, start }) {
     >
       {page === "Overview" && (
         <SuperAdminHomePage
+          key="overview"
           users={users}
           activities={acts}
           enrollments={enr}
@@ -523,6 +525,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Approvals" && (
         <motion.div
+          key="approvals"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
@@ -544,8 +547,7 @@ export function SuperAdminPage({ d, start }) {
         </motion.div>
       )}
       {page === "Academic Years" && (
-        <>
-          <Panel
+        <>\n          key="academic-years"\n          <Panel
             eyebrow="ACADEMIC SETUP"
             title="Academic years & semesters"
             sub="Set the period that new activities belong to. When a year is done, archive it — its activities become read-only but stay in Reports."
@@ -693,6 +695,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Colleges & Offices" && (
         <Panel
+          key="colleges-offices"
           eyebrow="ORGANIZATION DIRECTORY"
           title="Colleges and offices"
           sub="Create the campus directory, assign Admin accounts, and control which organizations are open for student sign-up."
@@ -979,6 +982,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Admin Accounts" && (
         <Panel
+          key="admin-accounts"
           eyebrow="SUPER ADMIN CONSOLE"
           title="Admin accounts"
           sub="Each college or office can have one Admin account. The Students column shows how many students are registered under that Admin’s college or office. A random 10-character temporary password is shown here once and emailed to the Admin (email address and password only, no link), who logs in and is redirected to the sign-up page to change it at first sign-in. Deactivating suspends access but keeps the organization assigned; deleting the account makes it available again."
@@ -1290,6 +1294,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Monitoring" && (
         <Panel
+          key="monitoring"
           className="monitoring-panel"
           eyebrow="LIVE MONITORING"
           title="All volunteer activities"
@@ -1352,30 +1357,16 @@ export function SuperAdminPage({ d, start }) {
                 </div>
                 <div className="monitoring-list-head"><span>{visibleActs.length} of {acts.length} activities</span><span className="monitoring-list-hint">Swipe a row for actions</span></div>
           <div className="monitoring-swipe-list">
-            <AnimatePresence>
-              {visibleActs.map((a, index) => {
-                const locked = isArchivedActivity(a, academicYears);
-                const attendedCount = enr.filter(
-                  (e) => e.actId === a.id && e.attended,
-                ).length;
-                return (
-                  <motion.div
-                    key={a.id}
-                    className="monitoring-row"
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{
-                      opacity: 0,
-                      y: -12,
-                      transition: { duration: 0.25 },
-                    }}
-                    transition={{
-                      type: "spring",
-                      stiffness: 320,
-                      damping: 30,
-                      delay: Math.min(index, 10) * 0.06,
-                    }}
-                  >
+            {visibleActs.length > 0 && (
+              <ScrollableAnimatedList
+                items={visibleActs}
+                onItemSelect={(a) => setPreviewActivity(a)}
+                renderItem={(a) => {
+                  const locked = isArchivedActivity(a, academicYears);
+                  const attendedCount = enr.filter(
+                    (e) => e.actId === a.id && e.attended,
+                  ).length;
+                  return (
                     <SwipeRow
                       key={a.id}
                       className="monitoring-card"
@@ -1481,10 +1472,22 @@ export function SuperAdminPage({ d, start }) {
                         <Badge s={activityStatus(a)} />
                       </div>
                     </SwipeRow>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+                  );
+                }}
+                itemClassName="monitoring-row"
+                theme="light"
+                frame={false}
+                animation="pop"
+                stagger={0.04}
+                width="100%"
+                maxHeight={640}
+                gap={10}
+                radius={14}
+                fadeSize={48}
+                showGradients
+                ariaLabel="Event classification activities"
+              />
+            )}
             {acts.length === 0 && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -1507,6 +1510,7 @@ export function SuperAdminPage({ d, start }) {
         <Suspense
           fallback={
             <Panel
+              key="reports-analytics"
               eyebrow="REPORTS"
               title="Loading reports…"
               sub="Preparing the analytics dashboard."
@@ -1520,6 +1524,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Students" && (
         <Panel
+          key="students"
           eyebrow="VOLUNTEER REGISTRY"
           title="Students"
           sub="All student users, grouped by college. Open a profile to see more."
@@ -1534,6 +1539,7 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "School Events" && (
         <Panel
+          key="school-events"
           eyebrow="YEARLY SCHOOL EVENTS"
           title="School Events"
           sub="Add, edit or reuse school events. These are real activities students can join."
@@ -1662,7 +1668,7 @@ export function SuperAdminPage({ d, start }) {
               </div>
             </div>
           </section>
-        </div>
+        </motion.div>
       )}
       {previewActivity && (
         <ActivityDetails

@@ -4,6 +4,7 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   Calendar02Icon,
+  CancelCircleIcon as XCircle01Icon,
 } from "@hugeicons/core-free-icons";
 import "./DateRangePicker.css";
 
@@ -36,7 +37,7 @@ const monthStart = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
 const addMonths = (date, delta) => new Date(date.getFullYear(), date.getMonth() + delta, 1);
 
 /* HeroUI-style animated range picker: segmented field, trigger,
-   popover month grid with hover range preview and animated fills. */
+   popover month grid with hover range preview and animated filters. */
 export default function DateRangePicker({
   from = "",
   to = "",
@@ -44,6 +45,8 @@ export default function DateRangePicker({
   label = "Date range",
   min,
   max,
+  // Quick range presets
+  showPresets = true,
 }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState(() => monthStart(parseISO(from) || parseISO(to) || new Date()));
@@ -51,6 +54,15 @@ export default function DateRangePicker({
   const [hover, setHover] = useState(null);
   const rootRef = useRef(null);
   const [todayISO] = useState(() => toISO(new Date()));
+
+  // Quick range state
+  const [quickRange, setQuickRange] = useState(null);
+  const [picking, setPicking] = useState(null); // { label, from, to }
+  const presetRanges = [
+    { label: "Last 7 days" },
+    { label: "This month" },
+    { label: "This year" },
+  ];
 
   useEffect(() => {
     if (!open) return undefined;
@@ -68,13 +80,39 @@ export default function DateRangePicker({
       document.removeEventListener("touchstart", onDown);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open ]);
+  }, [open]);
 
-  const openPicker = () => {
+  const openPicker = (mode = null) => {
     setView(monthStart(parseISO(from) || parseISO(to) || new Date()));
     setAnchor(null);
     setHover(null);
     setOpen(true);
+    setPicking(mode);
+    // Reset quick range when opening picker
+    setQuickRange(null);
+  };
+
+  // Apply quick range
+  const applyQuickRange = (range) => {
+    if (!range) {
+      openPicker();
+      return;
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let fromDate = today;
+    if (range.label === "Last 7 days") {
+      fromDate = new Date(today);
+      fromDate.setDate(fromDate.getDate() - 6);
+    } else if (range.label === "This month") {
+      fromDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    } else if (range.label === "This year") {
+      fromDate = new Date(today.getFullYear(), 0, 1);
+    }
+    onChange?.({ from: toISO(fromDate), to: toISO(today) });
+    setOpen(false);
+    setPicking(null);
+    setQuickRange(range.label);
   };
 
   const cells = useMemo(() => {
@@ -94,6 +132,33 @@ export default function DateRangePicker({
   const disabled = (iso) => (min && iso < min) || (max && iso > max) || false;
 
   const pick = (iso) => {
+    if (picking === "start") {
+      setQuickRange("Custom");
+      setAnchor(null);
+      setHover(null);
+      if (to && to >= iso) {
+        onChange?.({ from: iso, to });
+        setPicking(null);
+        setOpen(false);
+      } else {
+        onChange?.({ from: iso, to: "" });
+        setPicking("end");
+      }
+      return;
+    }
+    if (picking === "end") {
+      setQuickRange("Custom");
+      setAnchor(null);
+      setHover(null);
+      if (from && iso < from) {
+        onChange?.({ from: iso, to: from });
+      } else {
+        onChange?.({ from, to: iso });
+      }
+      setPicking(null);
+      setOpen(false);
+      return;
+    }
     if (!anchor) {
       setAnchor(iso);
       return;
@@ -103,6 +168,7 @@ export default function DateRangePicker({
     setAnchor(null);
     setHover(null);
     setOpen(false);
+    setQuickRange("Custom");
   };
 
   const rangeEnd = hover || null;
@@ -119,30 +185,87 @@ export default function DateRangePicker({
     onChange?.({ from: "", to: "" });
     setAnchor(null);
     setHover(null);
+    setPicking(null);
+    setQuickRange(null);
   };
+
+  // Determine quick range label to show
 
   return (
     <div className={`drp${open ? " is-open" : ""}`} ref={rootRef}>
-      <span className="drp-label" id="drp-label">
-        {label}
-      </span>
-      <button
-        type="button"
-        className="drp-field"
-        aria-labelledby="drp-label"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => (open ? setOpen(false) : openPicker())}
-      >
-        <span className={`drp-seg${from ? " is-set" : ""}`}>{from ? shortLabel(from) : "Start"}</span>
-        <span className="drp-sep" aria-hidden="true">
-          →
+      <div className="drp-header">
+        <span className="drp-label" id="drp-label">
+          {label}
         </span>
-        <span className={`drp-seg${to ? " is-set" : ""}`}>{to ? shortLabel(to) : "End"}</span>
-        <span className="drp-cal" aria-hidden="true">
-          <HugeiconsIcon icon={Calendar02Icon} size={17} strokeWidth={1.9} />
-        </span>
-      </button>
+        {/* Quick presets */}
+        {showPresets && (
+          <div className="drp-presets">
+            {presetRanges.map((range) => (
+              <button
+                key={range.label}
+                type="button"
+                className={`drp-preset${quickRange === range.label ? " is-active" : ""}`}
+                onClick={() => applyQuickRange(range)}
+                aria-label={`Select ${range.label}`}
+                style={{
+                  flex: "1",
+                  padding: "6px 8px",
+                  fontSize: "11px",
+                  fontWeight: 600,
+                  letterSpacing: "0.05em",
+                  textTransform: "uppercase",
+                  color: quickRange === range.label ? "#fff" : "var(--muted)",
+                  background: quickRange === range.label ? "var(--cd)" : "transparent",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* Toggle button */}
+        <button
+          type="button"
+          className="drp-field"
+          aria-labelledby="drp-label"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={(event) => {
+            const seg =
+              event.target.closest?.("[data-seg]")?.dataset.seg || null;
+            if (open) {
+              if (seg) setPicking(seg);
+              else {
+                setOpen(false);
+                setPicking(null);
+              }
+            } else openPicker(seg);
+          }}
+        >
+          <span
+            data-seg="start"
+            className={`drp-seg${from ? " is-set" : ""}${picking === "start" ? " is-picking" : ""}`}
+          >
+            {from ? shortLabel(from) : "Start"}
+          </span>
+          <span className="drp-sep" aria-hidden="true">
+            →
+          </span>
+          <span
+            data-seg="end"
+            className={`drp-seg${to ? " is-set" : ""}${picking === "end" ? " is-picking" : ""}`}
+          >
+            {to ? shortLabel(to) : "End"}
+          </span>
+          <span className="drp-cal" aria-hidden="true">
+            <HugeiconsIcon icon={Calendar02Icon} size={17} strokeWidth={1.9} />
+          </span>
+        </button>
+      </div>
+
       {open && (
         <div className="drp-pop" role="dialog" aria-label={`${label} calendar`}>
           <div className="drp-head">
@@ -164,6 +287,15 @@ export default function DateRangePicker({
               <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.2} />
             </button>
           </div>
+
+          {picking && (
+            <p className="drp-hint">
+              {picking === "start"
+                ? "Choose the start date"
+                : "Choose the end date"}
+            </p>
+          )}
+
           <div className="drp-week" aria-hidden="true">
             {WEEKDAYS.map((day) => (
               <span key={day}>{day}</span>
@@ -182,16 +314,7 @@ export default function DateRangePicker({
                   tabIndex={dis ? -1 : 0}
                   aria-label={cell.iso}
                   aria-pressed={start || end}
-                  className={[
-                    "drp-day",
-                    cell.inMonth ? "" : "is-out",
-                    start ? "is-start" : "",
-                    end ? "is-end" : "",
-                    inCommitted(cell.iso) || inPreview(cell.iso) ? "in-range" : "",
-                    cell.iso === todayISO ? "is-today" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
+                  className={`drp-day${cell.inMonth ? "" : " is-out"}${start ? " is-start" : ""}${end ? " is-end" : ""}${inCommitted(cell.iso) || inPreview(cell.iso) ? " in-range" : ""}${cell.iso === todayISO ? " is-today" : ""}`}
                   onClick={() => pick(cell.iso)}
                   onMouseEnter={() => anchor && setHover(cell.iso)}
                   onFocus={() => anchor && setHover(cell.iso)}
@@ -202,11 +325,21 @@ export default function DateRangePicker({
             })}
           </div>
           <div className="drp-foot">
-            <button type="button" className="drp-link" onClick={() => setView(monthStart(new Date()))}>
+            <button
+              type="button"
+              className="drp-link"
+              onClick={() => setView(monthStart(new Date()))}
+            >
               Today
             </button>
-            <button type="button" className="drp-link" onClick={clear}>
+            <button
+              type="button"
+              className="drp-link"
+              onClick={clear}
+              aria-label="Clear date range"
+            >
               Clear
+              <HugeiconsIcon icon={XCircle01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
             </button>
           </div>
         </div>

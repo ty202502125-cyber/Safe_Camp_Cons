@@ -35,6 +35,7 @@ export default function ExpandableCards({
   renderExpanded,
   listClassName = "",
   className = "",
+  animateItems = false,
 }) {
   const [activeId, setActiveId] = useState(null);
   const ref = useRef(null);
@@ -79,10 +80,21 @@ export default function ExpandableCards({
         )}
       </AnimatePresence>
       <div className={listClassName}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const key = `${getId(item)}-${id}`;
           return (
             <motion.div
+              {...(animateItems
+                ? anim({
+                    initial: { opacity: 0, y: 14 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: {
+                      duration: 0.38,
+                      delay: Math.min(index * 0.055, 0.28),
+                      ease: [0.16, 1, 0.3, 1],
+                    },
+                  })
+                : {})}
               key={key}
               layoutId={reduce ? undefined : `xp-card-${key}`}
               onClick={() => setActiveId(getId(item))}

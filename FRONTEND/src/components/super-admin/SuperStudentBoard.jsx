@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./SuperStudentBoard.css";
 import {
   Area,
   AreaChart,
@@ -45,6 +46,8 @@ export default function SuperStudentBoard({
   const [query, setQuery] = useState("");
   const [college, setCollege] = useState("All");
   const [selected, setSelected] = useState(null);
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
 
   const accepted = enrollments.filter((e) => e.status === "Accepted");
   const activityStats = activities
@@ -237,10 +240,28 @@ export default function SuperStudentBoard({
       );
     return matchesCollege && matchesQuery;
   });
+
+  const totalPages = Math.max(1, Math.ceil(visibleStudents.length / pageSize));
+  const safePage = Math.min(Math.max(page, 1), totalPages);
+  const start = (safePage - 1) * pageSize;
+  const end = start + pageSize;
+  const pagedStudents = visibleStudents.slice(start, end);
+  const pageRange = totalPages <= 10
+    ? Array.from({ length: totalPages }, (_, i) => i + 1)
+    : [
+        1,
+        "...",
+        Math.max(1, safePage - 1),
+        safePage,
+        Math.min(totalPages, safePage + 1),
+        "...",
+        totalPages,
+      ];
+
   const groups = orderedColleges
     .map((name) => ({
       name,
-      students: visibleStudents.filter(
+      students: pagedStudents.filter(
         (student) => (student.college || "Unassigned") === name,
       ),
     }))
@@ -535,6 +556,27 @@ export default function SuperStudentBoard({
         {college !== "All" ? ` · ${college}` : ""}
         {query ? ` · “${query.trim()}”` : ""}
       </p>
+      <div className="sa-pagination">
+        <button
+          type="button"
+          className="sa-page-btn sa-prev"
+          onClick={() => setPage(Math.max(1, page - 1))}
+          disabled={page === 1}
+          aria-label="Previous page"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <span className="sa-page-info">{page} of {totalPages}</span>
+        <button
+          type="button"
+          className="sa-page-btn sa-next"
+          onClick={() => setPage(Math.min(totalPages, page + 1))}
+          disabled={page === totalPages}
+          aria-label="Next page"
+        >
+          <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
 
       {groups.length ? (
         groups.map((group, gi) => (

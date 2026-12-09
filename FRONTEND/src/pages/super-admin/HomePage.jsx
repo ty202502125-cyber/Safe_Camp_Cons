@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics02Icon,
@@ -396,7 +397,7 @@ export default function SuperAdminHomePage({
             <BlurText text="Oversee every service, everywhere." />
           </h2>
           <p>
-            Review activity requests, manage academic periods, and follow
+            Review activity requests, manage academic periods, and track
             volunteer impact across WMSU from one place.
           </p>
           <div className="ov-hero-meta">
@@ -531,7 +532,13 @@ export default function SuperAdminHomePage({
         />
       </MagicBento>
 
-      <section className="ov-command-bar" aria-label="Quick actions">
+      <motion.section
+        className="ov-command-bar"
+        aria-label="Quick actions"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: "easeOut" }}
+      >
         <div className="ov-command-copy">
           <span className="ov-command-kicker">CONTROL ROOM</span>
           <strong>Keep campus service moving.</strong>
@@ -552,7 +559,7 @@ export default function SuperAdminHomePage({
             <span>View analytics</span>
           </button>
         </div>
-      </section>
+      </motion.section>
 
       <section className="ov-activity-rings ov-campus-terrain card" aria-label="Overview analytics">
         <div className="ov-campus-terrain-head">

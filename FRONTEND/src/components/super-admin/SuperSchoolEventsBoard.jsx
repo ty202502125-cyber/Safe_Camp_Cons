@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import BoardSelect from "../common/BoardSelect.jsx";
+import DatePicker from "../common/DatePicker.jsx";
+import TimePicker from "../common/TimePicker.jsx";
 import ExpandableCards from "../common/ExpandableCards.jsx";
 import {
   Badge,
@@ -308,6 +310,14 @@ export default function SuperSchoolEventsBoard({
           exit={{ opacity: 0, height: 0, y: reduce ? 0 : -8 }}
           transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
         >
+          <div className="super-event-form-heading">
+            <div>
+              <span className="super-event-form-kicker">EVENT BUILDER</span>
+              <h3>{editId ? "Edit school event" : "Create a school event"}</h3>
+              <p>Set the schedule, audience, and registration window in one place.</p>
+            </div>
+            <span className="super-event-form-step">01 <i /> 02 <i /> 03</span>
+          </div>
           <div className="w">
             <label>
               <span>Event name</span>
@@ -331,14 +341,14 @@ export default function SuperSchoolEventsBoard({
             </label>
           </div>
           <div>
-            <label>
-              <span>Category</span>
-              <select value={form.category} onChange={setField("category")}>
-                {CATEGORIES.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
-            </label>
+            <BoardSelect
+              label="Category"
+              value={form.category}
+              onChange={(value) => setForm((current) => ({ ...current, category: value }))}
+              ariaLabel="Event category"
+              className="super-event-category-select"
+              options={CATEGORIES}
+            />
           </div>
           <div>
             <label>
@@ -351,35 +361,39 @@ export default function SuperSchoolEventsBoard({
               />
             </label>
           </div>
-          <div>
+          <div className="super-event-form-subhead w">
+            <span>EVENT SCHEDULE</span>
+            <small>When the activity happens and how long students can register.</small>
+          </div>
+          <div className="super-event-date-field">
             <label>
               <span>Date</span>
-              <input
-                type="date"
+              <DatePicker
                 value={form.date}
-                onChange={setField("date")}
-                required
+                onChange={(v) => setField("date")({ target: { value: v } })}
+                ariaLabel="Event date"
               />
             </label>
           </div>
-          <div>
+          <div className="super-event-time-field">
             <label>
               <span>Start time</span>
-              <input
-                type="time"
+              <TimePicker
                 value={form.time}
-                onChange={setField("time")}
-                required
+                onChange={(v) => setField("time")({ target: { value: v } })}
+                ariaLabel="Start time"
               />
             </label>
           </div>
-          <div>
+          <div className="super-event-time-field">
             <label>
               <span>End time</span>
-              <input
-                type="time"
+              <TimePicker
                 value={form.endTime}
-                onChange={setField("endTime")}
+                onChange={(v) =>
+                  setField("endTime")({ target: { value: v } })
+                }
+                ariaLabel="End time"
               />
             </label>
           </div>
@@ -394,25 +408,31 @@ export default function SuperSchoolEventsBoard({
               />
             </label>
           </div>
-          <div>
+          <div className="super-event-form-subhead w super-event-registration-heading">
+            <span>REGISTRATION WINDOW</span>
+            <small>Close registration before the event starts.</small>
+          </div>
+          <div className="super-event-date-field">
             <label>
               <span>Pre-registration starts</span>
-              <input
-                type="date"
+              <DatePicker
                 value={form.registrationStart}
-                onChange={setField("registrationStart")}
-                required
+                onChange={(v) =>
+                  setField("registrationStart")({ target: { value: v } })
+                }
+                ariaLabel="Pre-registration starts"
               />
             </label>
           </div>
-          <div>
+          <div className="super-event-date-field">
             <label>
               <span>Pre-registration ends</span>
-              <input
-                type="date"
+              <DatePicker
                 value={form.registrationEnd}
-                onChange={setField("registrationEnd")}
-                required
+                onChange={(v) =>
+                  setField("registrationEnd")({ target: { value: v } })
+                }
+                ariaLabel="Pre-registration ends"
               />
             </label>
           </div>
@@ -519,6 +539,7 @@ export default function SuperSchoolEventsBoard({
             <ExpandableCards
               items={group.events}
               listClassName="super-event-grid"
+              animateItems
               renderCollapsed={(event) => {
                 const status = activityStatus(event, clockNow);
                 const photo =
@@ -546,6 +567,20 @@ export default function SuperSchoolEventsBoard({
                         <span>{periodLabel(event)}</span>
                       </div>
                       <h4>{event.title}</h4>
+                      <div className="super-event-schedule">
+                        <motion.span
+                          className="super-event-clock"
+                          aria-hidden="true"
+                          animate={reduce ? undefined : { rotate: [0, 8, -8, 0] }}
+                          transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                          <svg viewBox="0 0 24 24" focusable="false">
+                            <circle cx="12" cy="12" r="8.5" />
+                            <path d="M12 7v5l3 2" />
+                          </svg>
+                        </motion.span>
+                        <span>{fmtDate(event.date)} · {timeRange(event)}</span>
+                      </div>
                       <p>{event.desc || "No description yet."}</p>
                     </div>
                   </article>
@@ -587,7 +622,12 @@ export default function SuperSchoolEventsBoard({
                       <p className="xp-modal-desc">
                         {event.desc || "No description yet."}
                       </p>
-                      <div className="xp-modal-grid">
+                      <motion.div
+                        className="xp-modal-grid"
+                        initial={reduce ? undefined : { opacity: 0, y: 8 }}
+                        animate={reduce ? undefined : { opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: 0.08, ease: "easeOut" }}
+                      >
                         <div>
                           <span>Schedule</span>
                           <b>
@@ -610,7 +650,7 @@ export default function SuperSchoolEventsBoard({
                               : "All eligible"}
                           </b>
                         </div>
-                      </div>
+                      </motion.div>
                       <div className="xp-modal-stats">
                         <div>
                           <b>{registered}</b>

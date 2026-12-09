@@ -178,15 +178,16 @@ export default function AdminStudentAccountsBoard({
               : 0;
 
             return (
-              <motion.article
+              <article
                 className="student-account-card"
                 key={student.id}
-                style={{ `--student-accent`: studentColorHash(student.name || student.idno || "Student") }}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.4 }}
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.97 }}
+                style={{
+                  borderColor: studentColorHash(student.name || student.idno || "Student"),
+                  background: studentColorHash(student.name || student.idno || "Student"),
+                }}
+                onMouseOver={(e) => e.target.style.transform = 'scale(1.01)'}
+                onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
+                onMouseDown={(e) => e.target.style.transform = 'scale(0.97)'}
               >
                 <button
                   type="button"
@@ -329,7 +330,7 @@ export default function AdminStudentAccountsBoard({
               </article>
             );
           })}
-        </div>
+        </motion.div>
       ) : (
         <Empty
           cols={6}

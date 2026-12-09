@@ -141,7 +141,10 @@ export default function AdminHomePage({
     ? Math.round((acceptedRows.length / myEnrollments.length) * 100)
     : 0;
   const approvedActivityRate = activities.length
-    ? Math.round((activities.filter((a) => a.status === "Active").length / activities.length) * 100)
+    ? Math.round(
+        (activities.filter((a) => a.status === "Active").length / activities.length) *
+          100,
+      )
     : 0;
   const rateOverview = [
     {
@@ -213,6 +216,9 @@ export default function AdminHomePage({
         ),
       }));
   })();
+
+  // Entrance animation delays
+  const stagDelay = (index) => `${index * 0.08}s`;
 
   const stats = [
     {
@@ -295,7 +301,10 @@ export default function AdminHomePage({
         {label && <strong>{label}</strong>}
         {payload.map((entry) => (
           <div key={entry.dataKey || entry.name}>
-            <span><i style={{ background: entry.color || entry.fill }} />{entry.name || entry.dataKey}</span>
+            <span>
+              <i style={{ background: entry.color || entry.fill }} />
+              {entry.name || entry.dataKey}
+            </span>
             <b>{entry.value}</b>
           </div>
         ))}
@@ -305,7 +314,99 @@ export default function AdminHomePage({
 
   return (
     <>
-      <section className="admin-dash-welcome">
+      <style>{`
+        .admin-dash-legend span {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .admin-dash-legend i {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        .admin-chart-tooltip {
+          position: absolute;
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          padding: 8px 12px;
+          font-size: 12px;
+          z-index: 10;
+          min-width: 140px;
+        }
+        .admin-chart-tooltip strong {
+          display: block;
+          margin-bottom: 4px;
+          font-size: 13px;
+          color: var(--ink);
+        }
+        .admin-dash-chart-card .admin-dash-chart-head h3 {
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--ink);
+          margin-bottom: 4px;
+        }
+        .admin-dash-chart-card .admin-dash-chart-head span {
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .admin-dash-empty {
+          padding: 20px;
+          text-align: center;
+          color: var(--muted);
+        }
+        .admin-dash-top-empty {
+          padding: 20px;
+          text-align: center;
+          color: var(--muted);
+        }
+        .admin-dash-section-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        .admin-dash-section-head-meta {
+          font-size: 12px;
+          color: var(--muted);
+        }
+        .admin-dash-student-row {
+          display: flex;
+          align-items: center;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--line);
+          transition: background 0.15s ease;
+        }
+        .admin-dash-student-row:hover {
+          background: var(--soft);
+        }
+        .admin-dash-student-row.is-first {
+          padding-top: 0;
+        }
+      `}</style>
+
+      <section
+        className="admin-dash-welcome"
+        style={{
+          animation: "fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        }}
+      >
+        <style>{`
+          @keyframes fadeSlideUp {
+            from {
+              opacity: 0;
+              transform: translateY(20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        `}</style>
         <div>
           <span className="eyebrow">ADMIN DASHBOARD</span>
           <h2>Welcome, {me.first}.</h2>
@@ -321,12 +422,22 @@ export default function AdminHomePage({
 
       <MagicBento
         className="magic-bento--admin"
-        items={stats.map((item) => ({
+        items={stats.map((item, i) => ({
           label: item.label,
           value: item.value,
           hint: item.detail,
-          visual: item.key === "hours" || item.key === "requests" ? "bars" : item.key === "pending-activities" ? "funnel" : "chart",
-          tone: item.key === "verified" ? "ok" : item.key === "hours" ? "gold" : "rose",
+          visual:
+            item.key === "hours" || item.key === "requests"
+              ? "bars"
+              : item.key === "pending-activities"
+              ? "funnel"
+              : "chart",
+          tone:
+            item.key === "verified"
+              ? "ok"
+              : item.key === "hours"
+              ? "gold"
+              : "rose",
         }))}
       />
 
@@ -345,23 +456,17 @@ export default function AdminHomePage({
               <>
                 <div className="admin-dash-chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={statusData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={52}
-                        outerRadius={74}
-                        paddingAngle={3}
-                        cornerRadius={6}
-                        stroke="none"
-                        animationDuration={800}
-                      >
-                        {statusData.map((entry) => (
-                          <Cell key={entry.name} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip content={<AdminChartTooltip />} />
+                    <PieChart
+                      dataKey="value"
+                      dataKey="value"
+                      dataKey="name"
+                      outerRadius={74}
+                      innerRadius={52}
+                      animationDuration={800}
+                    >
+                      {statusData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -423,8 +528,16 @@ export default function AdminHomePage({
                         {requestData.map((item) => (
                           <Cell key={item.name} fill={item.color} />
                         ))}
-                        <LabelList dataKey="value" position="right" style={{ fontSize: 11, fontWeight: 700, fill: "currentColor" }} />
                       </Bar>
+                      <LabelList
+                        dataKey="value"
+                        position="right"
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          fill: "currentColor",
+                        }}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -441,17 +554,19 @@ export default function AdminHomePage({
               <span>{verifiedHours} hours</span>
             </div>
             {hoursData.length ? (
-              <div className="admin-dash-chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={hoursData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                    <Tooltip content={<AdminChartTooltip />} />
-                    <Bar dataKey="Hours" fill="#701426" radius={[5, 5, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <>
+                <div className="admin-dash-chart">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={hoursData}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
+                      <Tooltip content={<AdminChartTooltip />} />
+                      <Bar dataKey="Hours" fill="#701426" radius={[5, 5, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
             ) : (
               <p className="admin-dash-empty">No verified hours yet.</p>
             )}
@@ -460,48 +575,57 @@ export default function AdminHomePage({
 
         <MagicBento className="magic-bento--analytics-single">
           <MagicBentoCard className="admin-dash-top" tone="muted">
-          <div className="admin-dash-section-head">
-            <h3>Most active students</h3>
-            <span className="admin-dash-section-head-meta">
-              Top 5 by verified hours
-            </span>
-          </div>
-          {topStudents.length ? (
-            <div className="admin-dash-student-list">
-              {topStudents.map(({ student, attended, hours }, index) => (
-                <article
-                  className={`admin-dash-student-row sa-reveal${index === 0 ? " is-first" : ""}`}
-                  style={{ "--i": index }}
-                  key={student.id}
-                >
-                  <span className={`rp-medal rp-medal-${Math.min(index + 1, 3)}`} aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <span className="admin-dash-avatar">
-                    {student.avatarData ? (
-                      <img src={student.avatarData} alt="" />
-                    ) : (
-                      initials(student)
-                    )}
-                  </span>
-                  <span className="admin-dash-student-name">
-                    <b>
-                      <span className="reg-sr-only">Rank {index + 1}: </span>
-                      {displayName(student)}
-                    </b>
-                    <small>{student.idno}</small>
+            <div className="admin-dash-section-head">
+              <h3>Most active students</h3>
+              <span className="admin-dash-section-head-meta">
+                Top 5 by verified hours
+              </span>
+            </div>
+            {topStudents.length ? (
+              <div className="admin-dash-student-list">
+                {topStudents.map(({ student, attended, hours }, index) => (
+                  <article
+                    className={`admin-dash-student-row sa-reveal${
+                      index === 0 ? " is-first" : ""
+                    }`}
+                    style={{ "--i": stagDelay(index) }}
+                    key={student.id}
+                  >
+                    <span
+                      className={`rp-medal rp-medal-${Math.min(index + 1, 3)}`}
+                      aria-hidden="true"
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="admin-dash-avatar">
+                      {student.avatarData ? (
+                        <img src={student.avatarData} alt="" />
+                      ) : (
+                        initials(student)
+                      )}
+                    </span>
+                    <span className="admin-dash-student-name">
+                      <b>
+                        <span className="reg-sr-only">
+                          Rank {index + 1}: </span
+                        >
+                        {displayName(student)}
+                      </b>
+                      <small>{student.idno}</small>
+                    </span>
                     <span className="admin-dash-student-bar" aria-hidden="true">
                       <span
                         style={{
-                          width: `${
+                          width:
                             topHours
-                              ? Math.max(8, Math.round((hours / topHours) * 100))
-                              : 0
-                          }%`,
+                              ? Math.max(
+                                  8,
+                                  Math.round((hours / topHours) * 100),
+                                )
+                              : 0,
                         }}
                       />
                     </span>
-                  </span>
                   <span className="admin-dash-student-number admin-dash-student-number--attended">
                     <b>{attended}</b>
                     <small>attended</small>
@@ -512,19 +636,19 @@ export default function AdminHomePage({
                   </span>
                 </article>
               ))}
-            </div>
-          ) : (
-            <div className="admin-dash-top-empty">
-              <span className="admin-dash-top-empty-icon" aria-hidden="true">
-                <HugeiconsIcon icon={Medal01Icon} size={20} strokeWidth={1.8} />
-              </span>
-              <strong>No verified hours yet</strong>
-              <p>
-                Confirm attendance for an activity to see your most active
-                students here.
-              </p>
-            </div>
-          )}
+              </div>
+            ) : (
+              <div className="admin-dash-top-empty">
+                <span className="admin-dash-top-empty-icon" aria-hidden="true">
+                  <HugeiconsIcon icon={Medal01Icon} size={20} strokeWidth={1.8} />
+                </span>
+                <strong>No verified hours yet</strong>
+                <p>
+                  Confirm attendance for an activity to see your most active
+                  students here.
+                </p>
+              </div>
+            )}
           </MagicBentoCard>
         </MagicBento>
       </Panel>
@@ -548,8 +672,7 @@ export default function AdminHomePage({
                 <span className="admin-dash-program-dot" aria-hidden="true" />
                 <h4>{category}</h4>
                 <span className="admin-dash-program-count">
-                  {items.length}{" "}
-                  {items.length === 1 ? "activity" : "activities"}
+                  {items.length}{" "}{items.length === 1 ? "activity" : "activities"}
                 </span>
               </div>
               <div className="admin-dash-program-items">
@@ -573,10 +696,8 @@ export default function AdminHomePage({
                       key={activity.id}
                       type="button"
                       className="admin-dash-activity sa-reveal"
-                      style={{ "--i": Math.min(index, 7) }}
-                      aria-label={`${activity.title} — ${category}${
-                        activity.mandatory ? ", mandatory" : ""
-                      }`}
+                      style={{ "--i": stagDelay(index) }}
+                      aria-label={`${activity.title} — ${category}${activity.mandatory ? ", mandatory" : ""}`}
                       onClick={() => onSelectActivity(activity)}
                     >
                       <span
@@ -588,8 +709,7 @@ export default function AdminHomePage({
                           <b>{activity.title}</b>
                           <Badge s={getStatus(activity)} />
                           <span className="admin-dash-activity-cat">
-                            <i aria-hidden="true" />
-                            {category}
+                            <i aria-hidden="true" />{category}
                           </span>
                           {activity.mandatory && (
                             <span className="admin-dash-activity-cat admin-dash-activity-cat--mandatory">
@@ -598,8 +718,7 @@ export default function AdminHomePage({
                           )}
                         </span>
                         <small>
-                          {fmtDate(activity.date)} · {timeRange(activity)} ·{" "}
-                          {activity.location}
+                          {fmtDate(activity.date)} · {timeRange(activity)} ·{" "}{activity.location}
                         </small>
                         <span className="admin-dash-activity-bar">
                           <i style={{ width: `${fill}%` }} />
