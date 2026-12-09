@@ -44,7 +44,7 @@ const PROGRAM_CATEGORY_ORDER = [
 
 const PROGRAM_CATEGORY_COLORS = {
   "Community Service": "#b45309",
-  Environment: "#177b4b",
+  Environment: "#315a9b",
   Education: "#2563eb",
   "Health and Wellness": "#b5122b",
 };
@@ -82,13 +82,13 @@ export default function AdminHomePage({
     : 0;
 
   const statusData = [
-    { name: "Active", value: activeStudents.length, color: "#177b4b" },
+    { name: "Active", value: activeStudents.length, color: "#315a9b" },
     { name: "Inactive", value: inactiveCount, color: "#b5122b" },
   ].filter((item) => item.value > 0);
 
   const requestData = [
     { name: "Pending", value: pendingRows.length, color: "#d97706" },
-    { name: "Accepted", value: acceptedRows.length, color: "#177b4b" },
+    { name: "Accepted", value: acceptedRows.length, color: "#315a9b" },
     { name: "Declined", value: declinedRows.length, color: "#b5122b" },
   ].filter((item) => item.value > 0);
 
@@ -148,14 +148,14 @@ export default function AdminHomePage({
       key: "Attendance",
       label: `Attendance rate ${attendanceRate}%`,
       progress: attendanceRate,
-      color: "linear-gradient(180deg, #7ee8b0 0%, #1f8f4d 100%)",
+      color: "linear-gradient(180deg, #a9c3ed 0%, #315a9b 100%)",
       value: `${attendanceRate}%`,
     },
     {
       key: "Verification",
       label: `Verification rate ${verificationRate}%`,
       progress: verificationRate,
-      color: "linear-gradient(180deg, #a7f3c8 0%, #177b4b 100%)",
+      color: "linear-gradient(180deg, #c6d5ef 0%, #405a78 100%)",
       value: `${verificationRate}%`,
     },
     {
@@ -262,7 +262,7 @@ export default function AdminHomePage({
       detail: "of accepted participants",
       key: "attendance",
       icon: CheckmarkCircle01Icon,
-      accent: "#177b4b",
+      accent: "#315a9b",
       progress: attendanceRate,
     },
     {
@@ -388,7 +388,7 @@ export default function AdminHomePage({
                       <Tooltip content={<AdminChartTooltip />} />
                       <Bar dataKey="Accepted" fill="#b5122b" radius={[5, 5, 0, 0]} />
                       <Bar dataKey="Attended" fill="#d97706" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="Verified" fill="#177b4b" radius={[5, 5, 0, 0]} />
+                      <Bar dataKey="Verified" fill="#315a9b" radius={[5, 5, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -396,7 +396,7 @@ export default function AdminHomePage({
                   items={[
                     { name: "Accepted", value: acceptedRows.length, color: "#b5122b" },
                     { name: "Attended", value: attendedRows.length, color: "#d97706" },
-                    { name: "Verified", value: verifiedRows.length, color: "#177b4b" },
+                    { name: "Verified", value: verifiedRows.length, color: "#315a9b" },
                   ]}
                 />
               </>

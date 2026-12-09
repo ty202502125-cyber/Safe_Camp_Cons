@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import BoardSelect from "../common/BoardSelect.jsx";
 import ExpandableCards from "../common/ExpandableCards.jsx";
 import {
@@ -19,7 +20,7 @@ import {
   timeRange,
 } from "../../shared/appCommon.jsx";
 
-const blankEvent = () => ({
+const blankEvent = (defaultColleges = []) => ({
   title: "",
   desc: "",
   category: CATEGORIES[0],
@@ -29,7 +30,7 @@ const blankEvent = () => ({
   location: "",
   hours: 3,
   slots: 50,
-  colleges: [...COLLEGES],
+  colleges: [...defaultColleges],
   registrationStart: dateKey(),
   registrationEnd: "",
   mandatory: false,
@@ -42,6 +43,7 @@ export default function SuperSchoolEventsBoard({
   setEnr,
   academicYears,
   organizations,
+  adminColleges = [],
   me,
   flash,
   confirm,
@@ -53,16 +55,36 @@ export default function SuperSchoolEventsBoard({
   const [editSource, setEditSource] = useState(null);
   const [query, setQuery] = useState("");
   const [year, setYear] = useState("All");
+  const reduce = useReducedMotion();
 
   const activeYear = activeAcademicYear(academicYears);
   const schoolEvents = activities.filter((activity) => activity.schoolEvent);
-  const collegeOptions = Array.from(
-    new Set([
-      ...COLLEGES,
-      ...organizations.map((org) => org.name),
-      ...schoolEvents.flatMap((event) => event.colleges || []),
-    ]),
-  ).filter(Boolean);
+  const adminCollegeKeys = new Set(
+    (adminColleges || [])
+      .filter(Boolean)
+      .map((name) => String(name).trim().toUpperCase()),
+  );
+  const collegeByKey = new Map();
+  [
+    ...organizations.map((org) => org.name),
+    ...COLLEGES,
+    ...schoolEvents.flatMap((event) => event.colleges || []),
+  ].forEach((name) => {
+    if (!name) return;
+    const key = String(name).trim().toUpperCase();
+    if (key && !collegeByKey.has(key)) collegeByKey.set(key, name);
+  });
+  const collegeOptions = [...collegeByKey.values()].filter((name) =>
+    adminCollegeKeys.has(String(name).trim().toUpperCase()),
+  );
+  const canonicalColleges = (list = []) => {
+    const keys = new Set(
+      (list || []).map((name) => String(name).trim().toUpperCase()),
+    );
+    return collegeOptions.filter((name) =>
+      keys.has(String(name).trim().toUpperCase()),
+    );
+  };
   const years = Array.from(
     new Set(schoolEvents.map((event) => event.schoolYear || "No year")),
   ).sort((a, b) => b.localeCompare(a));
@@ -95,9 +117,18 @@ export default function SuperSchoolEventsBoard({
         ? current.colleges.filter((item) => item !== name)
         : [...current.colleges, name],
     }));
+  const allCollegesSelected =
+    Boolean(form) &&
+    collegeOptions.length > 0 &&
+    collegeOptions.every((name) => form.colleges.includes(name));
+  const toggleAllColleges = () =>
+    setForm((current) => ({
+      ...current,
+      colleges: allCollegesSelected ? [] : [...collegeOptions],
+    }));
 
   function startNew() {
-    setForm(blankEvent());
+    setForm(blankEvent(collegeOptions));
     setEditId(null);
     setEditSource(null);
   }
@@ -107,7 +138,9 @@ export default function SuperSchoolEventsBoard({
     setForm({
       ...blankEvent(),
       ...event,
-      colleges: Array.isArray(event.colleges) ? [...event.colleges] : [...COLLEGES],
+      colleges: canonicalColleges(
+        Array.isArray(event.colleges) ? event.colleges : collegeOptions,
+      ),
     });
     setEditId(event.id);
     setEditSource(event);
@@ -120,7 +153,9 @@ export default function SuperSchoolEventsBoard({
       date: "",
       registrationStart: dateKey(),
       registrationEnd: "",
-      colleges: Array.isArray(event.colleges) ? [...event.colleges] : [...COLLEGES],
+      colleges: canonicalColleges(
+        Array.isArray(event.colleges) ? event.colleges : collegeOptions,
+      ),
       mandatory: Boolean(event.mandatory),
     });
     setEditId(null);
@@ -214,7 +249,12 @@ export default function SuperSchoolEventsBoard({
 
   return (
     <div className="super-events-board">
-      <div className="super-event-intro">
+      <motion.div
+        className="super-event-intro"
+        initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      >
         <div>
           <span className="eyebrow">EVERY YEAR</span>
           <h2>School events</h2>
@@ -222,34 +262,52 @@ export default function SuperSchoolEventsBoard({
             These become real activities. Students can join them, and they stay
             here after the event so you can use them again.
           </p>
+          <div className="super-event-context">
+            <span className="super-event-context-dot" aria-hidden="true" />
+            <span>Current period</span>
+            <strong>{activeYear ? `${activeYear.year} · ${activeYear.semester}` : "No active academic year"}</strong>
+          </div>
         </div>
         <button type="button" className="btn sm" onClick={startNew}>
           {form ? "Cancel" : "Add school event"}
         </button>
-      </div>
+      </motion.div>
 
-      <div className="reg-stats">
-        <div className="reg-stat">
+      <motion.div
+        className="reg-stats super-event-stats"
+        initial="hidden"
+        animate="visible"
+        variants={{ visible: { transition: { staggerChildren: reduce ? 0 : 0.06 } } }}
+      >
+        <motion.div className="reg-stat" variants={{ hidden: { opacity: 0, y: reduce ? 0 : 8 }, visible: { opacity: 1, y: 0 } }}>
           <b>{schoolEvents.length}</b>
           <span>School events</span>
-        </div>
-        <div className="reg-stat accepted">
+        </motion.div>
+        <motion.div className="reg-stat accepted" variants={{ hidden: { opacity: 0, y: reduce ? 0 : 8 }, visible: { opacity: 1, y: 0 } }}>
           <b>{schoolEvents.filter((event) => event.mandatory).length}</b>
           <span>Mandatory</span>
-        </div>
-        <div className="reg-stat verified">
+        </motion.div>
+        <motion.div className="reg-stat verified" variants={{ hidden: { opacity: 0, y: reduce ? 0 : 8 }, visible: { opacity: 1, y: 0 } }}>
           <b>
             {schoolEvents.filter((event) => {
               const status = activityStatus(event, clockNow);
               return status === "Completed" || hasActivityEnded(event, clockNow);
             }).length}
           </b>
-          <span>Back in list</span>
-        </div>
-      </div>
+          <span>Completed</span>
+        </motion.div>
+      </motion.div>
 
+      <AnimatePresence initial={false}>
       {form && (
-        <form className="form super-event-form" onSubmit={save}>
+        <motion.form
+          className="form super-event-form"
+          onSubmit={save}
+          initial={{ opacity: 0, height: 0, y: reduce ? 0 : -8 }}
+          animate={{ opacity: 1, height: "auto", y: 0 }}
+          exit={{ opacity: 0, height: 0, y: reduce ? 0 : -8 }}
+          transition={{ duration: reduce ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+        >
           <div className="w">
             <label>
               <span>Event name</span>
@@ -360,18 +418,39 @@ export default function SuperSchoolEventsBoard({
           </div>
           <fieldset className="w super-event-colleges">
             <legend>Colleges</legend>
-            <div className="chips">
-              {collegeOptions.map((name) => (
-                <button
-                  type="button"
-                  key={name}
-                  className={`chip ${form.colleges.includes(name) ? "on" : ""}`}
-                  onClick={() => toggleCollege(name)}
-                >
-                  {name}
-                </button>
-              ))}
+            <div className="super-event-colleges-tools">
+              <span className="super-event-colleges-count">
+                {form.colleges.length} of {collegeOptions.length} selected
+              </span>
+              <button
+                type="button"
+                className="super-event-selectall"
+                disabled={collegeOptions.length === 0}
+                onClick={toggleAllColleges}
+              >
+                {allCollegesSelected ? "Clear all" : "Select all colleges"}
+              </button>
             </div>
+            {collegeOptions.length > 0 ? (
+              <div className="chips">
+                {collegeOptions.map((name) => (
+                  <button
+                    type="button"
+                    key={name}
+                    aria-pressed={form.colleges.includes(name)}
+                    className={`chip ${form.colleges.includes(name) ? "on" : ""}`}
+                    onClick={() => toggleCollege(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="super-event-no-colleges">
+                Colleges appear here once they have an assigned Admin. Create an
+                Admin for a college first, then it can be chosen here.
+              </p>
+            )}
           </fieldset>
           <label className="super-event-check w">
             <input
@@ -391,8 +470,9 @@ export default function SuperSchoolEventsBoard({
               {editId ? "Save event" : "Add event"}
             </button>
           </div>
-        </form>
+        </motion.form>
       )}
+      </AnimatePresence>
 
       <div className="reg-toolbar">
         <div className="reg-search">
@@ -612,7 +692,16 @@ export default function SuperSchoolEventsBoard({
           </section>
         ))
       ) : (
-        <div className="super-empty">No school events found.</div>
+        <motion.div
+          className="super-empty super-events-empty"
+          initial={{ opacity: 0, y: reduce ? 0 : 8 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <span className="super-empty-mark" aria-hidden="true">+</span>
+          <strong>No school events found</strong>
+          <span>Start a yearly campus activity that students can join and reuse later.</span>
+          <button type="button" className="btn sm" onClick={startNew}>Add your first school event</button>
+        </motion.div>
       )}
       <p className="super-event-note">
         New events use the active academic year: {activeYear?.year || "none"}{" "}

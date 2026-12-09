@@ -29,6 +29,13 @@ import { Delete02Icon, ViewIcon } from "@hugeicons/core-free-icons";
 
 const ReportsPage = lazy(() => import("./ReportsPage.jsx"));
 const isoNow = () => new Date().toISOString();
+const academicDateLabel = (value) => {
+  if (!value) return "—";
+  const key = String(value).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return "—";
+  const date = new Date(`${key}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? "—" : fmtDate(key);
+};
 
 export function SuperAdminPage({ d, start }) {
   const {
@@ -59,6 +66,7 @@ export function SuperAdminPage({ d, start }) {
     };
   });
   const [openOrgAction, setOpenOrgAction] = useState(null);
+  const [orgQuery, setOrgQuery] = useState("");
   const [openAdminAction, setOpenAdminAction] = useState(null);
   const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState("");
@@ -96,6 +104,56 @@ export function SuperAdminPage({ d, start }) {
   const totalHours = enr
     .filter((e) => e.attended && e.verified)
     .reduce((s, e) => s + Number(e.hours || 0), 0);
+  const assignedOrgCount = organizations.filter((org) =>
+    assignedOrganizations.has(org.name),
+  ).length;
+  const orgStats = {
+    total: organizations.length,
+    assigned: assignedOrgCount,
+    unassigned: organizations.length - assignedOrgCount,
+    open: organizations.filter((org) => org.status === "Active").length,
+  };
+  const activeAdminCount = admins.filter((admin) => admin.status === "Active").length;
+  const inactiveAdminCount = admins.length - activeAdminCount;
+  const filteredOrganizations = organizations.filter((org) => {
+    const q = orgQuery.trim().toLowerCase();
+    if (!q) return true;
+    const adminNames = admins
+      .filter((u) => u.college === org.name)
+      .map((u) => displayName(u).toLowerCase());
+    return (
+      org.name.toLowerCase().includes(q) ||
+      String(org.type || "")
+        .toLowerCase()
+        .includes(q) ||
+      adminNames.some((n) => n.includes(q))
+    );
+  });
+  const orgInitials = (name) =>
+    String(name || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase() || "?";
+
+  // Generate consistent but unique colors per organization
+  const orgColorHash = (name) => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    // Generate a color from the hash
+    const r = (hash & 0xff0000) >> 16;
+    const g = (hash & 0x00ff00) >> 8;
+    const b = hash & 0x0000ff;
+    // Normalize to pleasant range and map to distinct hues
+    const hue = ((r * 37 + g * 41 + b * 43) % 360 + 360) % 360;
+    const saturation = 60 + ((hash % 40) * 4); // 60-220%
+    const lightness = 45 + ((hash % 30) * 3); // 45-135%
+    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+  };
 
   function decide(id, status) {
     const activity = acts.find((a) => a.id === id);
@@ -464,19 +522,26 @@ export function SuperAdminPage({ d, start }) {
         />
       )}
       {page === "Approvals" && (
-        <Panel
-          eyebrow="REVIEW QUEUE"
-          title="Activity requests"
-          sub="Approved activities are published so students can enroll."
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="approvals-panel"
         >
-          <PendingActivityTable
-            list={pending}
-            users={users}
-            onDecide={decide}
-            onToggleMandatory={toggleMandatory}
-            clockNow={clockNow}
-          />
-        </Panel>
+          <Panel
+            eyebrow="REVIEW QUEUE"
+            title="Activity requests"
+            sub="Approved activities are published so students can enroll."
+          >
+            <PendingActivityTable
+              list={pending}
+              users={users}
+              onDecide={decide}
+              onToggleMandatory={toggleMandatory}
+              clockNow={clockNow}
+            />
+          </Panel>
+        </motion.div>
       )}
       {page === "Academic Years" && (
         <>
@@ -485,8 +550,13 @@ export function SuperAdminPage({ d, start }) {
             title="Academic years & semesters"
             sub="Set the period that new activities belong to. When a year is done, archive it — its activities become read-only but stay in Reports."
           >
-            <div className="ay-current">
-              <div>
+            <motion.div
+              className="ay-current"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <div className="ay-current-copy">
                 <span className="eb">CURRENT PERIOD</span>
                 <h3>
                   {activeYear
@@ -498,6 +568,7 @@ export function SuperAdminPage({ d, start }) {
                     ? "New activities are stamped with this year and semester. Changing the semester here does not move existing activities."
                     : "Set an academic year before offices submit new activities."}
                 </p>
+                {activeYear && <Badge s="Active" />}
               </div>
               {activeYear && (
                 <label>
@@ -510,7 +581,7 @@ export function SuperAdminPage({ d, start }) {
                   />
                 </label>
               )}
-            </div>
+            </motion.div>
             <form className="form" onSubmit={saveAcademicYear}>
               <label>
                 School year
@@ -582,10 +653,10 @@ export function SuperAdminPage({ d, start }) {
                           <Badge s={year.status} />
                         </td>
                         <td>
-                          {year.createdAt ? fmtDate(year.createdAt) : "—"}
+                          {academicDateLabel(year.createdAt)}
                         </td>
                         <td>
-                          {year.archivedAt ? fmtDate(year.archivedAt) : "—"}
+                          {academicDateLabel(year.archivedAt)}
                         </td>
                         <td>
                           {year.status === "Active" ? (
@@ -624,32 +695,88 @@ export function SuperAdminPage({ d, start }) {
         <Panel
           eyebrow="ORGANIZATION DIRECTORY"
           title="Colleges and offices"
-          sub="Manage the organizations students can join and assign activity admins to. From the Action column you can activate, deactivate, or permanently delete the Admin account assigned to an organization, or delete the organization itself. A college is available for student sign-up after it has an active Admin account."
+          sub="Create the campus directory, assign Admin accounts, and control which organizations are open for student sign-up."
         >
-          <form className="form" onSubmit={addOrganization}>
-            <label className="w">
-              College or office name
+          <div className="org-directory">
+            <div className="org-directory-head">
+              <div>
+                <span className="org-section-kicker">DIRECTORY CONTROLS</span>
+                <h3>Build your campus directory</h3>
+                <p>Add a college or office first, then assign its Admin account from Admin Accounts.</p>
+              </div>
+              <span className="org-directory-badge">{orgStats.total} organizations</span>
+            </div>
+            <motion.form
+              className="form org-add-form"
+              onSubmit={addOrganization}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+            >
+              <label className="w">
+                College or office name
+                <input
+                  name="name"
+                  required
+                  placeholder="e.g. College of Nursing"
+                />
+              </label>
+              <label>
+                Organization type
+                <GlideSelect
+                  name="type"
+                  defaultValue="College"
+                  ariaLabel="Organization type"
+                  options={["College", "Office"]}
+                />
+              </label>
+              <button className="btn sm org-add-btn" type="submit">
+                Add organization
+              </button>
+            </motion.form>
+            <div className="org-toolbar">
+            <label className="org-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
               <input
-                name="name"
-                required
-                placeholder="e.g. College of Nursing"
+                value={orgQuery}
+                onChange={(event) => setOrgQuery(event.target.value)}
+                placeholder="Search organizations or admins"
+                aria-label="Search organizations or admins"
               />
+              {orgQuery && (
+                <button
+                  type="button"
+                  className="org-search-clear"
+                  aria-label="Clear search"
+                  onClick={() => setOrgQuery("")}
+                >
+                  ×
+                </button>
+              )}
             </label>
-            <label>
-              Organization type
-              <GlideSelect
-                name="type"
-                defaultValue="College"
-                ariaLabel="Organization type"
-                options={["College", "Office"]}
-              />
-            </label>
-            <button className="btn sm" type="submit">
-              {" "}
-              Add organization
-            </button>
-          </form>
-          <div className="tw">
+            <div className="org-chips" role="group" aria-label="Organization summary">
+              <span className="org-chip">
+                <i className="org-chip-dot dot-total" aria-hidden="true" />
+                {orgStats.total} total
+              </span>
+              <span className="org-chip">
+                <i className="org-chip-dot dot-assigned" aria-hidden="true" />
+                {orgStats.assigned} assigned
+              </span>
+              <span className="org-chip">
+                <i className="org-chip-dot dot-unassigned" aria-hidden="true" />
+                {orgStats.unassigned} needs admin
+              </span>
+              <span className="org-chip">
+                <i className="org-chip-dot dot-open" aria-hidden="true" />
+                {orgStats.open} open
+              </span>
+            </div>
+            </div>
+            <div className="tw">
             <table>
               <thead>
                 <tr>
@@ -661,41 +788,84 @@ export function SuperAdminPage({ d, start }) {
                 </tr>
               </thead>
               <tbody>
-                {organizations.map((org) => {
+                {filteredOrganizations.map((org, index) => {
                   const orgAdmins = admins.filter(
                     (u) => u.college === org.name,
                   );
                   return (
-                    <tr key={org.name}>
+                    <motion.tr
+                      key={org.name}
+                      className="org-row"
+                      style={{ "--i": index, "--org-accent": orgColor }}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.045, 0.3) }}
+                      layout="position"
+                    >
                       <td>
-                        <strong>{org.name}</strong>
+                        <div className="org-cell-name">
+                          <span className="org-avatar" aria-hidden="true">
+                            {orgInitials(org.name)}
+                          </span>
+                          <strong>{org.name}</strong>
+                        </div>
                       </td>
-                      <td>{org.type}</td>
+                      <td>
+                        <span className="org-type-chip">{org.type}</span>
+                      </td>
                       <td>
                         {orgAdmins.length ? (
-                          <>
-                            <span className="bd ok">Assigned</span>
+                          <div className="org-admin-cell">
+                            <span className="org-admin-pill">
+                              <span
+                                className="org-admin-avatar"
+                                aria-hidden="true"
+                              >
+                                {initials(orgAdmins[0])}
+                              </span>
+                              Assigned
+                            </span>
                             <small>
                               {displayName(orgAdmins[0])}
-                              {orgAdmins[0].status !== "Active" &&
-                                " · inactive"}
+                              {orgAdmins[0].status !== "Active" && (
+                                <span className="org-inactive-note">
+                                  {" "}
+                                  · inactive
+                                </span>
+                              )}
                             </small>
-                          </>
+                          </div>
                         ) : (
-                          <>
-                            <span className="bd no">Unassigned</span>
+                          <div className="org-admin-cell">
+                            <span className="org-admin-pill is-unassigned">
+                              Unassigned
+                            </span>
                             <small>Needs an Admin account</small>
-                          </>
+                          </div>
                         )}
                       </td>
                       <td>
-                        <Badge
-                          s={org.status === "Active" ? "Open" : "Rejected"}
-                        />
+                        <span
+                          className={`org-status ${
+                            org.status === "Active" ? "is-open" : "is-closed"
+                          }`}
+                        >
+                          <i aria-hidden="true" />
+                          {org.status === "Active" ? "Open" : "Closed"}
+                        </span>
                       </td>
                       <td>
                         {openOrgAction === org.name ? (
-                          <div className="org-action-menu">
+                          <motion.div
+                            className="org-action-menu"
+                            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 30,
+                            }}
+                          >
                             <div className="org-action-choices">
                               <div className="org-action-group">
                                 <button
@@ -769,28 +939,41 @@ export function SuperAdminPage({ d, start }) {
                                 ))}
                               </div>
                             )}
-                          </div>
+                          </motion.div>
                         ) : (
-                          <button
+                          <motion.button
                             type="button"
-                            className="tb"
+                            className="tb org-actions-btn"
+                            aria-haspopup="menu"
+                            aria-expanded="false"
+                            whileTap={{ scale: 0.96 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 500,
+                              damping: 30,
+                            }}
                             onClick={() => setOpenOrgAction(org.name)}
                           >
                             Actions
-                          </button>
+                          </motion.button>
                         )}
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
-                {!organizations.length && (
+                {!filteredOrganizations.length && (
                   <Empty
                     cols={5}
-                    text="No colleges or offices have been added."
+                    text={
+                      orgQuery.trim()
+                        ? `No organizations match "${orgQuery.trim()}".`
+                        : "No colleges or offices have been added."
+                    }
                   />
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </Panel>
       )}
@@ -800,7 +983,32 @@ export function SuperAdminPage({ d, start }) {
           title="Admin accounts"
           sub="Each college or office can have one Admin account. The Students column shows how many students are registered under that Admin’s college or office. A random 10-character temporary password is shown here once and emailed to the Admin (email address and password only, no link), who logs in and is redirected to the sign-up page to change it at first sign-in. Deactivating suspends access but keeps the organization assigned; deleting the account makes it available again."
         >
-          <form className="form" onSubmit={addAdmin}>
+          <div className="sa-admin-accounts">
+            <div className="sa-admin-head">
+              <div>
+                <span className="sa-admin-kicker">ACCESS DIRECTORY</span>
+                <h3>Provision and manage campus admins</h3>
+                <p>Create an account, assign its organization, then use the table below for quick access and ownership checks.</p>
+              </div>
+              <div className="sa-admin-stat-grid" aria-label="Admin account summary">
+                <div className="sa-admin-stat"><strong>{admins.length}</strong><span>Total admins</span></div>
+                <div className="sa-admin-stat is-active"><strong>{activeAdminCount}</strong><span>Active</span></div>
+                <div className="sa-admin-stat is-muted"><strong>{inactiveAdminCount}</strong><span>Inactive</span></div>
+                <div className="sa-admin-stat is-open"><strong>{availableOrganizations.length}</strong><span>Open slots</span></div>
+              </div>
+            </div>
+          <motion.form
+            className="form sa-admin-form"
+            onSubmit={addAdmin}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+            <div className="sa-admin-form-title">
+              <span>NEW ACCOUNT</span>
+              <strong>Create an Admin account</strong>
+              <small>Generate a one-time password and send the sign-in details securely.</small>
+            </div>
             <label>
               Last name
               <input name="last" required />
@@ -897,9 +1105,15 @@ export function SuperAdminPage({ d, start }) {
             >
               {creatingAdmin ? "Creating…" : "Create Admin"}
             </button>
-          </form>
+          </motion.form>
           {createdAdmin && (
-            <div className="card w" style={{ marginTop: 16 }}>
+            <motion.div
+              className="card w sa-created-admin"
+              style={{ marginTop: 16 }}
+              initial={{ opacity: 0, y: 8, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+            >
               <strong>
                 One-time temporary password for {createdAdmin.email}
               </strong>
@@ -944,9 +1158,16 @@ export function SuperAdminPage({ d, start }) {
                   Done
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
-          <div className="tw">
+          <div className="sa-admin-table-head">
+            <div>
+              <span className="sa-admin-kicker">ACCOUNT DIRECTORY</span>
+              <strong>Current Admin accounts</strong>
+            </div>
+            <span>{admins.length} {admins.length === 1 ? "account" : "accounts"}</span>
+          </div>
+          <div className="tw sa-admin-table-wrap">
             <table>
               <thead>
                 <tr>
@@ -959,12 +1180,18 @@ export function SuperAdminPage({ d, start }) {
                 </tr>
               </thead>
               <tbody>
-                {admins.map((u) => {
+                {admins.map((u, index) => {
                   const managedStudents = students.filter(
                     (student) => student.college === u.college,
                   );
                   return (
-                    <tr key={u.id}>
+                    <motion.tr
+                      key={u.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: Math.min(index * 0.045, 0.3) }}
+                      layout="position"
+                    >
                       <td>
                         <button
                           type="button"
@@ -1049,7 +1276,7 @@ export function SuperAdminPage({ d, start }) {
                           </button>
                         )}
                       </td>
-                    </tr>
+                    </motion.tr>
                   );
                 })}
                 {admins.length === 0 && (
@@ -1057,6 +1284,7 @@ export function SuperAdminPage({ d, start }) {
                 )}
               </tbody>
             </table>
+          </div>
           </div>
         </Panel>
       )}
@@ -1317,6 +1545,9 @@ export function SuperAdminPage({ d, start }) {
             setEnr={setEnr}
             academicYears={academicYears}
             organizations={organizations}
+            adminColleges={admins
+              .filter((admin) => admin.status !== "Inactive")
+              .map((admin) => admin.college)}
             me={d.me}
             flash={flash}
             confirm={confirm}
@@ -1327,18 +1558,24 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "My Profile" && <Profile d={d} />}
       {previewAdmin && (
-        <div
+        <motion.div
           className="modal-backdrop"
           role="presentation"
           onMouseDown={(event) =>
             event.target === event.currentTarget && setPreviewAdmin(null)
           }
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: "spring", stiffness: 400, damping: 30 }}
         >
           <section
             className="card activity-modal student-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-preview-title"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
           >
             <div className="ph">
               <div>
@@ -1423,16 +1660,6 @@ export function SuperAdminPage({ d, start }) {
                   <b>{acts.filter((a) => a.by === previewAdmin.id).length}</b>
                 </div>
               </div>
-            </div>
-
-            <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
-              <button
-                className="tb"
-                type="button"
-                onClick={() => setPreviewAdmin(null)}
-              >
-                Close
-              </button>
             </div>
           </section>
         </div>

@@ -17,6 +17,23 @@ const FLIGHT = { k: 150, c: 15 };
 const RETURN = { k: 240, c: 26 };
 const TOP_Z = 1000;
 
+const STATUS_TONES = {
+  open: "#177b4b",
+  ongoing: "#2563eb",
+  pending: "#b45309",
+  completed: "#64748b",
+  rejected: "#b5122b",
+};
+const TAG_TONES = {
+  "community service": "#b45309",
+  environment: "#177b4b",
+  education: "#2563eb",
+  "health and wellness": "#b5122b",
+};
+function toneOf(map, value) {
+  return map[String(value || "").trim().toLowerCase()] || null;
+}
+
 function slotPose(depth) {
   const d = Math.min(depth, MAX_SLOT);
   return { x: 0, y: d * SLOT_Y, r: TILTS[d] ?? 0, s: 1 - d * SLOT_SCALE };
@@ -346,6 +363,11 @@ export default function CardStack({
             const depth = order.indexOf(index);
             const isTop = depth === 0;
             const isOpen = openId === card.id;
+            const statusTone = toneOf(STATUS_TONES, card.price);
+            const tagTone = toneOf(TAG_TONES, card.tag);
+            const frontSpecs = (card.specs || [])
+              .filter((spec) => spec.label !== "Status")
+              .slice(0, 3);
             return (
               <button
                 aria-label={`${card.title}, ${card.subtitle}. Open details`}
@@ -369,16 +391,32 @@ export default function CardStack({
                 type="button"
               >
                 {!isOpen && (
-                  <motion.span className="deck-card-inner" layoutDependency={openId} layoutId={`deck-${card.id}`} transition={LAYOUT_SPRING}>
+                  <motion.span className="deck-card-inner" layoutDependency={openId} layoutId={`deck-${card.id}`} style={{ "--deck-status": statusTone || "var(--deck-accent, #8b1a1a)" }} transition={LAYOUT_SPRING}>
                     <motion.span className="deck-art" layoutDependency={openId} layoutId={`deck-art-${card.id}`} transition={LAYOUT_SPRING}>
                       <ArtContent art={card.art} />
                     </motion.span>
                     <span className="deck-card-meta">
-                      <span className="deck-card-meta-main">
-                        <span className="deck-card-title">{card.title}</span>
-                        <span className="deck-card-sub">{card.subtitle}</span>
+                      <span className="deck-card-meta-top">
+                        {card.tag && (
+                          <span className="deck-card-tag" style={{ "--deck-tag": tagTone || "#8494a7" }}>
+                            <i aria-hidden="true" />
+                            {card.tag}
+                          </span>
+                        )}
+                        {card.price && <span className="deck-card-price">{card.price}</span>}
                       </span>
-                      {card.price && <span className="deck-card-price">{card.price}</span>}
+                      <span className="deck-card-title">{card.title}</span>
+                      <span className="deck-card-sub">{card.subtitle}</span>
+                      {frontSpecs.length > 0 && (
+                        <span className="deck-card-specs">
+                          {frontSpecs.map((spec) => (
+                            <span className="deck-card-spec" key={spec.label}>
+                              <b>{spec.value}</b>
+                              <small>{spec.label}</small>
+                            </span>
+                          ))}
+                        </span>
+                      )}
                     </span>
                   </motion.span>
                 )}
@@ -390,10 +428,31 @@ export default function CardStack({
         <div className="deck-nav" inert={Boolean(open)}>
           <button aria-label="Previous card" className="deck-nav-btn" onClick={() => cycle(-1)} type="button"><ArrowLeft /></button>
           <p aria-live="polite" className="deck-counter">
-            <strong>{String(topIndex + 1).padStart(2, "0")}</strong> / {String(count).padStart(2, "0")}
+            <span className="deck-counter-num">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.strong
+                  key={topIndex}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.28, ease: EASE_OUT }}
+                >
+                  {String(topIndex + 1).padStart(2, "0")}
+                </motion.strong>
+              </AnimatePresence>
+            </span>{" "}
+            / {String(count).padStart(2, "0")}
             <span className="deck-sr">: {top?.title}</span>
           </p>
           <button aria-label="Next card" className="deck-nav-btn" onClick={() => cycle(1)} type="button"><ArrowRight /></button>
+        </div>
+
+        <div className="deck-progress" aria-hidden="true">
+          <motion.span
+            animate={{ width: `${((topIndex + 1) / count) * 100}%` }}
+            initial={false}
+            transition={{ type: "spring", stiffness: 240, damping: 30 }}
+          />
         </div>
 
         <AnimatePresence>
@@ -410,6 +469,7 @@ export default function CardStack({
                 aria-label={open.title}
                 aria-modal="true"
                 className="deck-dialog"
+                style={{ "--deck-status": toneOf(STATUS_TONES, open.price) || "var(--deck-accent, #8b1a1a)" }}
                 layoutDependency={openId}
                 layoutId={`deck-${open.id}`}
                 role="dialog"

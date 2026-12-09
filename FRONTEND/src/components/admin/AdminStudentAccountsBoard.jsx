@@ -2,19 +2,30 @@ import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   CancelCircleIcon,
-  CheckmarkCircle01Icon,
+  CheckmarkCircle01Icon,  
   Clock01Icon,
   Ticket01Icon,
   UsersIcon,
 } from "@hugeicons/core-free-icons";
-import {
-  Empty,
-  IMG,
+import { 
+  Empty,  
+  IMG,  
   displayName,
-  hoursOf,
+  hoursOf, 
   initials,
 } from "../../shared/appCommon.jsx";
 import { CountUp } from "../common/ReactBits.jsx";
+import { motion } from "framer-motion";
+
+// Generate unique color per student based on name
+const studentColorHash = (name) => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash % 360);
+  return `hsl(${hue}, 70%, 65%)`;
+};
 
 const FILTERS = ["All", "Active", "Inactive"];
 
@@ -87,7 +98,33 @@ export default function AdminStudentAccountsBoard({
             </div>
           </article>
         ))}
-      </div>
+        {/* Staggered entrance animation for KPIs */}
+        <motion.div
+          className="kpi-stagger"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1, duration: 0.5 }}
+        >
+          {stats.map((item, index) => (
+            <article
+              className="sa-kpi sa-reveal"
+              style={{ "--i": index, "--accent": item.accent }}
+              key={item.key}
+            >
+              <span className="sa-kpi-icon" aria-hidden="true">
+                <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+              </span>
+              <div className="sa-kpi-body">
+                <b>
+                  <CountUp value={item.value} />
+                </b>
+                <span>{item.label}</span>
+                <small>{item.sub}</small>
+              </div>
+            </article>
+          ))}
+        </motion.div>
+      </div>
 
       <div className="reg-toolbar student-account-toolbar">
         <div className="reg-search">
@@ -127,8 +164,13 @@ export default function AdminStudentAccountsBoard({
       </div>
 
       {visible.length ? (
-        <div className="student-account-grid">
-          {visible.map(({ student, accepted, verified, pending, hours }) => {
+        <motion.div
+          className="student-account-grid"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        >
+          {visible.map(({ student, accepted, verified, pending, hours }, index) => {
             const isActive = student.status === "Active";
             const confirming = choice === student.id;
             const fill = accepted
@@ -136,7 +178,16 @@ export default function AdminStudentAccountsBoard({
               : 0;
 
             return (
-              <article className="student-account-card" key={student.id}>
+              <motion.article
+                className="student-account-card"
+                key={student.id}
+                style={{ `--student-accent`: studentColorHash(student.name || student.idno || "Student") }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.4 }}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.97 }}
+              >
                 <button
                   type="button"
                   className="student-account-cover"

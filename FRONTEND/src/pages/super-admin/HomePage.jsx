@@ -63,7 +63,7 @@ function Highlight({ icon, accent, label, value, suffix = "", detail, progress, 
   return (
     <MagicBentoCard className={`ov-highlight ov-${tone}`} tone={tone === "mute" ? "muted" : tone}>
       <span className="ov-highlight-label">{label}</span>
-      <strong className="ov-highlight-value">{value}</strong>
+      <strong className="ov-highlight-value">{value}{suffix}</strong>
       <span className="ov-highlight-detail">{detail}</span>
       {progress !== undefined && (
         <div className="sa-kpi-progress" aria-hidden="true">
@@ -85,15 +85,15 @@ function Sparkline({ points }) {
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
           <defs>
             <linearGradient id="ovTrendFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1f8f4d" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#1f8f4d" stopOpacity={0.02} />
+              <stop offset="0%" stopColor="#315a9b" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#315a9b" stopOpacity={0.02} />
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} strokeDasharray="3 6" stroke="currentColor" strokeOpacity={0.25} />
           <XAxis dataKey="month" tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} width={34} />
           <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelStyle={{ fontWeight: 700 }} />
-          <Area type="monotone" dataKey="hours" name="Verified hours" stroke="#1f8f4d" strokeWidth={2.5} fill="url(#ovTrendFill)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+          <Area type="monotone" dataKey="hours" name="Verified hours" stroke="#315a9b" strokeWidth={2.5} fill="url(#ovTrendFill)" dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -142,8 +142,21 @@ export function PendingActivityTable({
           {list.map((activity) => {
             const requester = owner(activity);
             return (
-              <SwipeRow
+              <motion.div
                 key={activity.id}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.15 }}
+                style={{
+                  marginBottom: 10,
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                  borderRadius: 16,
+                  background: "var(--card)",
+                  overflow: "hidden",
+                }}
+              >
+              <SwipeRow
+                index={activity.id}
                 actions={[
                   {
                     id: "approve",
@@ -154,6 +167,7 @@ export function PendingActivityTable({
                     id: "review",
                     label: "Review",
                     icon: <HugeiconsIcon icon={EyeIcon} size={20} />,
+                    color: "#7c3aed",
                   },
                   {
                     id: "reject",
@@ -167,7 +181,7 @@ export function PendingActivityTable({
                   else if (action.id === "reject") onDecide(activity.id, "Rejected");
                 }}
                 onCommit={() => onDecide(activity.id, "Open")}
-                actionColor="#177b4b"
+                actionColor="#d97706"
                 drawerColor="#3f3f46"
                 rowColor="var(--card)"
                 textColor="var(--ink)"
@@ -210,7 +224,8 @@ export function PendingActivityTable({
                   </span>
                 </button>
               </SwipeRow>
-            );
+            </motion.div>
+          );
           })}
         </div>
       ) : (
@@ -376,6 +391,7 @@ export default function SuperAdminHomePage({
     <>
       <section className="ov-hero ov-hero-banner" aria-label="Overview">
         <div className="ov-hero-main">
+          <span className="eyebrow">SUPER ADMIN OVERVIEW</span>
           <h2>
             <BlurText text="Oversee every service, everywhere." />
           </h2>
@@ -506,7 +522,7 @@ export default function SuperAdminHomePage({
         <Highlight
           index={3}
           icon={Medal01Icon}
-          accent="#1f8f4d"
+          accent="#405a78"
           label="Mandatory completion"
           value={pct(mandatoryDone, mandatoryEnrollments.length)}
           suffix="%"
@@ -678,6 +694,7 @@ export default function SuperAdminHomePage({
         >
           {recent.length > 0 ? (
             <CardStack
+              className="ov-recent-stack"
               accent="#8b1a1a"
               actionLabel="View details"
               onAction={(card) => {
@@ -700,6 +717,7 @@ export default function SuperAdminHomePage({
                 return {
                   id: activity.id,
                   title: activity.title,
+                  tag: activity.category,
                   subtitle: `${activity.category} · ${fmtDate(activity.date)}`,
                   art: photo,
                   description: `${activity.location || "Location not set"} · ${periodLabel(activity)} · ${owner?.college || "Office not set"}. ${timeRange(activity)}.`,
