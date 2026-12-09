@@ -26,6 +26,4 @@
 .apple-legend-target { color:#6b7280; font-size:1.15rem; font-weight:600; }
 .apple-legend-unit { margin-left:.35rem; font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b7280; }
 .apple-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path: inset(50%); white-space:nowrap; }
-[data-theme="dark"] .apple-activity-title { color:#fff; }
-[data-theme="dark"] .apple-legend-label, [data-theme="dark"] .apple-legend-unit, [data-theme="dark"] .apple-legend-target, [data-theme="dark"] .apple-legend-sep { color:#a1a1aa; }
-[data-theme="dark"] .apple-ring-track { color: rgba(39,39,42,.6); }
+

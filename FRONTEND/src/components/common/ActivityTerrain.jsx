@@ -224,10 +224,7 @@ export default function ActivityTerrain({ data = DEFAULT_DATA, endDate = "2026-1
     const intersection = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; update(); });
     intersection.observe(canvas);
     document.addEventListener("visibilitychange", update);
-    const repaint = () => { paletteRef.current = null; draw(); };
-    const theme = new MutationObserver(repaint); theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
-    const scheme = window.matchMedia("(prefers-color-scheme: dark)"); scheme.addEventListener("change", repaint);
-    return () => { resize.disconnect(); intersection.disconnect(); theme.disconnect(); scheme.removeEventListener("change", repaint); document.removeEventListener("visibilitychange", update); cancelAnimationFrame(s.raf); s.raf = 0; };
+    return () => { resize.disconnect(); intersection.disconnect(); document.removeEventListener("visibilitychange", update); cancelAnimationFrame(s.raf); s.raf = 0; };
   }, [draw, turnIn, wake]);
 
   const setView = (nextFlat, origin) => { const s = sim.current; setFlat(nextFlat); s.origin = origin ?? { col: nextFlat ? weeks : 0, row: 3 }; s.pitchTarget = nextFlat ? 0 : PITCH_TERRAIN; s.yawSpeed = 0; if (!nextFlat) turnIn(); wake(); };

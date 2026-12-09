@@ -18,40 +18,6 @@
   box-shadow: 0 10px 28px rgba(15, 40, 24, 0.06);
 }
 
-[data-theme="dark"] .terrain-card {
-  border-color: var(--line);
-  background:
-    radial-gradient(ellipse 60% 50% at 10% 0%, rgba(126, 232, 176, 0.12), transparent 70%),
-    linear-gradient(180deg, #122a1f 0%, #0f2119 100%);
-  color: var(--ink);
-  --terrain-0: #1a3328;
-  --terrain-1: #1f4a37;
-  --terrain-2: #2f7a57;
-  --terrain-3: #52d98f;
-  --terrain-4: #a8f4cc;
-  --terrain-accent: #7ee8b0;
-  --terrain-text: #9fd8b8;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .terrain-card {
-    border-color: var(--line);
-    background:
-      radial-gradient(ellipse 60% 50% at 10% 0%, rgba(126, 232, 176, 0.12), transparent 70%),
-      linear-gradient(180deg, #122a1f 0%, #0f2119 100%);
-    color: var(--ink);
-    --terrain-0: #1a3328;
-    --terrain-1: #1f4a37;
-    --terrain-2: #2f7a57;
-    --terrain-3: #52d98f;
-    --terrain-4: #a8f4cc;
-    --terrain-accent: #7ee8b0;
-    --terrain-text: #9fd8b8;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
-  }
-}
-
 .terrain-head {
   display: flex;
   align-items: flex-start;

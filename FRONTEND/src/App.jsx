@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
 import {
   AuthScreen,
@@ -49,7 +49,6 @@ export default function App() {
   );
   const [eligibleColleges, setEligibleColleges] = useState([]);
   const [booting, setBooting] = useState(true);
-  const [theme, setTheme] = useStored("campus_serve_theme", "light");
   // Pop-up notifications, stacked and animated in sequence (AnimatedList).
   const [notices, setNotices] = useState([]);
   const noticeSeq = useRef(0);
@@ -110,10 +109,6 @@ export default function App() {
     confirmResolve.current = null;
     if (resolve) resolve(value);
   }
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   const refreshUsers = useCallback(async () => {
     try {
@@ -240,8 +235,6 @@ export default function App() {
     setAcademicYears,
     flash: showNotice,
     confirm: confirmAction,
-    theme,
-    setTheme,
   };
 
   if (booting)

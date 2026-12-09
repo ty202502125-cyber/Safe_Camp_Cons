@@ -15,7 +15,7 @@ import {
   TimelineEventIcon,
   UsersIcon,
 } from "@hugeicons/core-free-icons";
-import { Logo, ThemeToggle } from "../common/SharedUi.jsx";
+import { Logo } from "../common/SharedUi.jsx";
 import { displayName, initials } from "../../utils/appUtils.jsx";
 
 const navKey = (label) =>
@@ -285,7 +285,6 @@ export function Shell({ d, nav, page, setPage, children }) {
             <h1>{page}</h1>
           </div>
           <div className="tr">
-            <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
             <button
               type="button"
               className="av avbtn"

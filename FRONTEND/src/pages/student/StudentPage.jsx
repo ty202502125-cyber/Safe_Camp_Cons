@@ -21,7 +21,6 @@ import {
   registrationState,
   activityStatus,
   Logo,
-  ThemeToggle,
   ActivityDetails,
   Panel,
   Empty,
@@ -297,7 +296,6 @@ export function StudentPage({ d, start }) {
             </button>
           ))}
         </div>
-        <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
         <button
           type="button"
           className="av avbtn"

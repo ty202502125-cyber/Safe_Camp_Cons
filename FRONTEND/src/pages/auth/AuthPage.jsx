@@ -1,7 +1,9 @@
 ﻿import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { FallingLeaves } from "falling-leaves/react";
 import wmsuCampus from "../../assets/wmsu-campus.jpg";
-import { Logo, ThemeToggle } from "../../components/common/SharedUi.jsx";
+import { Logo } from "../../components/common/SharedUi.jsx";
+import RubberSegment from "../../components/common/RubberSegment.jsx";
 import LoginForm from "./LoginForm.jsx";
 import RegisterForm from "./RegisterForm.jsx";
 
@@ -34,7 +36,6 @@ export function AuthScreen({ d }) {
               <small>Western Mindanao State University • Zamboanga City</small>
             </div>
           </div>
-          <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
         </div>
 
         <div className="auth-art-copy">
@@ -79,27 +80,41 @@ export function AuthScreen({ d }) {
           <div className="auth-box-head">
             <p className="auth-box-kicker">Welcome to Campus Serve</p>
           </div>
-          <div className="tabs">
-            <button
-              type="button"
-              className={view === "login" ? "on" : ""}
-              onClick={() => setView("login")}
-            >
-              Log in
-            </button>
-            <button
-              type="button"
-              className={view === "register" ? "on" : ""}
-              onClick={() => setView("register")}
-            >
-              Student sign-up
-            </button>
+          <RubberSegment
+            className="auth-segment"
+            aria-label="Authentication mode"
+            items={[
+              { value: "login", label: "Log in" },
+              { value: "register", label: "Student sign-up" },
+            ]}
+            value={view}
+            onChange={(value) => setView(value)}
+            trackColor="#edf8f2"
+            thumbColor="#1f8f4d"
+            textColor="#567263"
+            activeTextColor="#ffffff"
+            size="lg"
+            radius={12}
+            inset={4}
+            equalSlots
+          />
+          <div className="auth-form-stage">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={view}
+                initial={{ opacity: 0, y: 14, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.985 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {view === "login" ? (
+                  <LoginForm d={d} />
+                ) : (
+                  <RegisterForm d={d} studentColleges={studentColleges} />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
-          {view === "login" ? (
-            <LoginForm d={d} />
-          ) : (
-            <RegisterForm d={d} studentColleges={studentColleges} />
-          )}
         </div>
       </section>
     </div>

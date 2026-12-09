@@ -240,24 +240,3 @@
 .deck-close:hover { color: #18181b; }
 .deck-close svg { width: 14px; height: 14px; }
 
-[data-theme="dark"] .deck-card-inner,
-[data-theme="dark"] .deck-dialog,
-[data-theme="dark"] .deck-spec,
-[data-theme="dark"] .deck-close { background: #18181b; border-color: #27272a; }
-[data-theme="dark"] .deck-card-inner { border-color: #27272a; }
-[data-theme="dark"] .deck-card-title,
-[data-theme="dark"] .deck-dialog-head h3,
-[data-theme="dark"] .deck-spec dd,
-[data-theme="dark"] .deck-counter strong { color: #f4f4f5; }
-[data-theme="dark"] .deck-card-price,
-[data-theme="dark"] .deck-dialog-head span { color: #f87171; }
-[data-theme="dark"] .deck-card-sub,
-[data-theme="dark"] .deck-counter,
-[data-theme="dark"] .deck-dialog-sub,
-[data-theme="dark"] .deck-spec dt { color: #a1a1aa; }
-[data-theme="dark"] .deck-dialog-desc { color: #d4d4d8; }
-[data-theme="dark"] .deck-nav-btn { border-color: #27272a; color: #a1a1aa; }
-[data-theme="dark"] .deck-nav-btn:hover { background: #27272a; color: #f4f4f5; }
-[data-theme="dark"] .deck-overlay { background: rgba(9,9,11,0.85); }
-[data-theme="dark"] .deck-specs { background: #27272a; border-color: #27272a; }
-[data-theme="dark"] .deck-art, [data-theme="dark"] .deck-dialog-art { background: #27272a; }
