@@ -35,6 +35,20 @@ import {
 } from "../../shared/appCommon.jsx";
 import MagicBento, { MagicBentoCard } from "../../components/analytics/MagicBento.jsx";
 
+const PROGRAM_CATEGORY_ORDER = [
+  "Community Service",
+  "Environment",
+  "Education",
+  "Health and Wellness",
+];
+
+const PROGRAM_CATEGORY_COLORS = {
+  "Community Service": "#b45309",
+  Environment: "#177b4b",
+  Education: "#2563eb",
+  "Health and Wellness": "#b5122b",
+};
+
 export default function AdminHomePage({
   me,
   activities,
@@ -174,6 +188,31 @@ export default function AdminHomePage({
     .slice(0, 5);
 
   const topHours = topStudents[0]?.hours ?? 0;
+
+  const programGroups = (() => {
+    const grouped = new Map();
+    activities.forEach((activity, index) => {
+      const category = activity.category || "Uncategorized";
+      if (!grouped.has(category)) grouped.set(category, []);
+      grouped.get(category).push({ activity, index });
+    });
+    const rank = (category) => {
+      const known = PROGRAM_CATEGORY_ORDER.indexOf(category);
+      return known === -1 ? PROGRAM_CATEGORY_ORDER.length : known;
+    };
+    return [...grouped.entries()]
+      .sort(
+        ([a], [b]) => rank(a) - rank(b) || a.localeCompare(b),
+      )
+      .map(([category, items]) => ({
+        category,
+        items: [...items].sort((x, y) =>
+          String(x.activity.date || "").localeCompare(
+            String(y.activity.date || ""),
+          ),
+        ),
+      }));
+  })();
 
   const stats = [
     {
@@ -493,67 +532,100 @@ export default function AdminHomePage({
       <Panel
         eyebrow="YOUR PROGRAMS"
         title="Activity participation"
-        sub="Select an activity to review its participants and available places."
+        sub="Activities grouped by category — select one to review its participants and available places."
       >
         <div className="admin-dash-activity-list">
-          {activities.map((activity, index) => {
-            const participants = accepted(myEnrollments, activity);
-            const verified = myEnrollments.filter(
-              (e) => e.actId === activity.id && e.verified,
-            ).length;
-            const available = Math.max(activity.slots - participants, 0);
-            const fill = activity.slots
-              ? Math.min(100, Math.round((participants / activity.slots) * 100))
-              : 0;
-            const photo =
-              activity.images?.[0] ||
-              activity.image ||
-              PHOTO[activity.category] ||
-              IMG.campus;
+          {programGroups.map(({ category, items }) => (
+            <section
+              key={category}
+              className="admin-dash-program-group"
+              style={{
+                "--cat": PROGRAM_CATEGORY_COLORS[category] || "#8494a7",
+              }}
+              aria-label={`${category} activities`}
+            >
+              <div className="admin-dash-program-head">
+                <span className="admin-dash-program-dot" aria-hidden="true" />
+                <h4>{category}</h4>
+                <span className="admin-dash-program-count">
+                  {items.length}{" "}
+                  {items.length === 1 ? "activity" : "activities"}
+                </span>
+              </div>
+              <div className="admin-dash-program-items">
+                {items.map(({ activity, index }) => {
+                  const participants = accepted(myEnrollments, activity);
+                  const verified = myEnrollments.filter(
+                    (e) => e.actId === activity.id && e.verified,
+                  ).length;
+                  const available = Math.max(activity.slots - participants, 0);
+                  const fill = activity.slots
+                    ? Math.min(100, Math.round((participants / activity.slots) * 100))
+                    : 0;
+                  const photo =
+                    activity.images?.[0] ||
+                    activity.image ||
+                    PHOTO[activity.category] ||
+                    IMG.campus;
 
-            return (
-              <button
-                key={activity.id}
-                type="button"
-                className="admin-dash-activity sa-reveal"
-                style={{ "--i": Math.min(index, 7) }}
-                onClick={() => onSelectActivity(activity)}
-              >
-                <span
-                  className="admin-dash-activity-cover"
-                  style={{ backgroundImage: `url(${photo})` }}
-                />
-                <span className="admin-dash-activity-main">
-                  <span className="admin-dash-activity-head">
-                    <b>{activity.title}</b>
-                    <Badge s={getStatus(activity)} />
-                  </span>
-                  <small>
-                    {fmtDate(activity.date)} · {timeRange(activity)} ·{" "}
-                    {activity.location}
-                  </small>
-                  <span className="admin-dash-activity-bar">
-                    <i style={{ width: `${fill}%` }} />
-                  </span>
-                </span>
-                <span className="admin-dash-activity-metrics">
-                  <span>
-                    <strong>{participants}</strong>
-                    <small>participants</small>
-                  </span>
-                  <span>
-                    <strong>{available}</strong>
-                    <small>slots open</small>
-                  </span>
-                  <span>
-                    <strong>{verified}</strong>
-                    <small>verified</small>
-                  </span>
-                  <span className="admin-dash-activity-link">View details</span>
-                </span>
-              </button>
-            );
-          })}
+                  return (
+                    <button
+                      key={activity.id}
+                      type="button"
+                      className="admin-dash-activity sa-reveal"
+                      style={{ "--i": Math.min(index, 7) }}
+                      aria-label={`${activity.title} — ${category}${
+                        activity.mandatory ? ", mandatory" : ""
+                      }`}
+                      onClick={() => onSelectActivity(activity)}
+                    >
+                      <span
+                        className="admin-dash-activity-cover"
+                        style={{ backgroundImage: `url(${photo})` }}
+                      />
+                      <span className="admin-dash-activity-main">
+                        <span className="admin-dash-activity-head">
+                          <b>{activity.title}</b>
+                          <Badge s={getStatus(activity)} />
+                          <span className="admin-dash-activity-cat">
+                            <i aria-hidden="true" />
+                            {category}
+                          </span>
+                          {activity.mandatory && (
+                            <span className="admin-dash-activity-cat admin-dash-activity-cat--mandatory">
+                              Mandatory
+                            </span>
+                          )}
+                        </span>
+                        <small>
+                          {fmtDate(activity.date)} · {timeRange(activity)} ·{" "}
+                          {activity.location}
+                        </small>
+                        <span className="admin-dash-activity-bar">
+                          <i style={{ width: `${fill}%` }} />
+                        </span>
+                      </span>
+                      <span className="admin-dash-activity-metrics">
+                        <span>
+                          <strong>{participants}</strong>
+                          <small>participants</small>
+                        </span>
+                        <span>
+                          <strong>{available}</strong>
+                          <small>slots open</small>
+                        </span>
+                        <span>
+                          <strong>{verified}</strong>
+                          <small>verified</small>
+                        </span>
+                        <span className="admin-dash-activity-link">View details</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
           {activities.length === 0 && (
             <p className="admin-dash-empty">
               Create an activity to begin tracking participants.

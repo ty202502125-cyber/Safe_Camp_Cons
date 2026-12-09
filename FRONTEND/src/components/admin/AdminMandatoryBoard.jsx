@@ -63,6 +63,11 @@ export default function AdminMandatoryBoard({
       .toLowerCase();
     return text.includes(query.trim().toLowerCase());
   });
+  const categoryGroups = [...new Set(filtered.map(({ activity }) => activity.category || "Other services"))]
+    .map((category) => ({
+      category,
+      rows: filtered.filter(({ activity }) => (activity.category || "Other services") === category),
+    }));
 
   const totalEligible = rows.reduce((sum, row) => sum + row.eligible.length, 0);
   const totalCompleted = rows.reduce((sum, row) => sum + row.completed.length, 0);
@@ -138,8 +143,16 @@ export default function AdminMandatoryBoard({
       </div>
 
       {filtered.length ? (
-        <div className="mandatory-admin-grid">
-          {filtered.map(({ activity, eligible, completed, pending, rate }) => (
+        <div className="mandatory-category-groups">
+          {categoryGroups.map(({ category, rows: categoryItems }) => (
+            <section className="mandatory-category-group" key={category}>
+              <header className="reg-category-head mandatory-category-head">
+                <span className={`service-category-dot service-category-${category.toLowerCase().replace(/[^a-z]+/g, "-")}`} aria-hidden="true" />
+                <strong>{category}</strong>
+                <span>{categoryItems.length} {categoryItems.length === 1 ? "activity" : "activities"}</span>
+              </header>
+              <div className="mandatory-admin-grid">
+          {categoryItems.map(({ activity, eligible, completed, pending, rate }) => (
             <article className="admin-mandatory-card" key={activity.id}>
               <button
                 type="button"
@@ -253,6 +266,9 @@ export default function AdminMandatoryBoard({
                 </div>
               </div>
             </article>
+          ))}
+              </div>
+            </section>
           ))}
         </div>
       ) : (

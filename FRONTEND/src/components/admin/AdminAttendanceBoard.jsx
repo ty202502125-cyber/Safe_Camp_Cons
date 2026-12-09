@@ -107,6 +107,11 @@ export default function AdminAttendanceBoard({
     };
     return { activity, rows: visible.filter((e) => e.actId === id) };
   });
+  const categoryGroups = [...new Set(groups.map(({ activity }) => activity.category || "Other services"))]
+    .map((category) => ({
+      category,
+      groups: groups.filter(({ activity }) => (activity.category || "Other services") === category),
+    }));
 
   const emptyText = acceptedRows.length
     ? "No attendance logs match your search."
@@ -180,8 +185,16 @@ export default function AdminAttendanceBoard({
       </div>
 
       {groups.length ? (
-        <div className="reg-groups attendance-groups">
-          {groups.map(({ activity, rows }) => {
+        <div className="reg-category-groups attendance-category-groups">
+          {categoryGroups.map(({ category, groups: categoryItems }) => (
+            <section className="reg-category-group" key={category}>
+              <header className="reg-category-head">
+                <span className={`service-category-dot service-category-${category.toLowerCase().replace(/[^a-z]+/g, "-")}`} aria-hidden="true" />
+                <strong>{category}</strong>
+                <span>{categoryItems.length} {categoryItems.length === 1 ? "activity" : "activities"}</span>
+              </header>
+              <div className="reg-groups attendance-groups">
+          {categoryItems.map(({ activity, rows }) => {
             const readOnly =
               typeof locked === "function" ? locked(activity) : Boolean(locked);
             const logged = rows.filter((e) => e.attended).length;
@@ -337,6 +350,9 @@ export default function AdminAttendanceBoard({
               </section>
             );
           })}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <Empty cols={6} text={emptyText} />

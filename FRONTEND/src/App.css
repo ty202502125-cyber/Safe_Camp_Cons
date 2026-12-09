@@ -50,7 +50,7 @@ body {
     "Helvetica Neue",
     Arial,
     sans-serif;
-  font-weight: 500;
+  font-weight: 400;
   font-kerning: normal;
   font-optical-sizing: auto;
   -webkit-font-smoothing: auto;
@@ -8604,7 +8604,82 @@ small,
 
 .admin-dashboard .admin-dash-activity-list {
   display: grid;
+  gap: 22px;
+}
+
+.admin-dashboard .admin-dash-program-group {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-dashboard .admin-dash-program-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-dashboard .admin-dash-program-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cat, #8494a7);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat, #8494a7) 18%, transparent);
+}
+
+.admin-dashboard .admin-dash-program-head h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.admin-dashboard .admin-dash-program-count {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--off);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard .admin-dash-program-items {
+  display: grid;
   gap: 12px;
+}
+
+.admin-dashboard .admin-dash-activity-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--cat, #8494a7) 35%, #fff);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat, #8494a7) 10%, #fff);
+  color: color-mix(in srgb, var(--cat, #8494a7) 78%, var(--ink));
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-dashboard .admin-dash-activity-cat i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cat, #8494a7);
+}
+
+.admin-dashboard .admin-dash-activity-cat--mandatory {
+  border-color: color-mix(in srgb, #b45309 40%, #fff);
+  background: color-mix(in srgb, #b45309 10%, #fff);
+  color: #8a4a08;
 }
 
 .admin-dashboard .admin-dash-activity {
@@ -11501,6 +11576,75 @@ small,
     background: color-mix(in srgb, var(--ink) 5%, transparent);
     transform: translateX(3px);
   }
+}
+
+/* Overview hero readability: neutral copy, green reserved for actions and status. */
+.ov-hero-banner {
+  background:
+    radial-gradient(520px 200px at 88% -20%, rgba(31, 143, 77, 0.1), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #f7fbf8 100%);
+}
+
+.ov-hero h2,
+.ov-hero-main p,
+.ov-hero-meta,
+.ov-hero .ov-meta-chip,
+.ov-hero .ov-queue-head h3,
+.ov-hero .ov-queue-title,
+.ov-hero .ov-queue-sub {
+  color: #111a14;
+}
+
+.ov-hero h2 {
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+
+.ov-hero-main p {
+  max-width: 62ch;
+  color: #303b34;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.ov-hero .ov-meta-chip {
+  background: #ffffff;
+  border-color: #cfe1d4;
+  color: #27362d;
+  font-weight: 700;
+}
+
+.ov-hero .ov-meta-chip strong {
+  color: #111a14;
+  font-weight: 850;
+}
+
+.ov-hero .ov-meta-chip svg {
+  color: #1f8f4d;
+}
+
+.ov-hero .ov-meta-chip.is-alert {
+  background: #fffaf0;
+  border-color: #ead7a5;
+  color: #3a3020;
+}
+
+.ov-hero .ov-queue-sub {
+  color: #3e4d43;
+  font-weight: 500;
+}
+
+.ov-hero-actions .btn {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ov-hero-actions .btn.out {
+  border-color: #b7d3bd;
+  background: #ffffff;
 }
 
 .page-enter .ov-queue-list > li {
@@ -14608,4 +14752,107 @@ small,
 
 .monitoring-panel .swipe-row.monitoring-card .swipe-row__surface {
   color: #17221b;
+}
+
+/* Super Admin Overview: a clear handoff from insight to action. */
+.ov-command-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 18px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid #dbeadf;
+  border-radius: 16px;
+  background: #f8fcf9;
+  box-shadow: 0 8px 22px rgba(17, 65, 36, 0.05);
+}
+
+.ov-command-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 220px;
+}
+
+.ov-command-kicker {
+  color: #567263;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+
+.ov-command-copy strong {
+  color: #17221b;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.ov-command-copy > span:last-child {
+  color: #34443a;
+  font-size: 11px;
+}
+
+.ov-command-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ov-command-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 12px;
+  border: 1px solid #d2e8d9;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #203229;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ov-command-action:hover {
+  transform: translateY(-2px);
+  border-color: #9bcaaa;
+  box-shadow: 0 8px 16px rgba(17, 65, 36, 0.09);
+}
+
+.ov-command-action svg { color: #1f8f4d; }
+.ov-command-action b {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border-radius: 999px;
+  background: #e8f8ef;
+  color: #177b4b;
+  font-size: 10px;
+}
+
+.ov-command-action.is-primary {
+  border-color: #b9ddc4;
+  background: #eaf8ee;
+}
+
+@media (max-width: 760px) {
+  .ov-command-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .ov-command-actions {
+    justify-content: stretch;
+  }
+  .ov-command-action {
+    flex: 1 1 150px;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-command-action { transition: none; }
 }

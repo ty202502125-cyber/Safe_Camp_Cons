@@ -515,6 +515,29 @@ export default function SuperAdminHomePage({
         />
       </MagicBento>
 
+      <section className="ov-command-bar" aria-label="Quick actions">
+        <div className="ov-command-copy">
+          <span className="ov-command-kicker">CONTROL ROOM</span>
+          <strong>Keep campus service moving.</strong>
+          <span>{activeColleges.length} active colleges · {activities.length} total activities</span>
+        </div>
+        <div className="ov-command-actions">
+          <button type="button" className="ov-command-action is-primary" onClick={() => onNavigate("Approvals")}>
+            <HugeiconsIcon icon={BellDotIcon} size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Review approvals</span>
+            <b>{pending.length}</b>
+          </button>
+          <button type="button" className="ov-command-action" onClick={() => onNavigate("Monitoring")}>
+            <HugeiconsIcon icon={EyeIcon} size={16} strokeWidth={2} aria-hidden="true" />
+            <span>Open monitoring</span>
+          </button>
+          <button type="button" className="ov-command-action" onClick={() => onNavigate("Reports & Analytics")}>
+            <HugeiconsIcon icon={Analytics02Icon} size={16} strokeWidth={2} aria-hidden="true" />
+            <span>View analytics</span>
+          </button>
+        </div>
+      </section>
+
       <section className="ov-activity-rings ov-campus-terrain card" aria-label="Overview analytics">
         <div className="ov-campus-terrain-head">
           <div>

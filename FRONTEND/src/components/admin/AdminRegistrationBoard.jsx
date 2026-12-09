@@ -117,6 +117,11 @@ export default function AdminRegistrationBoard({
       rows: visible.filter((e) => e.actId === activity.id),
     }))
     .filter((group) => group.rows.length);
+  const categoryGroups = [...new Set(groups.map(({ activity }) => activity.category || "Other services"))]
+    .map((category) => ({
+      category,
+      groups: groups.filter(({ activity }) => (activity.category || "Other services") === category),
+    }));
 
   const attendanceLabel = (e) => {
     if (e.verified) return "Verified";
@@ -338,9 +343,17 @@ export default function AdminRegistrationBoard({
       )}
 
       {groups.length ? (
-        <div className="reg-groups">
-          <AnimatePresence initial={false}>
-          {groups.map(({ activity, rows }, groupIndex) => {
+        <div className="reg-category-groups">
+          {categoryGroups.map(({ category, groups: categoryItems }) => (
+            <section className="reg-category-group" key={category}>
+              <header className="reg-category-head">
+                <span className={`service-category-dot service-category-${category.toLowerCase().replace(/[^a-z]+/g, "-")}`} aria-hidden="true" />
+                <strong>{category}</strong>
+                <span>{categoryItems.length} {categoryItems.length === 1 ? "activity" : "activities"}</span>
+              </header>
+              <div className="reg-groups">
+                <AnimatePresence initial={false}>
+          {categoryItems.map(({ activity, rows }, groupIndex) => {
             const acceptedCount = accepted(registrations, activity);
             const progressPct = `${Math.min(100, Math.round((acceptedCount / Math.max(1, activity.slots)) * 100))}%`;
             return (
@@ -491,7 +504,10 @@ export default function AdminRegistrationBoard({
               </motion.section>
             );
           })}
-          </AnimatePresence>
+                </AnimatePresence>
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <Empty
