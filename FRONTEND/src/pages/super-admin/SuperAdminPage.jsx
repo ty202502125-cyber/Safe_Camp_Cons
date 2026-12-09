@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import SuperAdminHomePage, { PendingActivityTable } from "./HomePage.jsx";
 import SuperStudentBoard from "../../components/super-admin/SuperStudentBoard.jsx";
 import SuperSchoolEventsBoard from "../../components/super-admin/SuperSchoolEventsBoard.jsx";
@@ -67,6 +68,8 @@ export function SuperAdminPage({ d, start }) {
   const [previewAdmin, setPreviewAdmin] = useState(null);
   const [previewActivity, setPreviewActivity] = useState(null);
   const [zoomedPhoto, setZoomedPhoto] = useState(null);
+  const [monitoringFilter, setMonitoringFilter] = useState("All");
+  const [monitoringQuery, setMonitoringQuery] = useState("");
   const admins = users.filter((u) => u.role === "Admin"),
     students = users.filter((u) => u.role === "User");
   const activeYear = activeAcademicYear(academicYears);
@@ -209,7 +212,11 @@ export function SuperAdminPage({ d, start }) {
       acts.map((a) =>
         a.schoolYear
           ? a
-          : { ...a, schoolYear: activeYear.year, semester: activeYear.semester },
+          : {
+              ...a,
+              schoolYear: activeYear.year,
+              semester: activeYear.semester,
+            },
       ),
     );
     flash(`${count} activities assigned to ${activeYear.year}.`);
@@ -247,7 +254,10 @@ export function SuperAdminPage({ d, start }) {
     if (users.some((u) => u.email.toLowerCase() === email))
       return flash("An account with this email already exists.", true);
     if (!temporaryPassword)
-      return flash("Generate a temporary password before creating the account.", true);
+      return flash(
+        "Generate a temporary password before creating the account.",
+        true,
+      );
     setCreatingAdmin(true);
     try {
       const result = await createUser({
@@ -296,7 +306,9 @@ export function SuperAdminPage({ d, start }) {
     try {
       await resendAdminPassword(createdAdmin.email, createdAdmin.password);
       setCreatedAdmin((current) => ({ ...current, emailed: true }));
-      flash(`Password emailed again to ${createdAdmin.email}. Check the inbox and Spam folder.`);
+      flash(
+        `Password emailed again to ${createdAdmin.email}. Check the inbox and Spam folder.`,
+      );
     } catch (error) {
       flash(error.message, true);
     } finally {
@@ -515,7 +527,9 @@ export function SuperAdminPage({ d, start }) {
                 Semester
                 <GlideSelect
                   value={yearForm.semester}
-                  onChange={(value) => setYearForm({ ...yearForm, semester: value })}
+                  onChange={(value) =>
+                    setYearForm({ ...yearForm, semester: value })
+                  }
                   ariaLabel="Semester"
                   options={["1st Semester", "2nd Semester"]}
                 />
@@ -567,8 +581,12 @@ export function SuperAdminPage({ d, start }) {
                         <td>
                           <Badge s={year.status} />
                         </td>
-                        <td>{year.createdAt ? fmtDate(year.createdAt) : "—"}</td>
-                        <td>{year.archivedAt ? fmtDate(year.archivedAt) : "—"}</td>
+                        <td>
+                          {year.createdAt ? fmtDate(year.createdAt) : "—"}
+                        </td>
+                        <td>
+                          {year.archivedAt ? fmtDate(year.archivedAt) : "—"}
+                        </td>
                         <td>
                           {year.status === "Active" ? (
                             <button
@@ -619,7 +637,12 @@ export function SuperAdminPage({ d, start }) {
             </label>
             <label>
               Organization type
-              <GlideSelect name="type" defaultValue="College" ariaLabel="Organization type" options={["College", "Office"]} />
+              <GlideSelect
+                name="type"
+                defaultValue="College"
+                ariaLabel="Organization type"
+                options={["College", "Office"]}
+              />
             </label>
             <button className="btn sm" type="submit">
               {" "}
@@ -799,7 +822,10 @@ export function SuperAdminPage({ d, start }) {
                 required
                 disabled={!availableOrganizations.length}
                 ariaLabel="Assigned college or office"
-                options={availableOrganizations.map((org) => ({ value: org.name, label: `${org.name} · ${org.type}` }))}
+                options={availableOrganizations.map((org) => ({
+                  value: org.name,
+                  label: `${org.name} · ${org.type}`,
+                }))}
               >
                 <option value="">
                   {availableOrganizations.length
@@ -880,8 +906,8 @@ export function SuperAdminPage({ d, start }) {
               <p className="sub">
                 {createdAdmin.emailed
                   ? "This was also emailed to the Admin. If it is not in the inbox, check Spam or use Resend email."
-                  : "Email delivery failed. Use Resend email, or copy this password and give it to the Admin another way."}
-                {" "}They must change it at first sign-in.
+                  : "Email delivery failed. Use Resend email, or copy this password and give it to the Admin another way."}{" "}
+                They must change it at first sign-in.
               </p>
               <div className="row" style={{ gap: 8, alignItems: "center" }}>
                 <code
@@ -938,92 +964,92 @@ export function SuperAdminPage({ d, start }) {
                     (student) => student.college === u.college,
                   );
                   return (
-                  <tr key={u.id}>
-                    <td>
-                      <button
-                        type="button"
-                        className="person-cell student-detail-link"
-                        title="Preview Admin profile"
-                        onClick={() => setPreviewAdmin(u)}
-                      >
-                        {u.avatarData && (
-                          <img src={u.avatarData} alt="" />
-                        )}
-                        <div>
-                          <strong>{displayName(u)}</strong>
-                          <small>{u.email}</small>
-                        </div>
-                      </button>
-                    </td>
-                    <td>{u.college}</td>
-                    <td>
-                      <strong>{managedStudents.length}</strong>
-                      <small>
-                        {
-                          managedStudents.filter(
-                            (student) => student.status === "Active",
-                          ).length
-                        }{" "}
-                        active
-                      </small>
-                    </td>
-                    <td>{acts.filter((a) => a.by === u.id).length}</td>
-                    <td>
-                      <Badge s={u.status === "Active" ? "Open" : "Rejected"} />
-                    </td>
-                    <td>
-                      {openAdminAction === u.id ? (
-                        <div className="org-action-menu">
-                          <div className="org-action-choices">
-                            <div className="org-action-group">
-                              <button
-                                type="button"
-                                className="tb"
-                                onClick={() => {
-                                  toggle(u.id);
-                                  setOpenAdminAction(null);
-                                }}
-                              >
-                                {u.status === "Active"
-                                  ? "Deactivate"
-                                  : "Activate"}
-                              </button>
-                            </div>
-                            <div className="org-action-group">
-                              <button
-                                type="button"
-                                className="tb bad"
-                                onClick={() => deleteAdmin(u.id)}
-                              >
-                                Delete
-                              </button>
-                            </div>
-                            <div className="org-action-group">
-                              <button
-                                type="button"
-                                className="tb"
-                                onClick={() => setOpenAdminAction(null)}
-                              >
-                                Cancel
-                              </button>
-                            </div>
-                          </div>
-                          <div className="org-action-owner">
-                            <small>Admin</small>
-                            <strong>{displayName(u)}</strong>
-                          </div>
-                        </div>
-                      ) : (
+                    <tr key={u.id}>
+                      <td>
                         <button
                           type="button"
-                          className="tb"
-                          onClick={() => setOpenAdminAction(u.id)}
+                          className="person-cell student-detail-link"
+                          title="Preview Admin profile"
+                          onClick={() => setPreviewAdmin(u)}
                         >
-                          Actions
+                          {u.avatarData && <img src={u.avatarData} alt="" />}
+                          <div>
+                            <strong>{displayName(u)}</strong>
+                            <small>{u.email}</small>
+                          </div>
                         </button>
-                      )}
-                    </td>
-                  </tr>
+                      </td>
+                      <td>{u.college}</td>
+                      <td>
+                        <strong>{managedStudents.length}</strong>
+                        <small>
+                          {
+                            managedStudents.filter(
+                              (student) => student.status === "Active",
+                            ).length
+                          }{" "}
+                          active
+                        </small>
+                      </td>
+                      <td>{acts.filter((a) => a.by === u.id).length}</td>
+                      <td>
+                        <Badge
+                          s={u.status === "Active" ? "Open" : "Rejected"}
+                        />
+                      </td>
+                      <td>
+                        {openAdminAction === u.id ? (
+                          <div className="org-action-menu">
+                            <div className="org-action-choices">
+                              <div className="org-action-group">
+                                <button
+                                  type="button"
+                                  className="tb"
+                                  onClick={() => {
+                                    toggle(u.id);
+                                    setOpenAdminAction(null);
+                                  }}
+                                >
+                                  {u.status === "Active"
+                                    ? "Deactivate"
+                                    : "Activate"}
+                                </button>
+                              </div>
+                              <div className="org-action-group">
+                                <button
+                                  type="button"
+                                  className="tb bad"
+                                  onClick={() => deleteAdmin(u.id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                              <div className="org-action-group">
+                                <button
+                                  type="button"
+                                  className="tb"
+                                  onClick={() => setOpenAdminAction(null)}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                            <div className="org-action-owner">
+                              <small>Admin</small>
+                              <strong>{displayName(u)}</strong>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="tb"
+                            onClick={() => setOpenAdminAction(u.id)}
+                          >
+                            Actions
+                          </button>
+                        )}
+                      </td>
+                    </tr>
                   );
                 })}
                 {admins.length === 0 && (
@@ -1036,89 +1062,217 @@ export function SuperAdminPage({ d, start }) {
       )}
       {page === "Monitoring" && (
         <Panel
+          className="monitoring-panel"
           eyebrow="LIVE MONITORING"
           title="All volunteer activities"
           sub="Track status, enrollment and attendance for every office. Mark an activity mandatory to require student participation."
+          action={
+            <span className="live-pill" role="status" aria-live="polite">
+              <motion.span
+                className="live-dot"
+                animate={{ scale: [1, 1.9, 1], opacity: [1, 0.35, 1] }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+              <span>LIVE</span>
+            </span>
+          }
         >
+          {(() => {
+            const statusOf = (activity) => activityStatus(activity, clockNow);
+            const liveCount = acts.filter((activity) => ["Open", "Ongoing"].includes(statusOf(activity))).length;
+            const mandatoryCount = acts.filter((activity) => activity.mandatory).length;
+            const enrolledCount = acts.reduce((sum, activity) => sum + accepted(enr, activity), 0);
+            const attendedTotal = acts.reduce(
+              (sum, activity) => sum + enr.filter((entry) => entry.actId === activity.id && entry.attended).length,
+              0,
+            );
+            const query = monitoringQuery.trim().toLowerCase();
+            const visibleActs = acts.filter((activity) => {
+              const matchesQuery = !query || [activity.title, activity.category, owner(activity)?.college]
+                .some((value) => String(value || "").toLowerCase().includes(query));
+              const matchesFilter = monitoringFilter === "All"
+                || (monitoringFilter === "Mandatory" && activity.mandatory)
+                || statusOf(activity) === monitoringFilter;
+              return matchesQuery && matchesFilter;
+            });
+            return (
+              <>
+                <div className="monitoring-summary" aria-label="Monitoring summary">
+                  <div className="monitoring-summary-item monitoring-summary-live"><span className="summary-icon"><span /></span><div><strong>{liveCount}</strong><span>live now</span></div></div>
+                  <div className="monitoring-summary-item"><span className="summary-icon summary-icon-blue">↗</span><div><strong>{enrolledCount}</strong><span>enrolled</span></div></div>
+                  <div className="monitoring-summary-item"><span className="summary-icon summary-icon-amber">✓</span><div><strong>{attendedTotal}</strong><span>attended</span></div></div>
+                  <div className="monitoring-summary-item"><span className="summary-icon summary-icon-purple">!</span><div><strong>{mandatoryCount}</strong><span>mandatory</span></div></div>
+                </div>
+                <div className="monitoring-toolbar">
+                  <label className="monitoring-search"><span className="search-glyph">⌕</span><span className="sr-only">Search activities</span><input value={monitoringQuery} onChange={(event) => setMonitoringQuery(event.target.value)} placeholder="Search activity, category or office" /></label>
+                  <div className="monitoring-filters" role="group" aria-label="Filter activities">
+                    {["All", "Open", "Ongoing", "Completed", "Mandatory"].map((filter) => <button key={filter} type="button" className={monitoringFilter === filter ? "is-active" : ""} onClick={() => setMonitoringFilter(filter)}>{filter}</button>)}
+                  </div>
+                </div>
+                <div className="monitoring-legend" aria-label="Event classification legend">
+                  <span className="monitoring-legend-title">Event classification</span>
+                  {["Community Service", "Environment", "Education", "Health and Wellness"].map((category) => (
+                    <span className="monitoring-legend-item" key={category}>
+                      <span className={`monitoring-category-dot category-${category.toLowerCase().replace(/[^a-z]+/g, "-")}`} aria-hidden="true" />
+                      {category}
+                    </span>
+                  ))}
+                </div>
+                <div className="monitoring-list-head"><span>{visibleActs.length} of {acts.length} activities</span><span className="monitoring-list-hint">Swipe a row for actions</span></div>
           <div className="monitoring-swipe-list">
-            {acts.map((a) => {
-              const eligible = students.filter(
-                (student) =>
-                  !a.colleges?.length || a.colleges.includes(student.college),
-              );
-              const completed = enr.filter(
-                (e) => e.actId === a.id && e.attended && e.verified,
-              ).length;
-              const locked = isArchivedActivity(a, academicYears);
-              const attendedCount = enr.filter(
-                (e) => e.actId === a.id && e.attended,
-              ).length;
-              return (
-                <SwipeRow
-                  key={a.id}
-                  label={a.title}
-                  height={76}
-                  radius={14}
-                  actionWidth={88}
-                  rowColor="var(--panel, #ffffff)"
-                  textColor="var(--ink, #1f2937)"
-                  drawerColor="#475569"
-                  actionColor="#dc2626"
-                  fullSwipe
-                  actions={[
-                    {
-                      id: "delete",
-                      label: "Delete",
-                      icon: <HugeiconsIcon icon={Delete02Icon} size={20} />,
-                      dismiss: true,
-                    },
-                    {
-                      id: "mandatory",
-                      label: a.mandatory ? "Optional" : "Mandatory",
-                      color: "#7a1f1f",
-                      onSelect: () => toggleMandatory(a),
-                    },
-                    {
-                      id: "preview",
-                      label: "Preview",
-                      icon: <HugeiconsIcon icon={ViewIcon} size={20} />,
-                      color: "#334155",
-                      onSelect: () => setPreviewActivity(a),
-                    },
-                  ]}
-                  onCommit={(action) => {
-                    if (action.id === "delete") {
-                      if (locked) {
-                        flash("Archived academic years are read-only.", true);
-                        return;
-                      }
-                      setActs((prev) => prev.filter((x) => x.id !== a.id));
-                      flash("Activity deleted.");
-                    }
-                  }}
-                  style={{ marginBottom: 8 }}
-                >
-                  <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
-                    <strong style={{ fontSize: 14, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {a.title}
-                    </strong>
-                    <small style={{ opacity: 0.75, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {a.category} · {owner(a)?.college || "—"} · {fmtDate(a.date)} · {periodLabel(a)}
-                    </small>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto", flexShrink: 0, fontSize: 12 }}>
-                    <span style={{ opacity: 0.8 }}>{accepted(enr, a)}/{a.slots}</span>
-                    <span style={{ opacity: 0.8 }}>{attendedCount} attended</span>
-                    {a.mandatory ? <Badge s="Mandatory" /> : <small style={{ opacity: 0.7 }}>Optional</small>}
-                    <Badge s={activityStatus(a)} />
-                  </div>
-                </SwipeRow>
-              );
-            })}
+            <AnimatePresence>
+              {visibleActs.map((a, index) => {
+                const locked = isArchivedActivity(a, academicYears);
+                const attendedCount = enr.filter(
+                  (e) => e.actId === a.id && e.attended,
+                ).length;
+                return (
+                  <motion.div
+                    key={a.id}
+                    className="monitoring-row"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{
+                      opacity: 0,
+                      y: -12,
+                      transition: { duration: 0.25 },
+                    }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 320,
+                      damping: 30,
+                      delay: Math.min(index, 10) * 0.06,
+                    }}
+                  >
+                    <SwipeRow
+                      key={a.id}
+                      className="monitoring-card"
+                      label={a.title}
+                      height={76}
+                      radius={14}
+                      actionWidth={88}
+                      rowColor="var(--panel, #ffffff)"
+                      textColor="var(--ink, #1f2937)"
+                      drawerColor="#475569"
+                      actionColor="#dc2626"
+                      fullSwipe
+                      actions={[
+                        {
+                          id: "delete",
+                          label: "Delete",
+                          icon: <HugeiconsIcon icon={Delete02Icon} size={20} />,
+                          dismiss: true,
+                        },
+                        {
+                          id: "mandatory",
+                          label: a.mandatory ? "Optional" : "Mandatory",
+                          color: "#7a1f1f",
+                          onSelect: () => toggleMandatory(a),
+                        },
+                        {
+                          id: "preview",
+                          label: "Preview",
+                          icon: <HugeiconsIcon icon={ViewIcon} size={20} />,
+                          color: "#334155",
+                          onSelect: () => setPreviewActivity(a),
+                        },
+                      ]}
+                      onCommit={(action) => {
+                        if (action.id === "delete") {
+                          if (locked) {
+                            flash(
+                              "Archived academic years are read-only.",
+                              true,
+                            );
+                            return;
+                          }
+                          setActs((prev) => prev.filter((x) => x.id !== a.id));
+                          flash("Activity deleted.");
+                        }
+                      }}
+                    >
+                      <span className={`monitoring-category-dot category-${a.category.toLowerCase().replace(/[^a-z]+/g, "-")}`} aria-hidden="true" />
+                      <div className="monitoring-card-main"
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          minWidth: 0,
+                          flex: 1,
+                        }}
+                      >
+                        <strong
+                          className="monitoring-title"
+                          style={{
+                            fontSize: 14,
+                            lineHeight: 1.2,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {a.title}
+                        </strong>
+                        <small
+                          className="monitoring-sub"
+                          style={{
+                            opacity: 0.75,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {a.category} · {owner(a)?.college || "—"} ·{" "}
+                          {fmtDate(a.date)} · {periodLabel(a)}
+                        </small>
+                      </div>
+                      <div
+                        className="monitoring-stats"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          marginLeft: "auto",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <span style={{ opacity: 0.8 }}>
+                          {accepted(enr, a)}/{a.slots}
+                        </span>
+                        <span style={{ opacity: 0.8 }}>
+                          {attendedCount} attended
+                        </span>
+                        {a.mandatory ? (
+                          <Badge s="Mandatory" />
+                        ) : (
+                          <small style={{ opacity: 0.7 }}>Optional</small>
+                        )}
+                        <Badge s={activityStatus(a)} />
+                      </div>
+                    </SwipeRow>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
             {acts.length === 0 && (
-              <div style={{ padding: "16px 0", opacity: 0.7 }}>No activities yet.</div>
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                No activities yet.
+              </motion.div>
+            )}
+            {acts.length > 0 && visibleActs.length === 0 && (
+              <div className="monitoring-empty-filter"><strong>No activities match this view</strong><span>Try another status or clear the search.</span></div>
             )}
           </div>
+              </>
+            );
+          })()}
         </Panel>
       )}
       {page === "Reports & Analytics" && (

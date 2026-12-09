@@ -137,8 +137,8 @@ router.post("/", requireAuth, requirePasswordChangeComplete, requireRole("Super 
       emailSent = true;
     } catch (error) {
       console.error("Admin account email delivery failed:", JSON.stringify(smtpErrorDetails(error)));
-      if (process.env.NODE_ENV !== "production")
-        console.warn(`[DEV ADMIN PASSWORD] ${normalizedEmail}: ${password}`);
+      // The one-time password is never logged; the Super Admin sees it once
+      // in the creation response and can resend it to the mailbox.
     }
 
     await logAudit(req, "user_create", user.id);

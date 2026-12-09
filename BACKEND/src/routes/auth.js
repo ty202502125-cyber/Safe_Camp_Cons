@@ -105,22 +105,23 @@ router.post("/signup/request", validate(signupRequestSchema), async (req, res, n
       return res.status(429).json({ error: "Please wait one minute before requesting another code." });
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-    if (isSmtpConfigured()) {
-      try {
-        await sendEmail({
-          to: email,
-          subject: "Your Campus Serve sign-up verification code",
-          text: `Welcome to Campus Serve! Your verification code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
-        });
-      } catch (error) {
-        console.error("Sign-up verification email delivery failed:", JSON.stringify(smtpErrorDetails(error)));
-        return res.status(502).json({ error: "The verification email could not be delivered. Check the SMTP settings and try again." });
-      }
-    } else if (process.env.NODE_ENV === "production")
+    // Strict verification: a code is only ever issued after it has been
+    // delivered to the applicant's own @wmsu.edu.ph mailbox. Codes are never
+    // logged and never stored before successful delivery, so only the
+    // mailbox owner can complete sign-up.
+    if (!isSmtpConfigured())
       return res.status(503).json({ error: "Email verification is not configured. Add SMTP settings to BACKEND/.env and restart the API." });
 
-    if (process.env.NODE_ENV !== "production")
-      console.warn(`[DEV SIGNUP CODE] ${email}: ${code} (expires in 10 minutes)`);
+    try {
+      await sendEmail({
+        to: email,
+        subject: "Your Campus Serve sign-up verification code",
+        text: `Welcome to Campus Serve! Your verification code is ${code}. It expires in 10 minutes. If you did not request this, ignore this email.`,
+      });
+    } catch (error) {
+      console.error("Sign-up verification email delivery failed:", JSON.stringify(smtpErrorDetails(error)));
+      return res.status(502).json({ error: "The verification email could not be delivered. Check the SMTP settings and try again." });
+    }
 
     await pool.query(
       `INSERT INTO signup_verifications (email, code_hash, sent_at, expires_at, attempts)
@@ -265,13 +266,9 @@ router.post("/password-reset/request", validate(resetRequestSchema), async (req,
     const smtpConfigured = isSmtpConfigured();
 
     if (!smtpConfigured) {
-      if (process.env.NODE_ENV === "production")
-        return res.status(503).json({ error: "Password reset email is not configured. Add SMTP settings to BACKEND/.env and restart the API." });
-      // Local testing fallback: print the code in the API terminal instead of
-      // sending an email. Never enabled when NODE_ENV=production.
-      console.warn(
-        `[DEV PASSWORD RESET] Code for ${normalizedEmail}: ${code} (expires in 10 minutes)`,
-      );
+      // Strict verification: reset codes are only ever issued by email to the
+      // account's own mailbox — never logged, never stored without delivery.
+      return res.status(503).json({ error: "Password reset email is not configured. Add SMTP settings to BACKEND/.env and restart the API." });
     } else {
       try {
         await sendEmail({
