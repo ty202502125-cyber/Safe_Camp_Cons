@@ -37,6 +37,7 @@ import {
 } from "../../shared/appCommon.jsx";
 import GlideSelect from "../../components/common/GlideSelect.jsx";
 import { MemoPreview } from "../../components/common/MemoPreview.jsx";
+import TearTicket from "../../components/common/TearTicket.jsx";
 
 const blank = {
   title: "",
@@ -444,17 +445,24 @@ export function AdminPage({ d, start }) {
 
   function respond(e, status) {
     const a = act(e.actId);
-    if (isLocked(a))
-      return flash("Archived academic years are read-only.", true);
-    if (status === "Accepted" && hasActivityEnded(a, clockNow))
-      return flash(
+    if (isLocked(a)) {
+      flash("Archived academic years are read-only.", true);
+      return false;
+    }
+    if (status === "Accepted" && hasActivityEnded(a, clockNow)) {
+      flash(
         "This activity has ended, so new participation requests can’t be approved.",
         true,
       );
-    if (status === "Accepted" && accepted(enr, a) >= a.slots)
-      return flash("This activity is already full.", true);
+      return false;
+    }
+    if (status === "Accepted" && accepted(enr, a) >= a.slots) {
+      flash("This activity is already full.", true);
+      return false;
+    }
     setEnr(enr.map((x) => (x.id === e.id ? { ...x, status } : x)));
     flash(`Request ${status.toLowerCase()}.`, status === "Declined");
+    return true;
   }
   const verify = (e) => {
     if (isLocked(act(e.actId)))
@@ -1058,31 +1066,127 @@ export function AdminPage({ d, start }) {
               </div>
             )}
 
-            <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
-              {selectedStudent.enrollment?.status === "Pending" ? (
-                <>
-                  <button
-                    className="tb bad"
-                    type="button"
-                    onClick={() => {
-                      respond(selectedStudent.enrollment, "Declined");
-                      setSelectedStudent(null);
+            {selectedStudent.enrollment?.status === "Pending" ? (
+              <div className="tear-decision">
+                <div className="tear-decision__intro">
+                  <span className="eyebrow">REVIEW REQUEST</span>
+                  <p>Tear a stub to decide — this action is final.</p>
+                </div>
+                <div className="tear-decision__grid">
+                  <TearTicket
+                    width={380}
+                    height={172}
+                    stubSize={116}
+                    radius={16}
+                    holes={10}
+                    holeSize={6}
+                    notch={3}
+                    roughness={0.5}
+                    tearAngle={32}
+                    stretch={34}
+                    resistance={0.45}
+                    rotate={0}
+                    tilt={false}
+                    parallax={0}
+                    background="#0f5132"
+                    color="#f2fff7"
+                    border
+                    borderColor="rgba(255, 255, 255, 0.25)"
+                    stubBackground="#157245"
+                    ariaLabel="Tear the stub to accept this registration request"
+                    onTear={() => {
+                      if (respond(selectedStudent.enrollment, "Accepted")) {
+                        setSelectedStudent(null);
+                      }
                     }}
+                    stub={
+                      <div className="tear-decision__stub">
+                        <span className="tear-decision__icon" aria-hidden="true">
+                          ✓
+                        </span>
+                        <strong>Accept</strong>
+                        <span>Tear to approve</span>
+                      </div>
+                    }
                   >
-                    Decline
-                  </button>
-                  <button
-                    className="btn sm"
-                    type="button"
-                    onClick={() => {
-                      respond(selectedStudent.enrollment, "Accepted");
-                      setSelectedStudent(null);
+                    <div className="tear-decision__body">
+                      <span className="tear-decision__watermark" aria-hidden="true">
+                        ✓
+                      </span>
+                      <span className="tear-decision__kicker">
+                        Registration request
+                      </span>
+                      <strong>
+                        {act(selectedStudent.enrollment.actId)?.title ||
+                          "Activity"}
+                      </strong>
+                      <span>
+                        {displayName(selectedStudent.student)} ·{" "}
+                        {fmtDate(act(selectedStudent.enrollment.actId)?.date)}
+                      </span>
+                    </div>
+                  </TearTicket>
+
+                  <TearTicket
+                    width={380}
+                    height={172}
+                    stubSize={116}
+                    radius={16}
+                    holes={10}
+                    holeSize={6}
+                    notch={3}
+                    roughness={0.5}
+                    tearAngle={32}
+                    stretch={34}
+                    resistance={0.45}
+                    rotate={0}
+                    tilt={false}
+                    parallax={0}
+                    background="#3b4350"
+                    color="#f4f6f9"
+                    border
+                    borderColor="rgba(255, 255, 255, 0.2)"
+                    stubBackground="#4b5563"
+                    ariaLabel="Tear the stub to decline this registration request"
+                    onTear={() => {
+                      if (respond(selectedStudent.enrollment, "Declined")) {
+                        setSelectedStudent(null);
+                      }
                     }}
+                    stub={
+                      <div className="tear-decision__stub">
+                        <span className="tear-decision__icon" aria-hidden="true">
+                          ✕
+                        </span>
+                        <strong>Decline</strong>
+                        <span>Tear to decline</span>
+                      </div>
+                    }
                   >
-                    Accept request
-                  </button>
-                </>
-              ) : (
+                    <div className="tear-decision__body">
+                      <span className="tear-decision__watermark" aria-hidden="true">
+                        ✕
+                      </span>
+                      <span className="tear-decision__kicker">
+                        Registration request
+                      </span>
+                      <strong>
+                        {act(selectedStudent.enrollment.actId)?.title ||
+                          "Activity"}
+                      </strong>
+                      <span>
+                        {displayName(selectedStudent.student)} ·{" "}
+                        {fmtDate(act(selectedStudent.enrollment.actId)?.date)}
+                      </span>
+                    </div>
+                  </TearTicket>
+                </div>
+                <p className="tear-decision__note">
+                  Torn stubs can’t be reattached — choose carefully.
+                </p>
+              </div>
+            ) : (
+              <div className="row" style={{ gap: 8, justifyContent: "flex-end" }}>
                 <button
                   className="tb"
                   type="button"
@@ -1090,8 +1194,8 @@ export function AdminPage({ d, start }) {
                 >
                   {selectedStudent.enrollment ? "Done" : "Close"}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </section>
         </div>
       )}

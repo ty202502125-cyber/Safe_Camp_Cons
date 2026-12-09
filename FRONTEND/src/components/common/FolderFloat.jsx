@@ -370,6 +370,13 @@ export default function FolderFloat({
       <div ref={anchorRef} className="folder-float__items">
         {list.map((item, i) => {
           const p = pos[i];
+          const decorated = Boolean(item.dot || item.initials || item.meta);
+          const dot = item.dot ? (
+            <i
+              className={`folder-float__dot${item.pulse ? " folder-float__dot--pulse" : ""}${item.initials ? "" : " folder-float__dot--plain"}`}
+              aria-hidden="true"
+            />
+          ) : null;
           return (
             <button
               key={`${item.value}-${i}`}
@@ -377,15 +384,18 @@ export default function FolderFloat({
                 pillRefs.current[i] = el;
               }}
               type="button"
-              className="folder-float__item"
+              className={`folder-float__item${decorated ? " folder-float__item--rich" : ""}${item.muted ? " folder-float__item--muted" : ""}`}
               tabIndex={open ? 0 : -1}
               aria-hidden={!open}
+              aria-label={item.ariaLabel || item.label}
+              title={item.ariaLabel || item.label}
               data-pop={popped === i ? "" : undefined}
               style={{
                 "--i": i,
                 "--x": `${p.x.toFixed(1)}px`,
                 "--y": `${p.y.toFixed(1)}px`,
                 "--r": `${p.r.toFixed(2)}deg`,
+                ...(item.dot ? { "--dot": item.dot } : null),
               }}
               onPointerDown={(e) => down(e, i)}
               onPointerMove={(e) => move(e, i)}
@@ -395,7 +405,24 @@ export default function FolderFloat({
                 if (!world.current.live || e.detail === 0) pick(item, i);
               }}
             >
-              <span className="folder-float__drift">{item.label}</span>
+              <span className="folder-float__drift">
+                {item.initials ? (
+                  <span className="folder-float__avatar" aria-hidden="true">
+                    {item.initials}
+                    {dot}
+                  </span>
+                ) : (
+                  dot
+                )}
+                {item.meta ? (
+                  <span className="folder-float__text">
+                    <span className="folder-float__name">{item.label}</span>
+                    <span className="folder-float__meta">{item.meta}</span>
+                  </span>
+                ) : (
+                  <span className="folder-float__name">{item.label}</span>
+                )}
+              </span>
             </button>
           );
         })}
