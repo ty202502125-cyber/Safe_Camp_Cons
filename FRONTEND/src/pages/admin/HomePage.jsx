@@ -3,6 +3,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -10,6 +11,17 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import AnimBarChart from "../../components/common/AnimBarChart.jsx";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  HourglassIcon,
+  Medal01Icon,
+  Ticket01Icon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import {
   Badge,
   IMG,
@@ -94,6 +106,60 @@ export default function AdminHomePage({
     .sort((a, b) => b.Hours - a.Hours)
     .slice(0, 6);
 
+  const fillData = activities
+    .map((activity) => {
+      const participants = acceptedRows.filter((e) => e.actId === activity.id).length;
+      const fill = activity.slots
+        ? Math.min(100, Math.round((participants / activity.slots) * 100))
+        : 0;
+      return {
+        label: `${activity.title}: ${participants}/${activity.slots} filled (${fill}%)`,
+        name: shortName(activity.title),
+        progress: fill,
+        participants,
+        slots: activity.slots,
+      };
+    })
+    .filter((item) => item.slots > 0)
+    .slice(0, 12);
+
+  const requestAcceptanceRate = myEnrollments.length
+    ? Math.round((acceptedRows.length / myEnrollments.length) * 100)
+    : 0;
+  const approvedActivityRate = activities.length
+    ? Math.round((activities.filter((a) => a.status === "Active").length / activities.length) * 100)
+    : 0;
+  const rateOverview = [
+    {
+      key: "Attendance",
+      label: `Attendance rate ${attendanceRate}%`,
+      progress: attendanceRate,
+      color: "linear-gradient(180deg, #7ee8b0 0%, #1f8f4d 100%)",
+      value: `${attendanceRate}%`,
+    },
+    {
+      key: "Verification",
+      label: `Verification rate ${verificationRate}%`,
+      progress: verificationRate,
+      color: "linear-gradient(180deg, #a7f3c8 0%, #177b4b 100%)",
+      value: `${verificationRate}%`,
+    },
+    {
+      key: "Accepted requests",
+      label: `Request acceptance ${requestAcceptanceRate}%`,
+      progress: requestAcceptanceRate,
+      color: "linear-gradient(180deg, #f6d487 0%, #d97706 100%)",
+      value: `${requestAcceptanceRate}%`,
+    },
+    {
+      key: "Approved activities",
+      label: `Approved activities ${approvedActivityRate}%`,
+      progress: approvedActivityRate,
+      color: "linear-gradient(180deg, #f29b9b 0%, #b5122b 100%)",
+      value: `${approvedActivityRate}%`,
+    },
+  ];
+
   const topStudents = activeStudents
     .map((student) => {
       const rows = verifiedRows.filter((e) => e.userId === student.id);
@@ -113,42 +179,60 @@ export default function AdminHomePage({
       value: activities.length,
       detail: "Posted by your office",
       key: "activities",
+      icon: Activity01Icon,
+      accent: "#2a7f8f",
     },
     {
       label: "Awaiting approval",
       value: activities.filter((activity) => activity.status === "Pending").length,
       detail: "Sent to Super Admin",
       key: "pending-activities",
+      icon: HourglassIcon,
+      accent: "#d7193f",
     },
     {
       label: "Student requests",
       value: requests.length,
       detail: "Waiting for your reply",
       key: "requests",
+      icon: Ticket01Icon,
+      accent: "#b07a1e",
     },
     {
       label: "Hours logged",
       value: loggedHours,
       detail: "Across your activities",
       key: "hours",
+      icon: Clock01Icon,
+      accent: "#8d5b08",
     },
     {
       label: "Active students",
       value: activeStudents.length,
       detail: `in ${me.college}`,
       key: "students",
+      icon: UsersIcon,
+      accent: "#4a7fc9",
     },
     {
       label: "Attendance rate",
-      value: `${attendanceRate}%`,
+      value: attendanceRate,
+      suffix: "%",
       detail: "of accepted participants",
       key: "attendance",
+      icon: CheckmarkCircle01Icon,
+      accent: "#177b4b",
+      progress: attendanceRate,
     },
     {
       label: "Verified rate",
-      value: `${verificationRate}%`,
+      value: verificationRate,
+      suffix: "%",
       detail: "hours confirmed",
       key: "verified",
+      icon: Medal01Icon,
+      accent: "#9a63b8",
+      progress: verificationRate,
     },
   ];
 
@@ -225,9 +309,12 @@ export default function AdminHomePage({
                         data={statusData}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={48}
-                        outerRadius={72}
+                        innerRadius={52}
+                        outerRadius={74}
                         paddingAngle={3}
+                        cornerRadius={6}
+                        stroke="none"
+                        animationDuration={800}
                       >
                         {statusData.map((entry) => (
                           <Cell key={entry.name} fill={entry.color} />
@@ -295,6 +382,7 @@ export default function AdminHomePage({
                         {requestData.map((item) => (
                           <Cell key={item.name} fill={item.color} />
                         ))}
+                        <LabelList dataKey="value" position="right" style={{ fontSize: 11, fontWeight: 700, fill: "currentColor" }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -337,8 +425,11 @@ export default function AdminHomePage({
           </div>
           {topStudents.length ? (
             <div className="admin-dash-student-list">
-              {topStudents.map(({ student, attended, hours }) => (
-                <article className="admin-dash-student-row" key={student.id}>
+              {topStudents.map(({ student, attended, hours }, index) => (
+                <article className="admin-dash-student-row sa-reveal" style={{ "--i": index }} key={student.id}>
+                  <span className={`rp-medal rp-medal-${Math.min(index + 1, 3)}`} aria-hidden="true">
+                    {index + 1}
+                  </span>
                   <span className="admin-dash-avatar">
                     {student.avatarData ? (
                       <img src={student.avatarData} alt="" />
@@ -377,7 +468,7 @@ export default function AdminHomePage({
         sub="Select an activity to review its participants and available places."
       >
         <div className="admin-dash-activity-list">
-          {activities.map((activity) => {
+          {activities.map((activity, index) => {
             const participants = accepted(myEnrollments, activity);
             const verified = myEnrollments.filter(
               (e) => e.actId === activity.id && e.verified,
@@ -396,7 +487,8 @@ export default function AdminHomePage({
               <button
                 key={activity.id}
                 type="button"
-                className="admin-dash-activity"
+                className="admin-dash-activity sa-reveal"
+                style={{ "--i": Math.min(index, 7) }}
                 onClick={() => onSelectActivity(activity)}
               >
                 <span

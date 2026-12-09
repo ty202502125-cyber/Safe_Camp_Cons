@@ -1,4 +1,12 @@
 import { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  CancelCircleIcon,
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  Ticket01Icon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import {
   Empty,
   IMG,
@@ -6,6 +14,7 @@ import {
   hoursOf,
   initials,
 } from "../../shared/appCommon.jsx";
+import { CountUp } from "../common/ReactBits.jsx";
 
 const FILTERS = ["All", "Active", "Inactive"];
 
@@ -50,21 +59,33 @@ export default function AdminStudentAccountsBoard({
   const hoursTotal = rows.reduce((sum, row) => sum + row.hours, 0);
 
   const stats = [
-    { label: "Students", value: rows.length, key: "total" },
-    { label: "Active", value: activeCount, key: "active" },
-    { label: "Inactive", value: inactiveCount, key: "inactive" },
-    { label: "Accepted activities", value: acceptedTotal, key: "accepted" },
-    { label: "Hours logged", value: hoursTotal, key: "hours" },
+    { label: "Students", value: rows.length, key: "total", icon: UsersIcon, accent: "#4a7fc9", sub: "Registered accounts" },
+    { label: "Active", value: activeCount, key: "active", icon: CheckmarkCircle01Icon, accent: "#177b4b", sub: "Can join activities" },
+    { label: "Inactive", value: inactiveCount, key: "inactive", icon: CancelCircleIcon, accent: "#64748b", sub: "Suspended access" },
+    { label: "Accepted activities", value: acceptedTotal, key: "accepted", icon: Ticket01Icon, accent: "#b07a1e", sub: "Approved enrollments" },
+    { label: "Hours logged", value: hoursTotal, key: "hours", icon: Clock01Icon, accent: "#8d5b08", sub: "Submitted hours" },
   ];
 
   return (
     <>
-      <div className="reg-stats student-account-stats">
-        {stats.map((item) => (
-          <div className={`reg-stat ${item.key}`} key={item.key}>
-            <b>{item.value}</b>
-            <span>{item.label}</span>
-          </div>
+      <div className="sa-kpis">
+        {stats.map((item, index) => (
+          <article
+            className="sa-kpi sa-reveal"
+            style={{ "--i": index, "--accent": item.accent }}
+            key={item.key}
+          >
+            <span className="sa-kpi-icon" aria-hidden="true">
+              <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+            </span>
+            <div className="sa-kpi-body">
+              <b>
+                <CountUp value={item.value} />
+              </b>
+              <span>{item.label}</span>
+              <small>{item.sub}</small>
+            </div>
+          </article>
         ))}
       </div>
 

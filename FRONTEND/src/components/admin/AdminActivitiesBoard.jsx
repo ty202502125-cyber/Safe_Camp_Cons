@@ -1,3 +1,10 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  CheckmarkBadge01Icon,
+  CheckmarkCircle01Icon,
+  Medal01Icon,
+} from "@hugeicons/core-free-icons";
 import {
   Badge,
   Empty,
@@ -9,6 +16,7 @@ import {
   periodLabel,
   timeRange,
 } from "../../shared/appCommon.jsx";
+import { CountUp } from "../common/ReactBits.jsx";
 
 export default function AdminActivitiesBoard({
   activities,
@@ -48,30 +56,63 @@ export default function AdminActivitiesBoard({
     };
   });
 
+  const activityKpis = [
+    {
+      label: "Activities",
+      value: rows.length,
+      sub: "Posted by your office",
+      icon: Activity01Icon,
+      accent: "#2a7f8f",
+    },
+    {
+      label: "Accepted",
+      value: rows.reduce((sum, row) => sum + row.acceptedCount, 0),
+      sub: "Approved participants",
+      icon: CheckmarkBadge01Icon,
+      accent: "#d7193f",
+    },
+    {
+      label: "Verified",
+      value: rows.reduce((sum, row) => sum + row.verified, 0),
+      sub: "Confirmed attendance",
+      icon: CheckmarkCircle01Icon,
+      accent: "#177b4b",
+    },
+    {
+      label: "Mandatory",
+      value: rows.filter((row) => row.activity.mandatory).length,
+      sub: "Required activities",
+      icon: Medal01Icon,
+      accent: "#b07a1e",
+    },
+  ];
+
   return (
     <>
-      <div className="admin-activity-stats">
-        <div className="admin-activity-stat">
-          <b>{rows.length}</b>
-          <span>Activities</span>
-        </div>
-        <div className="admin-activity-stat accepted">
-          <b>{rows.reduce((sum, row) => sum + row.acceptedCount, 0)}</b>
-          <span>Accepted</span>
-        </div>
-        <div className="admin-activity-stat verified">
-          <b>{rows.reduce((sum, row) => sum + row.verified, 0)}</b>
-          <span>Verified</span>
-        </div>
-        <div className="admin-activity-stat">
-          <b>{rows.filter((row) => row.activity.mandatory).length}</b>
-          <span>Mandatory</span>
-        </div>
+      <div className="sa-kpis">
+        {activityKpis.map((item, index) => (
+          <article
+            className="sa-kpi sa-reveal"
+            style={{ "--i": index, "--accent": item.accent }}
+            key={item.label}
+          >
+            <span className="sa-kpi-icon" aria-hidden="true">
+              <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+            </span>
+            <div className="sa-kpi-body">
+              <b>
+                <CountUp value={item.value} />
+              </b>
+              <span>{item.label}</span>
+              <small>{item.sub}</small>
+            </div>
+          </article>
+        ))}
       </div>
 
       {rows.length ? (
         <div className="admin-activity-grid">
-          {rows.map((row) => {
+          {rows.map((row, index) => {
             const {
               activity,
               registered,
@@ -91,8 +132,13 @@ export default function AdminActivitiesBoard({
             const fill = activity.slots
               ? Math.min(100, Math.round((acceptedCount / activity.slots) * 100))
               : 0;
+            const serial = Math.min(index, 7);
             return (
-              <article className="admin-activity-card" key={activity.id}>
+              <article
+                className="admin-activity-card sa-reveal"
+                style={{ "--i": serial }}
+                key={activity.id}
+              >
                 <button
                   type="button"
                   className="admin-activity-cover"

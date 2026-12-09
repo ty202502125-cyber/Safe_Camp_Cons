@@ -1,6 +1,6 @@
-/* Shared document defaults. Application components and theme tokens live in App.css. */
+﻿/* Shared document defaults. Application components and theme tokens live in App.css. */
 :root {
-  font-family: "Segoe UI", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: auto;
@@ -45,6 +45,7 @@ button {
   box-sizing: border-box;
 }
 :focus-visible {
-  outline: 3px solid #ed6c83;
+  outline: 3px solid #34b86a;
   outline-offset: 3px;
 }
+

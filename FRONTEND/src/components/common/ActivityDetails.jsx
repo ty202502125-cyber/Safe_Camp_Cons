@@ -7,6 +7,7 @@ import {
   fullName,
   displayName,
   fmtDate,
+  initials,
   periodLabel,
   registrationLabel,
   registrationState,
@@ -59,28 +60,35 @@ export function ActivityDetails({
       }}
     >
       <section
-        className="card activity-modal"
+        className="card activity-modal ad-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="activity-details-title"
       >
-        <div className="ph">
-          <div>
-            <span className="eb">ACTIVITY DETAILS</span>
-            <h2 id="activity-details-title">{activity.title}</h2>
-          </div>
-          <button type="button" className="tb bad" onClick={close}>
-            Close
-          </button>
-        </div>
         <div
-          className="activity-detail-image"
+          className="ad-hero"
           style={{
             backgroundImage: `url(${photos[0] || PHOTO[activity.category] || IMG.campus})`,
           }}
           role="img"
           aria-label={`${activity.title} event photo`}
-        />
+        >
+          <button type="button" className="ad-close" onClick={close} aria-label="Close details">
+            ×
+          </button>
+          <div className="ad-hero-badges">
+            <Badge s={status || activity.status} />
+            <Badge s={eventPhase(activity, now)} />
+            {activity.mandatory && <Badge s="Mandatory" />}
+          </div>
+          <div className="ad-hero-text">
+            <span className="eb eb-light">ACTIVITY DETAILS</span>
+            <h2 id="activity-details-title">{activity.title}</h2>
+            <p>
+              {activity.category} · {fmtDate(activity.date)} · {activity.location || "Location not set"}
+            </p>
+          </div>
+        </div>
         {photos.length > 1 && (
           <div className="activity-photo-gallery">
             {photos.map((photo, index) => (
@@ -146,6 +154,13 @@ export function ActivityDetails({
             <b>Capacity</b>
             {participants.length} / {activity.slots} slots filled (
             {Math.max(activity.slots - participants.length, 0)} available)
+            <span className="ad-capbar" aria-hidden="true">
+              <i
+                style={{
+                  width: `${activity.slots ? Math.min(100, Math.round((participants.length / activity.slots) * 100)) : 0}%`,
+                }}
+              />
+            </span>
           </span>
           <span className="w">
             <b>Eligible colleges</b>
@@ -155,6 +170,24 @@ export function ActivityDetails({
               : colleges.join(", ") || "No active colleges selected"}
           </span>
         </div>
+        {coordinator && (
+          <div className="ad-coord">
+            <span className="av" aria-hidden="true">
+              {coordinator.avatarData ? (
+                <img src={coordinator.avatarData} alt="" className="av-photo" />
+              ) : (
+                initials(coordinator)
+              )}
+            </span>
+            <div>
+              <b>{displayName(coordinator)}</b>
+              <small>
+                Coordinator · {coordinator.college || "No office"} ·{" "}
+                {coordinator.email || "No email"}
+              </small>
+            </div>
+          </div>
+        )}
         <MemoLinks memo={activity.memo} />
         <div className="tw participant-table">
           <table>

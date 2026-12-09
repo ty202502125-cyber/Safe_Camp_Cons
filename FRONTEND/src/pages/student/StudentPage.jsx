@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import StudentHomePage from "./HomePage.jsx";
-import StudentActivityCard from "../../components/student/StudentActivityCard.jsx";
 import MandatoryActivityCard from "../../components/student/MandatoryActivityCard.jsx";
 import StudentEnrollmentsBoard from "../../components/student/StudentEnrollmentsBoard.jsx";
 import StudentHoursBoard from "../../components/student/StudentHoursBoard.jsx";
 import BoardSelect from "../../components/common/BoardSelect.jsx";
+import FolderFloat from "../../components/common/FolderFloat.jsx";
 import {
   CATEGORIES,
+  IMG,
+  PHOTO,
+  accepted,
   nid,
   fullName,
   initials,
@@ -18,7 +21,6 @@ import {
   registrationState,
   activityStatus,
   Logo,
-  ThemeToggle,
   ActivityDetails,
   Panel,
   Empty,
@@ -120,6 +122,19 @@ export function StudentPage({ d, start }) {
         f.toLowerCase().includes(q.trim().toLowerCase()),
       ),
   );
+
+  const folderTones = {
+    "Community Service": { back: "#7a4a12", front: "#c2701d" },
+    Environment: { back: "#14532d", front: "#1f8f4d" },
+    Education: { back: "#1e4f8f", front: "#3b82c4" },
+    "Health and Wellness": { back: "#8f1f2e", front: "#d7193f" },
+  };
+  const orderedServiceCats = [
+    ...CATEGORIES.filter((name) => list.some((a) => a.category === name)),
+    ...Array.from(
+      new Set(list.map((a) => a.category || "Uncategorized")),
+    ).filter((name) => !CATEGORIES.includes(name)),
+  ];
 
   function enroll(a) {
     if (!canAccessActivity(a))
@@ -281,7 +296,6 @@ export function StudentPage({ d, start }) {
             </button>
           ))}
         </div>
-        <ThemeToggle theme={d.theme} setTheme={d.setTheme} />
         <button
           type="button"
           className="av avbtn"
@@ -373,19 +387,100 @@ export function StudentPage({ d, start }) {
                 ariaLabel="Status"
               />
             </div>
-            <div className="acts">
-              {list.map((a) => (
-                <StudentActivityCard
-                  key={a.id}
-                  activity={a}
-                  mine={mine}
-                  enrollments={enr}
-                  clockNow={clockNow}
-                  onSelect={setSelectedActivity}
-                  onEnroll={enroll}
-                  onCancel={cancel}
-                />
-              ))}
+            <div className="reg-folder-board">
+              {orderedServiceCats.map((category) => {
+                const items = list.filter(
+                  (a) => (a.category || "Uncategorized") === category,
+                );
+                return (
+                  <section
+                    className="reg-folder-row"
+                    style={{
+                      "--cat":
+                        folderTones[category]?.front || "#64748b",
+                    }}
+                    key={category}
+                  >
+                    <div className="reg-folder-row-head">
+                      <span className="reg-folder-col-dot" aria-hidden="true" />
+                      <h3>{category}</h3>
+                      <span className="sa-reg-pill">
+                        {items.length} {items.length === 1 ? "service" : "services"}
+                      </span>
+                    </div>
+                    <div className="reg-folder-divider" aria-hidden="true" />
+                    <div className="reg-folder-stack">
+                      {items.slice(0, 12).map((a, position) => (
+                        <div className="reg-folder-cell" key={a.id}>
+                          <FolderFloat
+                            label={a.title}
+                            badge={String(position + 1).padStart(2, "0")}
+                            cover={
+                              a.images?.[0] ||
+                              a.image ||
+                              PHOTO[a.category] ||
+                              IMG.campus
+                            }
+                            glass={a.category === "Environment"}
+                            sublabel={`${a.hours || 0} hrs · ${a.slots ?? "—"} slots`}
+                            folderColor={
+                              folderTones[a.category]?.back || "#3f3f46"
+                            }
+                            frontColor={
+                              folderTones[a.category]?.front || "#52525b"
+                            }
+                            spread={150}
+                            lift={24}
+                            trigger="hover"
+                            closeOnSelect
+                            physics
+                            items={[{ label: "View details", value: `view:${a.id}` }].concat(
+                              (() => {
+                                const enrollment = mine.find(
+                                  (e) => e.actId === a.id,
+                                );
+                                if (!enrollment) {
+                                  const registration = registrationState(a, clockNow);
+                                  const left = Math.max(
+                                    a.slots - accepted(enr, a),
+                                    0,
+                                  );
+                                  return registration.open && left > 0
+                                    ? [{ label: "Enroll now", value: `enroll:${a.id}` }]
+                                    : [];
+                                }
+                                return enrollment.status === "Pending"
+                                  ? [{ label: "Cancel request", value: `cancel:${enrollment.id}` }]
+                                  : [];
+                              })(),
+                            )}
+                            onSelect={(value) => {
+                              const [kind, id] = String(value).split(":");
+                              if (kind === "enroll") {
+                                const target = act(Number(id));
+                                if (target) enroll(target);
+                              } else if (kind === "cancel") {
+                                const enrollment = enr.find(
+                                  (e) => String(e.id) === id,
+                                );
+                                if (enrollment) cancel(enrollment);
+                              } else {
+                                const target = act(Number(id));
+                                if (target) setSelectedActivity(target);
+                              }
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    {items.length > 12 && (
+                      <p className="reg-folder-more">
+                        Showing 12 of {items.length} — use search to narrow down.
+                      </p>
+                    )}
+                  </section>
+                );
+              })}
             </div>
             {list.length === 0 && (
               <p className="note">No activities match your filters.</p>

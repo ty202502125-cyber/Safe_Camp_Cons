@@ -1,4 +1,11 @@
 import { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  HourglassIcon,
+  Ticket01Icon,
+} from "@hugeicons/core-free-icons";
 import {
   Badge,
   Empty,
@@ -10,6 +17,7 @@ import {
   initials,
 } from "../../shared/appCommon.jsx";
 import BoardSelect from "../common/BoardSelect.jsx";
+import { CountUp } from "../common/ReactBits.jsx";
 
 const FILTERS = ["All", "Awaiting review", "Verified", "Not logged"];
 
@@ -55,10 +63,10 @@ export default function AdminAttendanceBoard({
   );
 
   const stats = [
-    { label: "Accepted", value: acceptedRows.length, key: "total" },
-    { label: "Awaiting review", value: count("Awaiting review"), key: "review" },
-    { label: "Verified", value: count("Verified"), key: "verified" },
-    { label: "Hours logged", value: loggedHours, key: "hours" },
+    { label: "Accepted", value: acceptedRows.length, key: "total", icon: Ticket01Icon, accent: "#87666e", sub: "Approved enrollments" },
+    { label: "Awaiting review", value: count("Awaiting review"), key: "review", icon: HourglassIcon, accent: "#d97706", sub: "Needs verification" },
+    { label: "Verified", value: count("Verified"), key: "verified", icon: CheckmarkCircle01Icon, accent: "#177b4b", sub: "Confirmed attendance" },
+    { label: "Hours logged", value: loggedHours, key: "hours", icon: Clock01Icon, accent: "#b07a1e", sub: "Submitted hours" },
   ];
 
   const visible = acceptedRows.filter((e) => {
@@ -106,15 +114,24 @@ export default function AdminAttendanceBoard({
 
   return (
     <>
-      <div className="reg-stats attendance-stats">
-        {stats.map((item) => (
-          <div
-            className={`reg-stat attendance-stat ${item.key}`}
+      <div className="sa-kpis">
+        {stats.map((item, index) => (
+          <article
+            className="sa-kpi sa-reveal"
+            style={{ "--i": index, "--accent": item.accent }}
             key={item.key}
           >
-            <b>{item.value}</b>
-            <span>{item.label}</span>
-          </div>
+            <span className="sa-kpi-icon" aria-hidden="true">
+              <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+            </span>
+            <div className="sa-kpi-body">
+              <b>
+                <CountUp value={item.value} />
+              </b>
+              <span>{item.label}</span>
+              <small>{item.sub}</small>
+            </div>
+          </article>
         ))}
       </div>
 

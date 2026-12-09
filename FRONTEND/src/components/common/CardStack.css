@@ -1,0 +1,242 @@
+.deck-stack {
+  position: relative;
+  margin: 0 auto;
+  display: flex;
+  min-height: 32rem;
+  width: 100%;
+  max-width: 28rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 0;
+}
+.deck-cards {
+  position: relative;
+  width: min(20rem, calc(100% - 4rem));
+  aspect-ratio: 3 / 4;
+}
+.deck-card {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  touch-action: pan-y;
+  user-select: none;
+  border-radius: 1rem;
+  text-align: left;
+  outline: none;
+  will-change: transform;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px -4px rgb(0 0 0 / 0.12);
+  transition: box-shadow 0.2s ease-out;
+  cursor: default;
+}
+.deck-card[data-state="drag"],
+.deck-card[data-state="fly"] {
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.05), 0 28px 48px -16px rgb(0 0 0 / 0.3);
+}
+.deck-card:focus-visible {
+  box-shadow: 0 0 0 2px #a1a1aa, 0 0 0 6px #fff;
+}
+.deck-card.is-top { cursor: grab; }
+.deck-card.is-top[data-state="drag"] { cursor: grabbing; }
+.deck-card.is-open { box-shadow: none; }
+
+.deck-card-inner {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border-radius: 1rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+.deck-art {
+  position: relative;
+  display: block;
+  min-height: 0;
+  flex: 0 0 72%;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #f4f4f5;
+}
+.deck-art > img, .deck-art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.deck-card-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.45rem 0.35rem;
+  flex: 1;
+}
+.deck-card-meta-main { min-width: 0; }
+.deck-card-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #18181b;
+  font-family: "Georgia", "Times New Roman", serif;
+}
+.deck-card-sub {
+  display: block;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #71717a;
+}
+.deck-card-price {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8b1a1a;
+  font-variant-numeric: tabular-nums;
+}
+
+.deck-nav {
+  margin-top: 2rem;
+  display: flex;
+  width: min(20rem, calc(100% - 4rem));
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.deck-nav-btn {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid #e4e4e7;
+  background: transparent;
+  color: #52525b;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.deck-nav-btn:hover { background: #f4f4f5; color: #18181b; }
+.deck-nav-btn:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 2px; }
+.deck-nav-btn svg { width: 16px; height: 16px; }
+.deck-counter {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #71717a;
+  font-variant-numeric: tabular-nums;
+}
+.deck-counter strong { color: #18181b; font-weight: 500; }
+.deck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Details overlay */
+.deck-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.85);
+  padding: 0.75rem;
+}
+.deck-dialog {
+  position: relative;
+  display: flex;
+  max-height: 100%;
+  width: 100%;
+  max-width: 24rem;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  padding: 0.5rem;
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.25);
+}
+.deck-dialog-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  background: #f4f4f5;
+}
+.deck-dialog-art > img, .deck-dialog-art > svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.deck-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 0.5rem 0.25rem;
+}
+.deck-dialog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.deck-dialog-head h3 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #18181b; font-family: "Georgia", "Times New Roman", serif; letter-spacing: -0.01em; }
+.deck-dialog-head span { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8b1a1a; font-variant-numeric: tabular-nums; }
+.deck-dialog-sub { margin: 0.2rem 0 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #71717a; }
+.deck-dialog-desc { margin: 0.65rem 0 0; font-size: 0.9rem; line-height: 1.7; color: #52525b; }
+.deck-specs {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid #e4e4e7;
+  background: #e4e4e7;
+}
+.deck-spec { min-width: 0; background: #fff; padding: 0.5rem 0.625rem; }
+.deck-spec dt { font-size: 11px; color: #71717a; }
+.deck-spec dd { margin: 0; font-size: 0.75rem; color: #18181b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-action {
+  margin-top: 0.75rem;
+  height: 2.25rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 0;
+  background: var(--deck-accent, #f97316);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.deck-action:hover { filter: brightness(1.1); }
+.deck-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color: #52525b;
+  cursor: pointer;
+}
+.deck-close:hover { color: #18181b; }
+.deck-close svg { width: 14px; height: 14px; }
+

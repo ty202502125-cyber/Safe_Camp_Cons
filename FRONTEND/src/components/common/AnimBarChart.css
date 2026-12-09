@@ -1,0 +1,33 @@
+.anim-bar-chart {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 16px;
+  align-items: flex-end;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.anim-bar-chart__col {
+  display: flex;
+  height: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column-reverse;
+}
+
+.anim-bar-chart__bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 8px 8px 3px 3px;
+  background: var(--g);
+  box-shadow: 0 6px 14px rgba(31, 143, 77, 0.18);
+  transition: height 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-bar-chart__bar {
+    transition: none;
+  }
+}

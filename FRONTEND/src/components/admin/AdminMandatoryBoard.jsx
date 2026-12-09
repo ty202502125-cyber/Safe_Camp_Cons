@@ -1,4 +1,11 @@
 import { useState } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  CheckmarkCircle01Icon,
+  Medal01Icon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import {
   Badge,
   Empty,
@@ -11,6 +18,7 @@ import {
   periodLabel,
   timeRange,
 } from "../../shared/appCommon.jsx";
+import { CountUp } from "../common/ReactBits.jsx";
 
 export default function AdminMandatoryBoard({
   activities,
@@ -63,20 +71,41 @@ export default function AdminMandatoryBoard({
     : 0;
 
   const stats = [
-    { label: "Mandatory", value: rows.length, key: "total" },
-    { label: "Students", value: totalEligible, key: "students" },
-    { label: "Completed", value: totalCompleted, key: "done" },
-    { label: "Completion rate", value: `${overallRate}%`, key: "rate" },
+    { label: "Mandatory", value: rows.length, key: "total", icon: Medal01Icon, accent: "#d7193f", sub: "Required activities" },
+    { label: "Students", value: totalEligible, key: "students", icon: UsersIcon, accent: "#4a7fc9", sub: "Eligible volunteers" },
+    { label: "Completed", value: totalCompleted, key: "done", icon: CheckmarkCircle01Icon, accent: "#177b4b", sub: "Verified completions" },
+    { label: "Completion rate", value: overallRate, suffix: "%", key: "rate", icon: Activity01Icon, accent: "#2a7f8f", sub: "Overall progress", progress: overallRate },
   ];
 
   return (
     <>
-      <div className="mandatory-admin-stats">
-        {stats.map((item) => (
-          <div className={`mandatory-admin-stat ${item.key}`} key={item.key}>
-            <b>{item.value}</b>
-            <span>{item.label}</span>
-          </div>
+      <div className="sa-kpis">
+        {stats.map((item, index) => (
+          <article
+            className="sa-kpi sa-reveal"
+            style={{ "--i": index, "--accent": item.accent }}
+            key={item.key}
+          >
+            <span className="sa-kpi-icon" aria-hidden="true">
+              <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+            </span>
+            <div className="sa-kpi-body">
+              <b>
+                <CountUp value={item.value} />
+                {item.suffix || ""}
+              </b>
+              <span>{item.label}</span>
+              <small>{item.sub}</small>
+            </div>
+            {item.progress != null && (
+              <div className="sa-kpi-progress" aria-hidden="true">
+                <span className="report-mini-bar">
+                  <span style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }} />
+                </span>
+                <small>{Math.round(item.progress)}%</small>
+              </div>
+            )}
+          </article>
         ))}
       </div>
 
