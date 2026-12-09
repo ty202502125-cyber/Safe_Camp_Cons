@@ -3,6 +3,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -11,6 +12,16 @@ import {
   YAxis,
 } from "recharts";
 import AnimBarChart from "../../components/common/AnimBarChart.jsx";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  Activity01Icon,
+  CheckmarkCircle01Icon,
+  Clock01Icon,
+  HourglassIcon,
+  Medal01Icon,
+  Ticket01Icon,
+  UsersIcon,
+} from "@hugeicons/core-free-icons";
 import {
   Badge,
   IMG,
@@ -22,6 +33,38 @@ import {
   initials,
   timeRange,
 } from "../../shared/appCommon.jsx";
+import { CountUp } from "../../components/common/ReactBits.jsx";
+
+function DashTip({ active, payload, label }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="report-tip">
+      {label != null && label !== "" && <strong>{label}</strong>}
+      {payload.map((entry, index) => (
+        <div className="report-tip-row" key={`${entry.dataKey ?? index}-${entry.name ?? ""}`}>
+          <span>
+            <i style={{ background: entry.color || entry.fill || "var(--c)" }} />
+            {entry.name || entry.dataKey}
+          </span>
+          <b>{entry.value}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChartLegend({ items }) {
+  return (
+    <div className="admin-dash-legend">
+      {items.map((item) => (
+        <span key={item.name}>
+          <i style={{ background: item.color }} />
+          {item.name}: <b>{item.value}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function AdminHomePage({
   me,
@@ -167,55 +210,62 @@ export default function AdminHomePage({
       value: activities.length,
       detail: "Posted by your office",
       key: "activities",
+      icon: Activity01Icon,
+      accent: "#2a7f8f",
     },
     {
       label: "Awaiting approval",
       value: activities.filter((activity) => activity.status === "Pending").length,
       detail: "Sent to Super Admin",
       key: "pending-activities",
+      icon: HourglassIcon,
+      accent: "#d7193f",
     },
     {
       label: "Student requests",
       value: requests.length,
       detail: "Waiting for your reply",
       key: "requests",
+      icon: Ticket01Icon,
+      accent: "#b07a1e",
     },
     {
       label: "Hours logged",
       value: loggedHours,
       detail: "Across your activities",
       key: "hours",
+      icon: Clock01Icon,
+      accent: "#8d5b08",
     },
     {
       label: "Active students",
       value: activeStudents.length,
       detail: `in ${me.college}`,
       key: "students",
+      icon: UsersIcon,
+      accent: "#4a7fc9",
     },
     {
       label: "Attendance rate",
-      value: `${attendanceRate}%`,
+      value: attendanceRate,
+      suffix: "%",
       detail: "of accepted participants",
       key: "attendance",
+      icon: CheckmarkCircle01Icon,
+      accent: "#177b4b",
+      progress: attendanceRate,
     },
     {
       label: "Verified rate",
-      value: `${verificationRate}%`,
+      value: verificationRate,
+      suffix: "%",
       detail: "hours confirmed",
       key: "verified",
+      icon: Medal01Icon,
+      accent: "#9a63b8",
+      progress: verificationRate,
     },
   ];
-
-  const ChartLegend = ({ items }) => (
-    <div className="admin-dash-legend">
-      {items.map((item) => (
-        <span key={item.name}>
-          <i style={{ background: item.color }} />
-          {item.name}: <b>{item.value}</b>
-        </span>
-      ))}
-    </div>
-  );
 
   return (
     <>
@@ -233,12 +283,32 @@ export default function AdminHomePage({
         </button>
       </section>
 
-      <div className="admin-dash-stats">
-        {stats.map((item) => (
-          <article className={`admin-dash-stat ${item.key}`} key={item.key}>
-            <b>{item.value}</b>
-            <span>{item.label}</span>
-            <small>{item.detail}</small>
+      <div className="sa-kpis admin-dash-kpis">
+        {stats.map((item, index) => (
+          <article
+            className="sa-kpi sa-reveal"
+            style={{ "--i": index, "--accent": item.accent }}
+            key={item.key}
+          >
+            <span className="sa-kpi-icon" aria-hidden="true">
+              <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
+            </span>
+            <div className="sa-kpi-body">
+              <b>
+                <CountUp value={item.value} />
+                {item.suffix || ""}
+              </b>
+              <span>{item.label}</span>
+              <small>{item.detail}</small>
+            </div>
+            {item.progress != null && (
+              <div className="sa-kpi-progress" aria-hidden="true">
+                <span className="report-mini-bar">
+                  <span style={{ width: `${Math.min(100, Math.max(0, item.progress))}%` }} />
+                </span>
+                <small>{Math.round(item.progress)}%</small>
+              </div>
+            )}
           </article>
         ))}
       </div>
@@ -315,15 +385,20 @@ export default function AdminHomePage({
                         data={statusData}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={48}
-                        outerRadius={72}
+                        innerRadius={52}
+                        outerRadius={74}
                         paddingAngle={3}
+                        cornerRadius={6}
+                        stroke="none"
+                        animationDuration={800}
                       >
                         {statusData.map((entry) => (
                           <Cell key={entry.name} fill={entry.color} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <text x="50%" y="47%" textAnchor="middle" dominantBaseline="middle" className="report-pie-total">{students.length}</text>
+                      <text x="50%" y="58%" textAnchor="middle" dominantBaseline="middle" className="report-pie-label">students</text>
+                      <Tooltip content={<DashTip />} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -343,14 +418,34 @@ export default function AdminHomePage({
               <>
                 <div className="admin-dash-chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={activityData} barGap={2}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                      <Tooltip />
-                      <Bar dataKey="Accepted" fill="#b5122b" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="Attended" fill="#d97706" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="Verified" fill="#177b4b" radius={[5, 5, 0, 0]} />
+                    <BarChart data={activityData} barGap={3}>
+                      <defs>
+                        <linearGradient id="adAccepted" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#d7193f" />
+                          <stop offset="100%" stopColor="#b5122b" stopOpacity={0.6} />
+                        </linearGradient>
+                        <linearGradient id="adAttended" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#e09a3c" />
+                          <stop offset="100%" stopColor="#d97706" stopOpacity={0.6} />
+                        </linearGradient>
+                        <linearGradient id="adVerified" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#2fbe6f" />
+                          <stop offset="100%" stopColor="#177b4b" stopOpacity={0.6} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" strokeOpacity={0.25} />
+                      <XAxis dataKey="name" interval={0} tick={{ fontSize: 10, fill: "currentColor" }} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "currentColor" }} axisLine={false} tickLine={false} width={30} />
+                      <Tooltip content={<DashTip />} cursor={{ fill: "currentColor", fillOpacity: 0.06 }} />
+                      <Bar dataKey="Accepted" fill="url(#adAccepted)" radius={[7, 7, 3, 3]} maxBarSize={30} animationDuration={700}>
+                        <LabelList dataKey="Accepted" position="top" style={{ fontSize: 10, fontWeight: 700, fill: "currentColor" }} />
+                      </Bar>
+                      <Bar dataKey="Attended" fill="url(#adAttended)" radius={[7, 7, 3, 3]} maxBarSize={30} animationDuration={700}>
+                        <LabelList dataKey="Attended" position="top" style={{ fontSize: 10, fontWeight: 700, fill: "currentColor" }} />
+                      </Bar>
+                      <Bar dataKey="Verified" fill="url(#adVerified)" radius={[7, 7, 3, 3]} maxBarSize={30} animationDuration={700}>
+                        <LabelList dataKey="Verified" position="top" style={{ fontSize: 10, fontWeight: 700, fill: "currentColor" }} />
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -376,15 +471,16 @@ export default function AdminHomePage({
               <>
                 <div className="admin-dash-chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={requestData} layout="vertical" margin={{ left: 12 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                      <XAxis type="number" allowDecimals={false} tick={{ fontSize: 10 }} />
-                      <YAxis type="category" dataKey="name" width={70} tick={{ fontSize: 10 }} />
-                      <Tooltip />
-                      <Bar dataKey="value" radius={[0, 5, 5, 0]}>
+                    <BarChart data={requestData} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 12 }}>
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="currentColor" strokeOpacity={0.25} />
+                      <XAxis type="number" hide allowDecimals={false} />
+                      <YAxis type="category" dataKey="name" width={72} tick={{ fontSize: 11, fill: "currentColor" }} axisLine={false} tickLine={false} />
+                      <Tooltip content={<DashTip />} cursor={{ fill: "currentColor", fillOpacity: 0.06 }} />
+                      <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={20} animationDuration={700}>
                         {requestData.map((item) => (
                           <Cell key={item.name} fill={item.color} />
                         ))}
+                        <LabelList dataKey="value" position="right" style={{ fontSize: 11, fontWeight: 700, fill: "currentColor" }} />
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -404,12 +500,20 @@ export default function AdminHomePage({
             {hoursData.length ? (
               <div className="admin-dash-chart">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={hoursData}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" interval={0} tick={{ fontSize: 10 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                    <Tooltip />
-                    <Bar dataKey="Hours" fill="#701426" radius={[5, 5, 0, 0]} />
+                  <BarChart data={hoursData} barGap={4}>
+                    <defs>
+                      <linearGradient id="adHours" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#8d5b08" />
+                        <stop offset="100%" stopColor="#b07a1e" stopOpacity={0.55} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" strokeOpacity={0.25} />
+                    <XAxis dataKey="name" interval={0} tick={{ fontSize: 10, fill: "currentColor" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "currentColor" }} axisLine={false} tickLine={false} width={30} />
+                    <Tooltip content={<DashTip />} cursor={{ fill: "currentColor", fillOpacity: 0.06 }} />
+                    <Bar dataKey="Hours" fill="url(#adHours)" radius={[7, 7, 3, 3]} maxBarSize={32} animationDuration={700}>
+                      <LabelList dataKey="Hours" position="top" style={{ fontSize: 10, fontWeight: 700, fill: "currentColor" }} />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -426,8 +530,11 @@ export default function AdminHomePage({
           </div>
           {topStudents.length ? (
             <div className="admin-dash-student-list">
-              {topStudents.map(({ student, attended, hours }) => (
-                <article className="admin-dash-student-row" key={student.id}>
+              {topStudents.map(({ student, attended, hours }, index) => (
+                <article className="admin-dash-student-row sa-reveal" style={{ "--i": index }} key={student.id}>
+                  <span className={`rp-medal rp-medal-${Math.min(index + 1, 3)}`} aria-hidden="true">
+                    {index + 1}
+                  </span>
                   <span className="admin-dash-avatar">
                     {student.avatarData ? (
                       <img src={student.avatarData} alt="" />
@@ -465,7 +572,7 @@ export default function AdminHomePage({
         sub="Select an activity to review its participants and available places."
       >
         <div className="admin-dash-activity-list">
-          {activities.map((activity) => {
+          {activities.map((activity, index) => {
             const participants = accepted(myEnrollments, activity);
             const verified = myEnrollments.filter(
               (e) => e.actId === activity.id && e.verified,
@@ -484,7 +591,8 @@ export default function AdminHomePage({
               <button
                 key={activity.id}
                 type="button"
-                className="admin-dash-activity"
+                className="admin-dash-activity sa-reveal"
+                style={{ "--i": Math.min(index, 7) }}
                 onClick={() => onSelectActivity(activity)}
               >
                 <span

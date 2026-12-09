@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { FallingLeaves } from "falling-leaves/react";
 import wmsuCampus from "../../assets/wmsu-campus.jpg";
 import { Logo, ThemeToggle } from "../../components/common/SharedUi.jsx";
 import LoginForm from "./LoginForm.jsx";
@@ -11,6 +12,20 @@ export function AuthScreen({ d }) {
   return (
     <div className="auth">
       <section className="auth-art photo">
+        <div className="auth-leaves" aria-hidden="true">
+          <FallingLeaves
+            count={40}
+            shapes={["maple", "oak", "ginkgo"]}
+            colors={["#9bb45a", "#d4a24a", "#b8874a", "#ead07a", "#8fb06a"]}
+            size={[10, 24]}
+            speed={[0.35, 0.95]}
+            wind={[-0.25, 0.8]}
+            sway={[0.5, 1.4]}
+            rotationSpeed={[-1.1, 1.1]}
+            opacity={0.75}
+            zIndex={0}
+          />
+        </div>
         <div className="auth-art-top">
           <div className="brand">
             <Logo />
@@ -29,20 +44,24 @@ export function AuthScreen({ d }) {
             <br />
             Grow with your community.
           </h1>
-          <p>
-            Campus Serve connects WMSU students with meaningful campus and
-            community service. Discover opportunities, track verified hours, and
-            build a record of impact in a greener, more connected campus.
-          </p>
-          <div className="landing-points">
-            <span>Discover approved opportunities</span>
-            <span>Track service hours and attendance</span>
-            <span>Earn certificates after verified completion</span>
-          </div>
         </div>
 
         <figure className="campus-feature">
-          <img src={wmsuCampus} alt="WMSU academic hall with columns, palm trees, and green lawn" />
+          <div className="campus-photo">
+            <img src={wmsuCampus} alt="WMSU academic hall with columns, palm trees, and green lawn" />
+            <FallingLeaves
+              count={28}
+              shapes={["maple", "oak", "ginkgo"]}
+              colors={["#7a8f3a", "#c48a2a", "#8a5a2b", "#d8bf63", "#6f8f4d"]}
+              size={[10, 22]}
+              speed={[0.45, 1.1]}
+              wind={[-0.2, 0.7]}
+              sway={[0.5, 1.3]}
+              rotationSpeed={[-1.2, 1.2]}
+              opacity={0.85}
+              zIndex={2}
+            />
+          </div>
           <figcaption>
             <span className="campus-feature-label">WMSU Campus Environment</span>
             <strong>A greener campus built for learning, service, and community.</strong>

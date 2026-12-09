@@ -1507,6 +1507,8 @@ td select {
 }
 
 .auth-art.photo {
+  position: relative;
+  overflow: hidden;
   background:
     linear-gradient(
       125deg,
@@ -1521,6 +1523,17 @@ td select {
 .auth-art > * {
   position: relative;
   z-index: 1;
+}
+
+.auth-art > .auth-leaves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.auth-art > .auth-leaves > canvas {
+  pointer-events: none !important;
 }
 
 .auth-art .brand b {
@@ -5162,6 +5175,114 @@ small,
   outline-offset: -2px;
 }
 
+/* ========================================
+   Admin side polish: banners, tiles, bars
+======================================== */
+
+/* Welcome banner wash. */
+.admin-dash-welcome {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 28px;
+  margin-bottom: 18px;
+  background:
+    radial-gradient(560px 200px at 90% -20%, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%),
+    radial-gradient(420px 200px at 0% 115%, color-mix(in srgb, #d7193f 8%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--soft) 55%, var(--card)), var(--card));
+  animation: saRise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* KPI grid spanning full width on admin boards. */
+.admin-dash-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-bottom: 18px;
+}
+
+/* Progress fills grow on mount across admin boards. */
+.reg-progress > span,
+.admin-activity-progress > div,
+.admin-mandatory-progress > span,
+.attendance-hours-bar i {
+  animation: rpFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Staggered entrances for admin card grids. */
+.admin-activity-grid > article,
+.admin-mandatory-grid > article,
+.student-account-grid > article,
+.attendance-list > article,
+.admin-dash-student-list > article {
+  animation: saRise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.admin-activity-grid > article:nth-child(2),
+.admin-mandatory-grid > article:nth-child(2),
+.student-account-grid > article:nth-child(2),
+.attendance-list > article:nth-child(2),
+.admin-dash-student-list > article:nth-child(2) {
+  animation-delay: 70ms;
+}
+.admin-activity-grid > article:nth-child(3),
+.admin-mandatory-grid > article:nth-child(3),
+.student-account-grid > article:nth-child(3),
+.attendance-list > article:nth-child(3),
+.admin-dash-student-list > article:nth-child(3) {
+  animation-delay: 140ms;
+}
+.admin-activity-grid > article:nth-child(4),
+.admin-mandatory-grid > article:nth-child(4),
+.student-account-grid > article:nth-child(4),
+.attendance-list > article:nth-child(4),
+.admin-dash-student-list > article:nth-child(4) {
+  animation-delay: 210ms;
+}
+.admin-activity-grid > article:nth-child(n + 5),
+.admin-mandatory-grid > article:nth-child(n + 5),
+.student-account-grid > article:nth-child(n + 5),
+.attendance-list > article:nth-child(n + 5),
+.admin-dash-student-list > article:nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+
+/* Hover lift for admin cards. */
+.admin-activity-card,
+.admin-mandatory-card,
+.student-account-card,
+.attendance-card,
+.admin-dash-activity {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.admin-activity-card:hover,
+.admin-mandatory-card:hover,
+.student-account-card:hover,
+.attendance-card:hover,
+.admin-dash-activity:hover {
+  transform: translateY(-3px);
+  border-color: var(--c);
+  box-shadow: 0 12px 28px rgba(22, 9, 13, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dash-welcome {
+    animation: none;
+  }
+  .reg-progress > span,
+  .admin-activity-progress > div,
+  .admin-mandatory-progress > span,
+  .attendance-hours-bar i,
+  .admin-activity-grid > article,
+  .admin-mandatory-grid > article,
+  .student-account-grid > article,
+  .attendance-list > article,
+  .admin-dash-student-list > article {
+    animation: none;
+  }
+}
+
 /* Expandable school-event cards: compact card morphs open. */
 .xp-collapsed {
   transition:
@@ -5327,6 +5448,11 @@ small,
 }
 .reg-folder-preview .tb {
   flex-shrink: 0;
+}
+.reg-folder-more {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--muted);
 }
 @media (max-width: 640px) {
   .reg-folder-stack {
@@ -6296,6 +6422,208 @@ small,
   .ov-leader-track i,
   .ov-trend-bar i {
     animation: none;
+  }
+}
+
+/* ========================================
+   Activity details modal: glass hero panel
+======================================== */
+.modal-backdrop {
+  animation: adFade 0.2s ease both;
+}
+@keyframes adFade {
+  from {
+    opacity: 0;
+  }
+}
+.activity-modal.ad-modal {
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: min(92dvh, 860px);
+  border-radius: 22px;
+  animation: adPop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.05) both;
+  overscroll-behavior: contain;
+}
+@keyframes adPop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+.ad-hero {
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 20px;
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  isolation: isolate;
+}
+.ad-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 18, 13, 0.25) 0%,
+    rgba(10, 18, 13, 0.55) 55%,
+    rgba(10, 18, 13, 0.88) 100%
+  );
+}
+.ad-hero > * {
+  position: relative;
+  z-index: 1;
+}
+.ad-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 18, 13, 0.55);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+.ad-close:hover {
+  transform: scale(1.08) rotate(90deg);
+  background: rgba(10, 18, 13, 0.8);
+}
+.ad-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ad-hero-text .eb-light {
+  color: rgba(255, 255, 255, 0.75);
+}
+.ad-hero-text h2 {
+  margin: 2px 0 4px;
+  font-size: clamp(20px, 2.6vw, 28px);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+.ad-hero-text p {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.activity-modal.ad-modal .modal-description,
+.activity-modal.ad-modal .detail-grid,
+.activity-modal.ad-modal .memo-box,
+.activity-modal.ad-modal .tw,
+.activity-modal.ad-modal .ad-coord {
+  margin-left: 20px;
+  margin-right: 20px;
+}
+.activity-modal.ad-modal .modal-description {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.ad-capbar {
+  display: block;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.ad-capbar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g);
+  animation: rpFill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.ad-coord {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--soft) 55%, transparent);
+  border: 1px solid var(--line);
+}
+.ad-coord .av {
+  flex-shrink: 0;
+}
+.ad-coord b {
+  display: block;
+  font-size: 13.5px;
+}
+.ad-coord small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.activity-modal.ad-modal .tw {
+  margin-bottom: 20px;
+}
+.activity-modal.ad-modal .activity-photo-gallery {
+  margin: 14px 20px 0;
+}
+
+/* Services browse: staggered cards with photo zoom on hover. */
+.acts > article,
+.mandatory-grid > article {
+  animation: saRise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.acts > article:nth-child(2),
+.mandatory-grid > article:nth-child(2) {
+  animation-delay: 70ms;
+}
+.acts > article:nth-child(3),
+.mandatory-grid > article:nth-child(3) {
+  animation-delay: 140ms;
+}
+.acts > article:nth-child(n + 4),
+.mandatory-grid > article:nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+.acard,
+.mandatory-grid .admin-mandatory-card {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.acard:hover,
+.mandatory-grid .admin-mandatory-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--c);
+  box-shadow: 0 12px 28px rgba(22, 9, 13, 0.12);
+}
+.acard .aimg {
+  transition: transform 0.35s ease;
+}
+.acard:hover .aimg {
+  transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop,
+  .activity-modal.ad-modal,
+  .ad-close,
+  .ad-capbar i,
+  .acts > article,
+  .mandatory-grid > article {
+    animation: none;
+    transition: none;
   }
 }
 
@@ -7562,9 +7890,19 @@ small,
   gap: 8px;
 }
 
+.admin-dashboard .admin-dash-chart {
+  color: var(--muted);
+}
+
+.admin-dashboard .admin-dash-student-row .rp-medal {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
 .admin-dashboard .admin-dash-student-row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  grid-template-columns: 28px 40px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -11062,6 +11400,13 @@ small,
   border: 1px solid rgba(255,255,255,0.2);
   box-shadow: 0 18px 40px rgba(0,0,0,0.18);
   backdrop-filter: blur(6px);
+}
+.campus-photo {
+  position: relative;
+  overflow: hidden;
+}
+.campus-photo > canvas {
+  pointer-events: none;
 }
 .campus-feature img {
   width: 100%;
