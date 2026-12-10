@@ -15,17 +15,6 @@ import {
   initials,
 } from "../../shared/appCommon.jsx";
 import { CountUp } from "../common/ReactBits.jsx";
-import { motion } from "framer-motion";
-
-// Generate unique color per student based on name
-const studentColorHash = (name) => {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash % 360);
-  return `hsl(${hue}, 70%, 65%)`;
-};
 
 const FILTERS = ["All", "Active", "Inactive"];
 
@@ -98,32 +87,6 @@ export default function AdminStudentAccountsBoard({
             </div>
           </article>
         ))}
-        {/* Staggered entrance animation for KPIs */}
-        <motion.div
-          className="kpi-stagger"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1, duration: 0.5 }}
-        >
-          {stats.map((item, index) => (
-            <article
-              className="sa-kpi sa-reveal"
-              style={{ "--i": index, "--accent": item.accent }}
-              key={item.key}
-            >
-              <span className="sa-kpi-icon" aria-hidden="true">
-                <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.8} />
-              </span>
-              <div className="sa-kpi-body">
-                <b>
-                  <CountUp value={item.value} />
-                </b>
-                <span>{item.label}</span>
-                <small>{item.sub}</small>
-              </div>
-            </article>
-          ))}
-        </motion.div>
       </div>
 
       <div className="reg-toolbar student-account-toolbar">
@@ -164,12 +127,7 @@ export default function AdminStudentAccountsBoard({
       </div>
 
       {visible.length ? (
-        <motion.div
-          className="student-account-grid"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        >
+        <div className="student-account-grid">
           {visible.map(({ student, accepted, verified, pending, hours }, index) => {
             const isActive = student.status === "Active";
             const confirming = choice === student.id;
@@ -178,17 +136,7 @@ export default function AdminStudentAccountsBoard({
               : 0;
 
             return (
-              <article
-                className="student-account-card"
-                key={student.id}
-                style={{
-                  borderColor: studentColorHash(student.name || student.idno || "Student"),
-                  background: studentColorHash(student.name || student.idno || "Student"),
-                }}
-                onMouseOver={(e) => e.target.style.transform = 'scale(1.01)'}
-                onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
-                onMouseDown={(e) => e.target.style.transform = 'scale(0.97)'}
-              >
+              <article className="student-account-card" key={student.id}>
                 <button
                   type="button"
                   className="student-account-cover"
@@ -330,7 +278,7 @@ export default function AdminStudentAccountsBoard({
               </article>
             );
           })}
-        </motion.div>
+        </div>
       ) : (
         <Empty
           cols={6}

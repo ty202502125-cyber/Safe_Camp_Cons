@@ -11,7 +11,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import AnimBarChart from "../../components/common/AnimBarChart.jsx";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Activity01Icon,
@@ -120,23 +119,6 @@ export default function AdminHomePage({
     .sort((a, b) => b.Hours - a.Hours)
     .slice(0, 6);
 
-  const fillData = activities
-    .map((activity) => {
-      const participants = acceptedRows.filter((e) => e.actId === activity.id).length;
-      const fill = activity.slots
-        ? Math.min(100, Math.round((participants / activity.slots) * 100))
-        : 0;
-      return {
-        label: `${activity.title}: ${participants}/${activity.slots} filled (${fill}%)`,
-        name: shortName(activity.title),
-        progress: fill,
-        participants,
-        slots: activity.slots,
-      };
-    })
-    .filter((item) => item.slots > 0)
-    .slice(0, 12);
-
   const requestAcceptanceRate = myEnrollments.length
     ? Math.round((acceptedRows.length / myEnrollments.length) * 100)
     : 0;
@@ -146,37 +128,6 @@ export default function AdminHomePage({
           100,
       )
     : 0;
-  const rateOverview = [
-    {
-      key: "Attendance",
-      label: `Attendance rate ${attendanceRate}%`,
-      progress: attendanceRate,
-      color: "linear-gradient(180deg, #a9c3ed 0%, #315a9b 100%)",
-      value: `${attendanceRate}%`,
-    },
-    {
-      key: "Verification",
-      label: `Verification rate ${verificationRate}%`,
-      progress: verificationRate,
-      color: "linear-gradient(180deg, #c6d5ef 0%, #405a78 100%)",
-      value: `${verificationRate}%`,
-    },
-    {
-      key: "Accepted requests",
-      label: `Request acceptance ${requestAcceptanceRate}%`,
-      progress: requestAcceptanceRate,
-      color: "linear-gradient(180deg, #f6d487 0%, #d97706 100%)",
-      value: `${requestAcceptanceRate}%`,
-    },
-    {
-      key: "Approved activities",
-      label: `Approved activities ${approvedActivityRate}%`,
-      progress: approvedActivityRate,
-      color: "linear-gradient(180deg, #f29b9b 0%, #b5122b 100%)",
-      value: `${approvedActivityRate}%`,
-    },
-  ];
-
   const topStudents = activeStudents
     .map((student) => {
       const rows = verifiedRows.filter((e) => e.userId === student.id);
@@ -422,7 +373,7 @@ export default function AdminHomePage({
 
       <MagicBento
         className="magic-bento--admin"
-        items={stats.map((item, i) => ({
+        items={stats.map((item) => ({
           label: item.label,
           value: item.value,
           hint: item.detail,
@@ -456,17 +407,18 @@ export default function AdminHomePage({
               <>
                 <div className="admin-dash-chart">
                   <ResponsiveContainer width="100%" height="100%">
-                    <PieChart
-                      dataKey="value"
-                      dataKey="value"
-                      dataKey="name"
-                      outerRadius={74}
-                      innerRadius={52}
-                      animationDuration={800}
-                    >
-                      {statusData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
-                      ))}
+                    <PieChart>
+                      <Pie
+                        dataKey="value"
+                        nameKey="name"
+                        outerRadius={74}
+                        innerRadius={52}
+                        animationDuration={800}
+                      >
+                        {statusData.map((entry) => (
+                          <Cell key={entry.name} fill={entry.color} />
+                        ))}
+                      </Pie>
                     </PieChart>
                   </ResponsiveContainer>
                 </div>

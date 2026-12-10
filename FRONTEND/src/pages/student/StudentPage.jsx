@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import StudentHomePage from "./HomePage.jsx";
 import MandatoryActivityCard from "../../components/student/MandatoryActivityCard.jsx";
 import StudentEnrollmentsBoard from "../../components/student/StudentEnrollmentsBoard.jsx";
 import StudentHoursBoard from "../../components/student/StudentHoursBoard.jsx";
+import CertificateFolders from "../../components/student/CertificateFolders.jsx";
 import BoardSelect from "../../components/common/BoardSelect.jsx";
 import DatePicker from "../../components/common/DatePicker.jsx";
-import FolderFloat from "../../components/common/FolderFloat.jsx";
+import StudentActivityCard from "../../components/student/StudentActivityCard.jsx";
+import { CountUp } from "../../components/common/ReactBits.jsx";
+import { StudentMobileNav } from "../../components/student/StudentMobileNav.jsx";
 import {
   CATEGORIES,
-  IMG,
-  PHOTO,
-  accepted,
   nid,
   fullName,
   initials,
@@ -40,11 +41,22 @@ export function StudentPage({ d, start }) {
   const [logId, setLogId] = useState(null);
   const [log, setLog] = useState({ date: "", hours: "" });
   const [clockNow, setClockNow] = useState(() => new Date());
-  const [certKey, setCertKey] = useState(null);
+  const [certKey, setCertKey] = useState(undefined);
   const [selectedActivity, setSelectedActivity] = useState(null);
+  const [shownByCat, setShownByCat] = useState({});
+  const [activityPageSize, setActivityPageSize] = useState(9);
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     const timer = window.setInterval(() => setClockNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 640px)");
+    const syncActivityPageSize = () =>
+      setActivityPageSize(media.matches ? 4 : 9);
+    syncActivityPageSize();
+    media.addEventListener?.("change", syncActivityPageSize);
+    return () => media.removeEventListener?.("change", syncActivityPageSize);
   }, []);
   const act = (id) => acts.find((a) => a.id === id);
   const studentCollegeActive = organizations.some(
@@ -99,6 +111,8 @@ export function StudentPage({ d, start }) {
       return {
         key: "e" + e.id,
         label: a.title,
+        category: a.category || "Uncategorized",
+        hours: e.hours,
         heading: "Certificate of Completion",
         body: `has successfully completed the volunteer activity “${a.title}”, rendering ${plural(e.hours, "hour")} of service on ${fmtDate(e.logDate || a.date)}.`,
       };
@@ -108,13 +122,17 @@ export function StudentPage({ d, start }) {
           {
             key: "all",
             label: `Accumulated hours (${doneHours} h)`,
+            category: "All Activities",
+            hours: doneHours,
             heading: "Certificate of Volunteer Service",
             body: `has rendered ${plural(doneHours, "hour")} of volunteer and community service across ${plural(released.length, "completed activity").replace("activitys", "activities")}.`,
           },
         ]
       : []),
   ];
-  const cert = certs.find((c) => c.key === certKey) || certs[0];
+  const cert =
+    certs.find((c) => c.key === certKey) ||
+    (certKey === undefined ? certs[0] : null);
   const list = visible.filter(
     (a) =>
       (cat === "All" || a.category === cat) &&
@@ -124,12 +142,19 @@ export function StudentPage({ d, start }) {
       ),
   );
 
-  const folderTones = {
-    "Community Service": { back: "#7a4a12", front: "#c2701d" },
-    Environment: { back: "#14532d", front: "#1f8f4d" },
-    Education: { back: "#1e4f8f", front: "#3b82c4" },
-    "Health and Wellness": { back: "#8f1f2e", front: "#d7193f" },
+  const categoryTones = {
+    "Community Service": "#c2701d",
+    Environment: "#1f8f4d",
+    Education: "#3b82c4",
+    "Health and Wellness": "#d7193f",
   };
+  const certGroups = [...new Set(certs.map((c) => c.category))].map(
+    (category) => ({
+      category,
+      tone: categoryTones[category] || "#8b1a1a",
+      items: certs.filter((c) => c.category === category),
+    }),
+  );
   const orderedServiceCats = [
     ...CATEGORIES.filter((name) => list.some((a) => a.category === name)),
     ...Array.from(
@@ -315,6 +340,7 @@ export function StudentPage({ d, start }) {
           Log out
         </button>
       </nav>
+      <StudentMobileNav page={page} setPage={setPage} logout={d.logout} />
       <main className="stu-main">
         <div className="page-enter" key={page}>
         {page === "Home" && (
@@ -390,17 +416,27 @@ export function StudentPage({ d, start }) {
                 ariaLabel="Status"
               />
             </div>
+            <div className="stu-activity-summary" aria-live="polite">
+              <span>
+                <b>{list.length}</b> activities found
+              </span>
+              <span>Showing {Math.min(list.length, activityPageSize)} per category</span>
+            </div>
             <div className="reg-folder-board">
               {orderedServiceCats.map((category) => {
                 const items = list.filter(
                   (a) => (a.category || "Uncategorized") === category,
                 );
+                const shown = Math.min(
+                  shownByCat[category] ?? activityPageSize,
+                  items.length,
+                );
+                const remaining = items.length - shown;
                 return (
                   <section
                     className="reg-folder-row"
                     style={{
-                      "--cat":
-                        folderTones[category]?.front || "#64748b",
+                      "--cat": categoryTones[category] || "#64748b",
                     }}
                     key={category}
                   >
@@ -408,78 +444,77 @@ export function StudentPage({ d, start }) {
                       <span className="reg-folder-col-dot" aria-hidden="true" />
                       <h3>{category}</h3>
                       <span className="sa-reg-pill">
-                        {items.length} {items.length === 1 ? "service" : "services"}
+                        <CountUp value={items.length} duration={500} />{" "}
+                        {items.length === 1 ? "service" : "services"}
                       </span>
                     </div>
                     <div className="reg-folder-divider" aria-hidden="true" />
-                    <div className="reg-folder-stack">
-                      {items.slice(0, 12).map((a, position) => (
-                        <div className="reg-folder-cell" key={a.id}>
-                          <FolderFloat
-                            label={a.title}
-                            badge={String(position + 1).padStart(2, "0")}
-                            cover={
-                              a.images?.[0] ||
-                              a.image ||
-                              PHOTO[a.category] ||
-                              IMG.campus
+                    <motion.div className="acts" layout>
+                      <AnimatePresence mode="popLayout">
+                        {items.slice(0, shown).map((a, index) => (
+                          <motion.div
+                            key={a.id}
+                            layout
+                            className="acts-item"
+                            initial={
+                              reduceMotion
+                                ? false
+                                : { opacity: 0, y: 18, scale: 0.97 }
                             }
-                            glass={a.category === "Environment"}
-                            sublabel={`${a.hours || 0} hrs · ${a.slots ?? "—"} slots`}
-                            folderColor={
-                              folderTones[a.category]?.back || "#3f3f46"
+                            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            exit={
+                              reduceMotion
+                                ? undefined
+                                : {
+                                    opacity: 0,
+                                    scale: 0.96,
+                                    transition: { duration: 0.15 },
+                                  }
                             }
-                            frontColor={
-                              folderTones[a.category]?.front || "#52525b"
+                            transition={
+                              reduceMotion
+                                ? { duration: 0 }
+                                : {
+                                    type: "spring",
+                                    stiffness: 320,
+                                    damping: 30,
+                                    delay: Math.min(index, 6) * 0.04,
+                                  }
                             }
-                            spread={150}
-                            lift={24}
-                            trigger="hover"
-                            closeOnSelect
-                            physics
-                            items={[{ label: "View details", value: `view:${a.id}` }].concat(
-                              (() => {
-                                const enrollment = mine.find(
-                                  (e) => e.actId === a.id,
-                                );
-                                if (!enrollment) {
-                                  const registration = registrationState(a, clockNow);
-                                  const left = Math.max(
-                                    a.slots - accepted(enr, a),
-                                    0,
-                                  );
-                                  return registration.open && left > 0
-                                    ? [{ label: "Enroll now", value: `enroll:${a.id}` }]
-                                    : [];
-                                }
-                                return enrollment.status === "Pending"
-                                  ? [{ label: "Cancel request", value: `cancel:${enrollment.id}` }]
-                                  : [];
-                              })(),
-                            )}
-                            onSelect={(value) => {
-                              const [kind, id] = String(value).split(":");
-                              if (kind === "enroll") {
-                                const target = act(Number(id));
-                                if (target) enroll(target);
-                              } else if (kind === "cancel") {
-                                const enrollment = enr.find(
-                                  (e) => String(e.id) === id,
-                                );
-                                if (enrollment) cancel(enrollment);
-                              } else {
-                                const target = act(Number(id));
-                                if (target) setSelectedActivity(target);
-                              }
-                            }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    {items.length > 12 && (
-                      <p className="reg-folder-more">
-                        Showing 12 of {items.length} — use search to narrow down.
-                      </p>
+                          >
+                            <StudentActivityCard
+                              activity={a}
+                              mine={mine}
+                              enrollments={enr}
+                              clockNow={clockNow}
+                              onSelect={setSelectedActivity}
+                              onEnroll={enroll}
+                              onCancel={cancel}
+                            />
+                          </motion.div>
+                        ))}
+                      </AnimatePresence>
+                    </motion.div>
+                    {remaining > 0 && (
+                      <motion.button
+                        type="button"
+                        layout
+                        className="acts-more"
+                        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        whileHover={reduceMotion ? undefined : { y: -1 }}
+                        whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                        onClick={() =>
+                          setShownByCat((prev) => ({
+                            ...prev,
+                            [category]: shown + activityPageSize,
+                          }))
+                        }
+                      >
+                        Show {Math.min(remaining, activityPageSize)} more
+                        <span>{remaining} remaining</span>
+                      </motion.button>
                     )}
                   </section>
                 );
@@ -588,7 +623,7 @@ export function StudentPage({ d, start }) {
             title="Hours report & certificates"
             sub={`Total logged: ${plural(total, "hour")} across ${plural(logged.length, "activity").replace("activitys", "activities")}. Certificates use the name and college saved in your profile.`}
           >
-            <div className="noprint">
+            <div className="noprint stu-hours-board">
               <StudentHoursBoard
                 logs={logged}
                 activities={acts}
@@ -597,60 +632,70 @@ export function StudentPage({ d, start }) {
                 onCertificate={(e) => setCertKey("e" + e.id)}
               />
             </div>
-            {cert ? (
+            {certs.length ? (
               <>
-                <div className="chips noprint">
-                  {certs.map((c) => (
-                    <button
-                      key={c.key}
-                      type="button"
-                      className={`chip ${c.key === cert.key ? "on" : ""}`}
-                      onClick={() => setCertKey(c.key)}
-                    >
-                      {c.label}
-                    </button>
-                  ))}
+                <div className="noprint">
+                  <CertificateFolders
+                    groups={certGroups}
+                    activeKey={cert?.key}
+                    onSelect={setCertKey}
+                  />
                 </div>
-                <div className="cert-bar noprint">
-                  <div className="cert-actions">
-                    <button
-                      type="button"
-                      className="btn sm"
-                      onClick={() => window.print()}
-                    >
-                      Print
-                    </button>
-                    <button type="button" className="btn out sm" onClick={pdf}>
-                      Download PDF
-                    </button>
-                  </div>
-                </div>
-                <div className="cert" id="certificate">
-                  <div className="wm">WMSU</div>
-                  <Logo big />
-                  <span className="eb">WESTERN MINDANAO STATE UNIVERSITY</span>
-                  <h2>{cert.heading}</h2>
-                  <p>Presented to</p>
-                  <div className="nm">{fullName(me)}</div>
-                  <p>
-                    {me.college}
-                    <br />
-                    {cert.body}
+                {cert ? (
+                  <>
+                    <div className="cert-bar noprint">
+                      <div className="cert-actions">
+                        <button
+                          type="button"
+                          className="btn sm"
+                          onClick={() => window.print()}
+                        >
+                          Print
+                        </button>
+                        <button
+                          type="button"
+                          className="btn out sm"
+                          onClick={pdf}
+                        >
+                          Download PDF
+                        </button>
+                      </div>
+                    </div>
+                    <div className="cert" id="certificate">
+                      <div className="wm">WMSU</div>
+                      <Logo big />
+                      <span className="eb">
+                        WESTERN MINDANAO STATE UNIVERSITY
+                      </span>
+                      <h2>{cert.heading}</h2>
+                      <p>Presented to</p>
+                      <div className="nm">{fullName(me)}</div>
+                      <p>
+                        {me.college}
+                        <br />
+                        {cert.body}
+                      </p>
+                      <p>
+                        Issued on{" "}
+                        {new Date().toLocaleDateString("en-PH", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </p>
+                      <div className="line">Authorized Signature</div>
+                    </div>
+                    <p className="note noprint">
+                      Use Print and choose “Save as PDF”, or download the PDF
+                      directly.
+                    </p>
+                  </>
+                ) : (
+                  <p className="note noprint" style={{ marginTop: 18 }}>
+                    Open a folder and pick a certificate to preview, print or
+                    download it.
                   </p>
-                  <p>
-                    Issued on{" "}
-                    {new Date().toLocaleDateString("en-PH", {
-                      year: "numeric",
-                      month: "long",
-                      day: "numeric",
-                    })}
-                  </p>
-                  <div className="line">Authorized Signature</div>
-                </div>
-                <p className="note noprint">
-                  Use Print and choose “Save as PDF”, or download the PDF
-                  directly.
-                </p>
+                )}
               </>
             ) : (
               <p className="note" style={{ marginTop: 18 }}>
@@ -675,6 +720,7 @@ export function StudentPage({ d, start }) {
             users={d.users}
             enrollments={enr}
             organizations={d.organizations}
+            showParticipants={false}
             close={() => setSelectedActivity(null)}
           />
         )}

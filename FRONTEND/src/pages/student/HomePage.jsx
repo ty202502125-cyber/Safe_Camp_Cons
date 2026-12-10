@@ -4,7 +4,8 @@ import {
   Stat,
   timeRange,
 } from "../../shared/appCommon.jsx";
-import StudentActivityCard from "../../components/student/StudentActivityCard.jsx";
+import { IMG, PHOTO } from "../../data/appData.js";
+import CircularGallery from "../../components/common/CircularGallery.jsx";
 
 const greetingFor = (now) => {
   const hour = now.getHours();
@@ -28,12 +29,9 @@ export default function StudentHomePage({
   certificateCount,
   visibleActivities,
   mine,
-  enrollments,
   clockNow,
   onNavigate,
   onSelectActivity,
-  onEnroll,
-  onCancel,
 }) {
   const openActivities = visibleActivities.filter(
     (activity) => activityStatus(activity, clockNow) === "Open",
@@ -49,19 +47,21 @@ export default function StudentHomePage({
     ? fmtDate(nextActivity.date)
     : "Date to be set";
   const nextTime = nextActivity ? timeRange(nextActivity) : "";
-  const featured = openActivities.slice(0, 3);
+  const featured = openActivities.slice(0, 8);
 
   return (
     <>
       <section className="stu-dash-welcome">
         <div className="stu-welcome-main">
-          <h1>
-            {greetingFor(clockNow)}, {me.first}.
-          </h1>
-          <p>
-            Your service, in one place. Find an activity, join it, then log
-            your hours when you finish.
-          </p>
+          <div className="stu-welcome-copy">
+            <h1>
+              {greetingFor(clockNow)}, {me.first}.
+            </h1>
+            <p>
+              Your service, in one place. Find an activity, join it, then log
+              your hours when you finish.
+            </p>
+          </div>
           <div className="stu-welcome-signals">
             <span className={`stu-signal ${openActivities.length ? "live" : ""}`}>
               <i aria-hidden="true" />{openActivities.length
@@ -77,13 +77,17 @@ export default function StudentHomePage({
             )}
           </div>
         </div>
-        <button
-          type="button"
-          className="btn sm"
-          onClick={() => onNavigate("Activities")}
-        >
-          Find an activity
-        </button>
+        <div className="stu-welcome-side">
+          <span className="stu-welcome-side-label">Your next move</span>
+          <strong>{openActivities.length ? "Find a service activity" : "Check back soon"}</strong>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => onNavigate("Activities")}
+          >
+            Find an activity
+          </button>
+        </div>
       </section>
 
       <section className="stats" aria-label="Your service summary">
@@ -115,32 +119,54 @@ export default function StudentHomePage({
             <h2 className="featured-heading">Featured activities</h2>
             <p>Open now and ready for volunteers.</p>
           </div>
-          <button
-            type="button"
-            className="tb"
-            onClick={() => onNavigate("Activities")}
-          >
-            See all
-          </button>
+          <div className="stu-featured-tools">
+            <span>{featured.length} available</span>
+            <button
+              type="button"
+              className="tb"
+              onClick={() => onNavigate("Activities")}
+            >
+              See all
+            </button>
+          </div>
         </div>
-        <section className="acts">
-          {featured.map((activity) => (
-            <StudentActivityCard
-              key={activity.id}
-              activity={activity}
-              mine={mine}
-              enrollments={enrollments}
-              clockNow={clockNow}
-              hideCover
-              onSelect={onSelectActivity}
-              onEnroll={onEnroll}
-              onCancel={onCancel}
+        {featured.length ? (
+          <div className="featured-gallery">
+            <CircularGallery
+              items={featured.map((activity) => ({
+                image:
+                  activity.images?.[0] ||
+                  activity.image ||
+                  PHOTO[activity.category] ||
+                  IMG.campus,
+                text: activity.title,
+                description: `${activity.category} · ${fmtDate(activity.date)} · ${activity.location}`,
+                activity,
+              }))}
+              bend={3}
+              textColor="#172033"
+              borderRadius={0.05}
+              font="bold 30px Inter"
+              scrollEase={0.05}
+              onItemClick={(item) => onSelectActivity(item.activity)}
+              itemSize={1}
+              itemAspect={0.78}
+              gap={0.26}
+              wave={1}
+              fadeEdges={0.12}
+              shadow={0.25}
+              scrollSpeed={2}
+              autoScroll={0}
+              snap
+              grayscale={false}
+              showTitles
+              openOnClick={false}
+              intro
             />
-          ))}
-          {!featured.length && (
-            <p className="note">No open activities right now. Check back soon.</p>
-          )}
-        </section>
+          </div>
+        ) : (
+          <p className="note">No open activities right now. Check back soon.</p>
+        )}
       </section>
     </>
   );

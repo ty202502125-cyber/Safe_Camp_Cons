@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowLeft01Icon,
@@ -54,6 +55,7 @@ export default function DateRangePicker({
   const [hover, setHover] = useState(null);
   const rootRef = useRef(null);
   const [todayISO] = useState(() => toISO(new Date()));
+  const reduce = useReducedMotion();
 
   // Quick range state
   const [quickRange, setQuickRange] = useState(null);
@@ -201,28 +203,29 @@ export default function DateRangePicker({
         {showPresets && (
           <div className="drp-presets">
             {presetRanges.map((range) => (
-              <button
+              <motion.button
                 key={range.label}
                 type="button"
                 className={`drp-preset${quickRange === range.label ? " is-active" : ""}`}
                 onClick={() => applyQuickRange(range)}
                 aria-label={`Select ${range.label}`}
-                style={{
-                  flex: "1",
-                  padding: "6px 8px",
-                  fontSize: "11px",
-                  fontWeight: 600,
-                  letterSpacing: "0.05em",
-                  textTransform: "uppercase",
-                  color: quickRange === range.label ? "#fff" : "var(--muted)",
-                  background: quickRange === range.label ? "var(--cd)" : "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                }}
+                whileHover={reduce ? undefined : { y: -1 }}
+                whileTap={reduce ? undefined : { scale: 0.96 }}
               >
-                {range.label}
-              </button>
+                {quickRange === range.label && (
+                  <motion.span
+                    layoutId="drp-preset-pill"
+                    className="drp-preset-pill"
+                    aria-hidden="true"
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 480, damping: 36 }
+                    }
+                  />
+                )}
+                <span className="drp-preset-label">{range.label}</span>
+              </motion.button>
             ))}
           </div>
         )}
@@ -249,20 +252,50 @@ export default function DateRangePicker({
             data-seg="start"
             className={`drp-seg${from ? " is-set" : ""}${picking === "start" ? " is-picking" : ""}`}
           >
-            {from ? shortLabel(from) : "Start"}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={from || "start"}
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                {from ? shortLabel(from) : "Start"}
+              </motion.span>
+            </AnimatePresence>
           </span>
-          <span className="drp-sep" aria-hidden="true">
+          <motion.span
+            className={`drp-sep${from && to ? " is-ready" : ""}`}
+            aria-hidden="true"
+            animate={reduce ? undefined : { x: picking === "end" ? 2 : 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          >
             →
-          </span>
+          </motion.span>
           <span
             data-seg="end"
             className={`drp-seg${to ? " is-set" : ""}${picking === "end" ? " is-picking" : ""}`}
           >
-            {to ? shortLabel(to) : "End"}
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={to || "end"}
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+              >
+                {to ? shortLabel(to) : "End"}
+              </motion.span>
+            </AnimatePresence>
           </span>
-          <span className="drp-cal" aria-hidden="true">
+          <motion.span
+            className="drp-cal"
+            aria-hidden="true"
+            animate={reduce ? undefined : { rotate: open ? [0, -10, 10, 0] : 0 }}
+            transition={{ duration: 0.45 }}
+          >
             <HugeiconsIcon icon={Calendar02Icon} size={17} strokeWidth={1.9} />
-          </span>
+          </motion.span>
         </button>
       </div>
 
@@ -301,7 +334,13 @@ export default function DateRangePicker({
               <span key={day}>{day}</span>
             ))}
           </div>
-          <div className="drp-grid" key={monthKey}>
+          <motion.div
+            className="drp-grid"
+            key={monthKey}
+            initial={reduce ? false : { opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
             {cells.map((cell) => {
               const start = isStart(cell.iso);
               const end = isEnd(cell.iso);
@@ -323,7 +362,7 @@ export default function DateRangePicker({
                 </button>
               );
             })}
-          </div>
+          </motion.div>
           <div className="drp-foot">
             <button
               type="button"

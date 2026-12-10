@@ -38,9 +38,11 @@ export default function TimePicker({
   disabled = false,
   ariaLabel,
   stepMinutes = 5,
+  variant = "list",
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(() => toDraft(value));
+  const [mode, setMode] = useState("hour");
   const wrapRef = useRef(null);
   const colRefs = useRef({});
   const reduce = useReducedMotion();
@@ -52,6 +54,7 @@ export default function TimePicker({
   useEffect(() => {
     if (!open) return undefined;
     setDraft(toDraft(value));
+    setMode("hour");
     const frame = requestAnimationFrame(() => {
       Object.values(colRefs.current).forEach((col) => {
         if (!col) return;
@@ -173,7 +176,7 @@ export default function TimePicker({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="dtp-pop dtp-pop--time"
+            className={`dtp-pop dtp-pop--time${variant === "clock" ? " dtp-pop--clock" : ""}`}
             role="dialog"
             aria-label={ariaLabel || "Choose a time"}
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
@@ -190,13 +193,110 @@ export default function TimePicker({
             }
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
           >
-            <div className="dtp-cols">
-              {column("hour", "Hour", HOURS, draft.hour, (h) => h)}
-              {column("minute", "Minute", minutes, draft.minute, (m) =>
-                String(m).padStart(2, "0"),
-              )}
-              {column("meridiem", "", MERIDIEMS, draft.meridiem, (m) => m)}
-            </div>
+            {variant === "clock" ? (
+              <div className="dtp-clock">
+                <div className="dtp-clock-display">
+                  <button
+                    type="button"
+                    className={`dtp-clock-num${mode === "hour" ? " is-active" : ""}`}
+                    onClick={() => setMode("hour")}
+                    aria-label="Edit hour"
+                  >
+                    {String(draft.hour).padStart(2, "0")}
+                  </button>
+                  <span className="dtp-clock-colon" aria-hidden="true">
+                    :
+                  </span>
+                  <button
+                    type="button"
+                    className={`dtp-clock-num${mode === "minute" ? " is-active" : ""}`}
+                    onClick={() => setMode("minute")}
+                    aria-label="Edit minutes"
+                  >
+                    {String(draft.minute).padStart(2, "0")}
+                  </button>
+                  <div className="dtp-clock-meridiem">
+                    {MERIDIEMS.map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`dtp-clock-ampm${draft.meridiem === m ? " is-selected" : ""}`}
+                        onClick={() => setDraft((d) => ({ ...d, meridiem: m }))}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="dtp-clock-face">
+                  <svg viewBox="0 0 100 100" className="dtp-clock-svg" aria-hidden="true">
+                    <circle cx="50" cy="50" r="48" className="dtp-clock-ring" />
+                    <motion.g
+                      className="dtp-clock-hand-group"
+                      animate={{
+                        rotate:
+                          mode === "hour"
+                            ? (draft.hour % 12) * 30
+                            : draft.minute * 6,
+                      }}
+                      transition={
+                        reduce
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 260, damping: 22 }
+                      }
+                    >
+                      <line
+                        x1="50"
+                        y1="50"
+                        x2="50"
+                        y2="16"
+                        className="dtp-clock-hand"
+                      />
+                    </motion.g>
+                    <circle cx="50" cy="50" r="3.2" className="dtp-clock-hub" />
+                  </svg>
+                  {(mode === "hour" ? HOURS : minutes).map((n) => {
+                    const angle =
+                      (((mode === "hour" ? n % 12 : n / 5) * 30) - 90) *
+                      (Math.PI / 180);
+                    const x = 50 + Math.cos(angle) * 38;
+                    const y = 50 + Math.sin(angle) * 38;
+                    const selected =
+                      mode === "hour" ? draft.hour === n : draft.minute === n;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`dtp-clock-tick${selected ? " is-selected" : ""}`}
+                        style={{ left: `${x}%`, top: `${y}%` }}
+                        aria-label={
+                          mode === "hour" ? `${n} o'clock` : `${n} minutes`
+                        }
+                        aria-pressed={selected}
+                        onClick={() => {
+                          if (mode === "hour") {
+                            setDraft((d) => ({ ...d, hour: n }));
+                            setMode("minute");
+                          } else {
+                            setDraft((d) => ({ ...d, minute: n }));
+                          }
+                        }}
+                      >
+                        {mode === "hour" ? n : String(n).padStart(2, "0")}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="dtp-cols">
+                {column("hour", "Hour", HOURS, draft.hour, (h) => h)}
+                {column("minute", "Minute", minutes, draft.minute, (m) =>
+                  String(m).padStart(2, "0"),
+                )}
+                {column("meridiem", "", MERIDIEMS, draft.meridiem, (m) => m)}
+              </div>
+            )}
             <div className="dtp-pop-foot">
               <button type="button" className="dtp-foot-btn" onClick={setNow}>
                 Now

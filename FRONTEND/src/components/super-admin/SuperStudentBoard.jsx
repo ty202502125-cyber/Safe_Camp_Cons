@@ -14,6 +14,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Analytics02Icon,
+  ArrowLeft01Icon,
   ArrowRight01Icon,
   BarChartIcon,
   Building02Icon,
@@ -246,18 +247,6 @@ export default function SuperStudentBoard({
   const start = (safePage - 1) * pageSize;
   const end = start + pageSize;
   const pagedStudents = visibleStudents.slice(start, end);
-  const pageRange = totalPages <= 10
-    ? Array.from({ length: totalPages }, (_, i) => i + 1)
-    : [
-        1,
-        "...",
-        Math.max(1, safePage - 1),
-        safePage,
-        Math.min(totalPages, safePage + 1),
-        "...",
-        totalPages,
-      ];
-
   const groups = orderedColleges
     .map((name) => ({
       name,
@@ -560,18 +549,18 @@ export default function SuperStudentBoard({
         <button
           type="button"
           className="sa-page-btn sa-prev"
-          onClick={() => setPage(Math.max(1, page - 1))}
-          disabled={page === 1}
+          onClick={() => setPage(Math.max(1, safePage - 1))}
+          disabled={safePage === 1}
           aria-label="Previous page"
         >
           <HugeiconsIcon icon={ArrowLeft01Icon} size={16} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="sa-page-info">{page} of {totalPages}</span>
+        <span className="sa-page-info">{safePage} of {totalPages}</span>
         <button
           type="button"
           className="sa-page-btn sa-next"
-          onClick={() => setPage(Math.min(totalPages, page + 1))}
-          disabled={page === totalPages}
+          onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+          disabled={safePage === totalPages}
           aria-label="Next page"
         >
           <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2} aria-hidden="true" />

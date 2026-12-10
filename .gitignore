@@ -10,3 +10,15 @@ test_info/credentials.csv
 # Dependencies and build output.
 node_modules/
 dist/
+
+# Database dumps (contain real user data).
+backups/
+
+# Local design exports and test reports.
+generated_images/
+test_info/accounts.json
+test_info/credentials.csv
+
+# Runtime logs.
+*.log
+npm-debug.log*

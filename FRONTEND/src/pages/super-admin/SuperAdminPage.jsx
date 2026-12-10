@@ -151,8 +151,8 @@ export function SuperAdminPage({ d, start }) {
     const b = hash & 0x0000ff;
     // Normalize to pleasant range and map to distinct hues
     const hue = ((r * 37 + g * 41 + b * 43) % 360 + 360) % 360;
-    const saturation = 60 + ((hash % 40) * 4); // 60-220%
-    const lightness = 45 + ((hash % 30) * 3); // 45-135%
+    const saturation = 58 + (Math.abs(hash) % 18); // 58-75%
+    const lightness = 42 + (Math.abs(hash) % 16); // 42-57%
     return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
   };
 
@@ -799,7 +799,10 @@ export function SuperAdminPage({ d, start }) {
                     <motion.tr
                       key={org.name}
                       className="org-row"
-                      style={{ "--i": index, "--org-accent": orgColor }}
+                      style={{
+                        "--i": index,
+                        "--org-accent": orgColorHash(org.name),
+                      }}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: Math.min(index * 0.045, 0.3) }}

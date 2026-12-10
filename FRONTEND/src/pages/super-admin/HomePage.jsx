@@ -293,6 +293,7 @@ export default function SuperAdminHomePage({
   onSelectActivity,
   clockNow,
 }) {
+  const [topRecentId, setTopRecentId] = useState(null);
   const activeYear = academicYears.find((year) => year.status === "Active");
   const verified = enrollments.filter((entry) => entry.attended && entry.verified);
   const studentsById = new Map(users.map((user) => [user.id, user]));
@@ -387,6 +388,8 @@ export default function SuperAdminHomePage({
       ),
     )
     .slice(0, 5);
+  const topRecent =
+    recent.find((activity) => activity.id === topRecentId) || recent[0];
 
   return (
     <>
@@ -694,9 +697,20 @@ export default function SuperAdminHomePage({
           sub="The newest activities across all offices."
           className="ov-panel"
           action={
-            <button type="button" className="tb" onClick={() => onNavigate("Monitoring")}>
-              View all
-            </button>
+            <div className="ov-recent-actions">
+              {topRecent && (
+                <button
+                  type="button"
+                  className="btn out sm"
+                  onClick={() => onSelectActivity?.(topRecent)}
+                >
+                  View details
+                </button>
+              )}
+              <button type="button" className="tb" onClick={() => onNavigate("Monitoring")}>
+                View all
+              </button>
+            </div>
           }
         >
           {recent.length > 0 ? (
@@ -704,6 +718,8 @@ export default function SuperAdminHomePage({
               className="ov-recent-stack"
               accent="#8b1a1a"
               actionLabel="View details"
+              details={false}
+              onChange={(card) => setTopRecentId(card?.id ?? null)}
               onAction={(card) => {
                 const activity = recent.find((a) => a.id === card.id);
                 if (activity) onSelectActivity?.(activity);

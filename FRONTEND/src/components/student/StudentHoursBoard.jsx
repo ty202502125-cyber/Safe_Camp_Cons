@@ -10,6 +10,32 @@ import BoardSelect from "../common/BoardSelect.jsx";
 
 const FILTERS = ["All", "Verified", "Logged", "Certificate ready"];
 
+const STAT_ICONS = {
+  total: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 7h14M5 12h14M5 17h9" />
+    </svg>
+  ),
+  logged: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l2.6 2.4" />
+    </svg>
+  ),
+  verified: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="m8.6 12.2 2.3 2.3 4.5-4.9" />
+    </svg>
+  ),
+  cert: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="9" r="4.5" />
+      <path d="m9.3 12.9-1.3 7 4-2.3 4 2.3-1.3-7" />
+    </svg>
+  ),
+};
+
 export default function StudentHoursBoard({
   logs,
   activities,
@@ -56,10 +82,30 @@ export default function StudentHoursBoard({
   const readyCount = rows.filter(({ enrollment: e }) => done(e)).length;
 
   const stats = [
-    { label: "Logs", value: rows.length, key: "total" },
-    { label: "Hours logged", value: totalHours, key: "logged" },
-    { label: "Hours verified", value: verifiedHours, key: "verified" },
-    { label: "Certificates", value: readyCount, key: "cert" },
+    {
+      label: "Logs",
+      value: rows.length,
+      key: "total",
+      icon: STAT_ICONS.total,
+    },
+    {
+      label: "Hours logged",
+      value: totalHours,
+      key: "logged",
+      icon: STAT_ICONS.logged,
+    },
+    {
+      label: "Hours verified",
+      value: verifiedHours,
+      key: "verified",
+      icon: STAT_ICONS.verified,
+    },
+    {
+      label: "Certificates",
+      value: readyCount,
+      key: "cert",
+      icon: STAT_ICONS.cert,
+    },
   ];
 
   const emptyText = rows.length
@@ -71,8 +117,11 @@ export default function StudentHoursBoard({
       <div className="reg-stats stu-record-stats">
         {stats.map((item) => (
           <div className={`reg-stat ${item.key}`} key={item.key}>
+            <span className="reg-stat-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="reg-stat-label">{item.label}</span>
             <b>{item.value}</b>
-            <span>{item.label}</span>
           </div>
         ))}
       </div>

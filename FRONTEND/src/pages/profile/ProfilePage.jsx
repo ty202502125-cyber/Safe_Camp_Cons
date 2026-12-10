@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Panel } from "../../components/common/SharedUi.jsx";
+import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
 import {
   displayName,
   fullName,
@@ -97,15 +98,29 @@ export function Profile({ d }) {
     }
   }
 
+  const enrollments = Array.isArray(d.enr) ? d.enr : [];
+  const activities = Array.isArray(d.acts) ? d.acts : [];
+  const myEnrollments = enrollments.filter(
+    (enrollment) =>
+      enrollment.userId === me?.id &&
+      activities.some((activity) => activity.id === enrollment.actId),
+  );
+  const attendedEnrollments = myEnrollments.filter((e) => e.attended);
+  const hoursLogged = attendedEnrollments.reduce(
+    (sum, e) => sum + Number(e.hours || 0),
+    0,
+  );
+  const verifiedCount = attendedEnrollments.filter((e) => e.verified).length;
+  const showStats = me?.role === "User" && myEnrollments.length > 0;
   const coverStyle = me?.coverData
     ? { backgroundImage: `url(${me.coverData})` }
-    : { backgroundColor: "#ffffff", backgroundImage: "none" };
+    : undefined;
   const menuField = menu === "cover" ? "coverData" : "avatarData";
   const menuData = menu ? me?.[menuField] || "" : "";
 
   return (
     <>
-      <section className="card pcard">
+      <section className="card pcard profile-hero">
         <button
           type="button"
           className="pbanner profile-banner-button"
@@ -117,66 +132,123 @@ export function Profile({ d }) {
             setMenu("cover");
           }}
         >
+          <span className="profile-banner-shade" aria-hidden="true" />
           <span className="profile-photo-hint">Click to view cover</span>
         </button>
         <div className="pbody">
-          <button
-            type="button"
-            className="av lg profile-avatar-button"
-            title="View profile picture"
-            aria-label="View profile picture"
-            onClick={() => {
-              setAvatarEditing(false);
-              setMenu("avatar");
-            }}
-          >
-            {me?.avatarData ? (
-              <img src={me.avatarData} alt="" className="av-photo" />
-            ) : (
-              initials(me)
-            )}
-          </button>
-          <div className="pname">
-            <h2>{displayName(me)}</h2>
+          <div className="profile-hero-main">
             <button
-              className="tb nickname-button"
               type="button"
-              title="Edit nickname"
-              aria-label="Edit nickname"
-              aria-expanded={nicknameMenu}
+              className="av lg profile-avatar-button"
+              title="View profile picture"
+              aria-label="View profile picture"
               onClick={() => {
-                setNicknameDraft(me?.nickname || "");
-                setNicknameChanging(false);
-                setNicknameMenu(true);
+                setAvatarEditing(false);
+                setMenu("avatar");
               }}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
+              {me?.avatarData ? (
+                <img src={me.avatarData} alt="" className="av-photo" />
+              ) : (
+                initials(me)
+              )}
+              <span className="profile-avatar-edit" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </span>
             </button>
-            <span className={`bd ${me.role === "Super Admin" ? "gold" : "ok"}`}>
-              {me.role}
+            <div className="pname profile-name">
+              <h2>
+                <BlurText text={displayName(me)} />
+              </h2>
+              <div className="profile-name-meta">
+                <button
+                  className="tb nickname-button"
+                  type="button"
+                  title="Edit nickname"
+                  aria-label="Edit nickname"
+                  aria-expanded={nicknameMenu}
+                  onClick={() => {
+                    setNicknameDraft(me?.nickname || "");
+                    setNicknameChanging(false);
+                    setNicknameMenu(true);
+                  }}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                  </svg>
+                  <span>{me.nickname ? `@${me.nickname}` : "Add nickname"}</span>
+                </button>
+                <span className={`bd ${me.role === "Super Admin" ? "gold" : "ok"}`}>
+                  {me.role === "User" ? "Student" : me.role}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="pinfo profile-contacts">
+            <span>
+              <small>College</small>
+              {me.college}
             </span>
+            <span>
+              <small>Email</small>
+              {me.email}
+            </span>
+            <span>
+              <small>ID number</small>
+              {me.idno}
+            </span>
+            {me.phone && (
+              <span>
+                <small>Contact</small>
+                {me.phone}
+              </span>
+            )}
           </div>
-          <div className="pinfo">
-            <span>{me.college}</span>
-            <span>{me.email}</span>
-            <span>{me.idno}</span>
-            {me.phone && <span>{me.phone}</span>}
-          </div>
+          {showStats && (
+            <div className="profile-stats" aria-label="Your service summary">
+              <div className="profile-stat">
+                <b>
+                  <CountUp value={myEnrollments.length} />
+                </b>
+                <small>Activities joined</small>
+              </div>
+              <div className="profile-stat">
+                <b>
+                  <CountUp value={hoursLogged} />
+                </b>
+                <small>Hours logged</small>
+              </div>
+              <div className="profile-stat">
+                <b>
+                  <CountUp value={verifiedCount} />
+                </b>
+                <small>Verified attendance</small>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      <div className="two eq">
+      <div className="two eq profile-panels">
         <Panel
           eyebrow="MY PROFILE"
           title="Personal details"
@@ -215,7 +287,11 @@ export function Profile({ d }) {
             )}
           </dl>
         </Panel>
-        <Panel eyebrow="SECURITY" title="Change password">
+        <Panel
+          eyebrow="SECURITY"
+          title="Change password"
+          sub="Use at least 8 characters and keep it private."
+        >
           <form className="form" onSubmit={changePw}>
             <label className="w">
               Current password
@@ -235,6 +311,7 @@ export function Profile({ d }) {
                 required
                 autoComplete="new-password"
               />
+              <small className="profile-field-hint">At least 8 characters.</small>
             </label>
             <label>
               Confirm new password

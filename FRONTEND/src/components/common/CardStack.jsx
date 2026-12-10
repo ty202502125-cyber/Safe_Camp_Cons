@@ -123,6 +123,8 @@ export default function CardStack({
   actionLabel = "View details",
   onAction,
   onChange,
+  onOpen,
+  details = true,
   className = "",
 }) {
   const count = cards.length;
@@ -377,7 +379,10 @@ export default function CardStack({
                 key={card.id}
                 onClick={() => {
                   if (suppressClick.current) { suppressClick.current = false; return; }
-                  if (orderRef.current[0] === index) setOpenId(card.id);
+                  if (orderRef.current[0] !== index) return;
+                  if (!details) return;
+                  if (onOpen) onOpen(card);
+                  else setOpenId(card.id);
                 }}
                 onKeyDown={handleKeyDown}
                 onLostPointerCapture={(event) => handlePointerUp(event, true)}

@@ -1,4 +1,6 @@
+import { motion, useReducedMotion } from "motion/react";
 import {
+  BCLS,
   Badge,
   accepted,
   activityStatus,
@@ -14,21 +16,7 @@ function plural(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-/* Hover lift and scale for activity cards */
-const cardHover = {
-  transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease",
-  "&:hover": {
-    transform: "translateY(-4px) scale(1.02)",
-    boxShadow: "0 12px 32px rgba(31, 143, 77, 0.18)",
-  },
-};
-
-const cardActive = {
-  transition: "transform 0.1s ease",
-  "&:active": {
-    transform: "translateY(-2px) scale(1)",
-  },
-};
+const EASE_OUT = [0.16, 1, 0.3, 1];
 
 export default function StudentActivityCard({
   activity,
@@ -40,37 +28,73 @@ export default function StudentActivityCard({
   onCancel,
   hideCover = false,
 }) {
+  const reduce = useReducedMotion();
   const enrollment = mine.find((item) => item.actId === activity.id);
   const placesLeft = activity.slots - accepted(enrollments, activity);
   const registration = registrationState(activity, clockNow);
-  const badges = (
-    <>
-      <Badge s={activityStatus(activity, clockNow)} />
-      <Badge s={eventPhase(activity, clockNow)} />
-      {activity.mandatory && <Badge s="Mandatory" />}
-    </>
-  );
+  const badgeLabels = [
+    activityStatus(activity, clockNow),
+    eventPhase(activity, clockNow),
+    ...(activity.mandatory ? ["Mandatory"] : []),
+  ];
+  const cover =
+    activity.images?.[0] ||
+    activity.image ||
+    PHOTO[activity.category] ||
+    IMG.campus;
 
   return (
-    <article
+    <motion.article
       className={`card acard ${hideCover ? "no-cover" : ""}`}
-      style={cardHover}
-      {...cardActive}
+      whileTap={reduce ? undefined : { scale: 0.985 }}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
     >
       {hideCover ? (
-        <div className="acard-badges">{badges}</div>
+        <div className="acard-badges">
+          {badgeLabels.map((s, i) => (
+            <Badge key={`${s}-${i}`} s={s} />
+          ))}
+        </div>
       ) : (
-        <button
+        <motion.button
           type="button"
           className="aimg"
-          style={{
-            backgroundImage: `url(${activity.images?.[0] || activity.image || PHOTO[activity.category] || IMG.campus})`,
-          }}
           onClick={() => onSelect(activity)}
           aria-label={`View ${activity.title} details`}
+          initial={false}
+          animate="rest"
+          whileHover={reduce ? undefined : "hover"}
+          whileTap={reduce ? undefined : { scale: 0.99 }}
         >
-          {badges}
-        </button>
+          {badgeLabels.map((s, index) => (
+            <motion.span
+              key={`${s}-${index}`}
+              className={`bd ${BCLS[s] || ""}`}
+              initial={reduce ? false : { opacity: 0, y: -10, scale: 0.8 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : {
+                      type: "spring",
+                      stiffness: 420,
+                      damping: 26,
+                      delay: 0.08 + index * 0.06,
+                    }
+              }
+            >
+              {s}
+            </motion.span>
+          ))}
+          <motion.span
+            className="aimg-media"
+            aria-hidden="true"
+            style={{ backgroundImage: `url(${cover})` }}
+            variants={{ rest: { scale: 1 }, hover: { scale: 1.06 } }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
+          />
+          <span className="aimg-shade" aria-hidden="true" />
+        </motion.button>
       )}
       <div className="abody">
         <span className="eb">{activity.category}</span>
@@ -92,7 +116,8 @@ export default function StudentActivityCard({
           <span>Pre-registration: {registrationLabel(activity)}</span>
           <span>{activity.location}</span>
           <span>
-            {plural(activity.hours, "service hour")} · {Math.max(placesLeft, 0)}{" "}slot(s) left
+            {plural(activity.hours, "service hour")} · {Math.max(placesLeft, 0)}{" "}
+            slot(s) left
           </span>
         </div>
         <div className="foot-row">
@@ -136,6 +161,6 @@ export default function StudentActivityCard({
           )}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

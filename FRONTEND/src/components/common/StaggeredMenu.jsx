@@ -42,6 +42,10 @@ export const StaggeredMenu = ({
   const busyRef = useRef(false);
   const itemEntranceTweenRef = useRef(null);
 
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const panel = panelRef.current;
@@ -189,6 +193,17 @@ export const StaggeredMenu = ({
     busyRef.current = true;
     const tl = buildOpenTimeline();
     if (tl) {
+      if (prefersReducedMotion()) {
+        const panel = panelRef.current;
+        const layers = preLayerElsRef.current;
+        const itemEls = Array.from(panel.querySelectorAll('.sm-panel-itemLabel'));
+        const numberEls = Array.from(panel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item'));
+        gsap.set([...layers, panel], { xPercent: 0 });
+        gsap.set(itemEls, { yPercent: 0, rotate: 0 });
+        gsap.set(numberEls, { '--sm-num-opacity': 1 });
+        busyRef.current = false;
+        return;
+      }
       tl.eventCallback('onComplete', () => {
         busyRef.current = false;
       });
@@ -210,6 +225,11 @@ export const StaggeredMenu = ({
     const all = [...layers, panel];
     closeTweenRef.current?.kill();
     const offscreen = position === 'left' ? -100 : 100;
+    if (prefersReducedMotion()) {
+      gsap.set(all, { xPercent: offscreen });
+      busyRef.current = false;
+      return;
+    }
     closeTweenRef.current = gsap.to(all, {
       xPercent: offscreen,
       duration: 0.32,

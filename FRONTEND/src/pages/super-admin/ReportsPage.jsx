@@ -19,18 +19,9 @@ import {
 } from "recharts";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  Activity01Icon,
   Building02Icon,
-  CheckmarkBadge01Icon,
   CheckmarkCircle01Icon,
-  Clock01Icon,
-  HourglassIcon,
-  Medal01Icon,
-  ShieldUserIcon,
-  Ticket01Icon,
   TrophyIcon,
-  UserCheck01Icon,
-  UsersIcon,
 } from "@hugeicons/core-free-icons";
 import { Badge, CATEGORIES, Empty, Panel } from "../../shared/appCommon.jsx";
 import { BlurText, CountUp } from "../../components/common/ReactBits.jsx";
@@ -547,6 +538,7 @@ export default function ReportsPage({ startCollege, onBack, academicYears = [] }
                 ariaLabel="As-of date"
               />
               <TimePicker
+                variant="clock"
                 value={draft.asOf ? draft.asOf.slice(11) : ""}
                 onChange={(t) =>
                   updateDraft(

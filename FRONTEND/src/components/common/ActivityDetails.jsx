@@ -24,6 +24,7 @@ export function ActivityDetails({
   status,
   clockNow,
   close,
+  showParticipants = true,
 }) {
   const [zoomedPhoto, setZoomedPhoto] = useState(null);
   if (!activity) return null;
@@ -189,7 +190,8 @@ export function ActivityDetails({
           </div>
         )}
         <MemoLinks memo={activity.memo} />
-        <div className="tw participant-table">
+        {showParticipants && (
+          <div className="tw participant-table">
           <table>
             <thead>
               <tr>
@@ -229,6 +231,7 @@ export function ActivityDetails({
             </tbody>
           </table>
         </div>
+        )}
         {zoomedPhoto && (
           <div
             className="modal-backdrop photo-zoom-backdrop"

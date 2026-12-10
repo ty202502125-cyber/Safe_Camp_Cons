@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   Badge,
   Empty,
@@ -15,6 +16,38 @@ import BoardSelect from "../common/BoardSelect.jsx";
 
 const FILTERS = ["All", "Pending", "Accepted", "Declined", "Completed"];
 
+const STAT_ICONS = {
+  total: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="4" width="14" height="16" rx="3" />
+      <path d="M9 9h6M9 13h6M9 17h4" />
+    </svg>
+  ),
+  pending: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l2.6 2.4" />
+    </svg>
+  ),
+  accepted: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <path d="m8.6 12.2 2.3 2.3 4.5-4.9" />
+    </svg>
+  ),
+  logged: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 4h8M8 20h8M8.5 4c0 3.5 3.5 4.7 3.5 8s-3.5 4.5-3.5 8M15.5 4c0 3.5-3.5 4.7-3.5 8s3.5 4.5 3.5 8" />
+    </svg>
+  ),
+  cert: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="9" r="4.5" />
+      <path d="m9.3 12.9-1.3 7 4-2.3 4 2.3-1.3-7" />
+    </svg>
+  ),
+};
+
 export default function StudentEnrollmentsBoard({
   enrollments,
   activities,
@@ -28,6 +61,7 @@ export default function StudentEnrollmentsBoard({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const [activityId, setActivityId] = useState("All");
+  const reduceMotion = useReducedMotion();
 
   const act = (id) => activities.find((a) => a.id === id);
   const rows = enrollments
@@ -61,11 +95,41 @@ export default function StudentEnrollmentsBoard({
   const releasedCount = rows.filter(({ enrollment: e }) => done(e)).length;
 
   const stats = [
-    { label: "Enrollments", value: rows.length, key: "total" },
-    { label: "Pending", value: count("Pending"), key: "pending" },
-    { label: "Accepted", value: count("Accepted"), key: "accepted" },
-    { label: "Attendance", value: loggedCount, key: "logged" },
-    { label: "Certificates", value: releasedCount, key: "cert" },
+    {
+      label: "Enrollments",
+      value: rows.length,
+      detail: "Total requests",
+      key: "total",
+      icon: STAT_ICONS.total,
+    },
+    {
+      label: "Pending",
+      value: count("Pending"),
+      detail: "Awaiting review",
+      key: "pending",
+      icon: STAT_ICONS.pending,
+    },
+    {
+      label: "Accepted",
+      value: count("Accepted"),
+      detail: "Ready to serve",
+      key: "accepted",
+      icon: STAT_ICONS.accepted,
+    },
+    {
+      label: "Attendance",
+      value: loggedCount,
+      detail: "Hours submitted",
+      key: "logged",
+      icon: STAT_ICONS.logged,
+    },
+    {
+      label: "Certificates",
+      value: releasedCount,
+      detail: "Ready to view",
+      key: "cert",
+      icon: STAT_ICONS.cert,
+    },
   ];
 
   const emptyText = rows.length
@@ -75,11 +139,21 @@ export default function StudentEnrollmentsBoard({
   return (
     <>
       <div className="reg-stats stu-record-stats">
-        {stats.map((item) => (
-          <div className={`reg-stat ${item.key}`} key={item.key}>
+        {stats.map((item, index) => (
+          <motion.article
+            className={`reg-stat ${item.key}`}
+            key={item.key}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.28, delay: index * 0.04 }}
+          >
+            <span className="reg-stat-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="reg-stat-label">{item.label}</span>
             <b>{item.value}</b>
-            <span>{item.label}</span>
-          </div>
+            <small>{item.detail}</small>
+          </motion.article>
         ))}
       </div>
 
@@ -129,7 +203,7 @@ export default function StudentEnrollmentsBoard({
 
       {visible.length ? (
         <div className="stu-record-grid">
-          {visible.map(({ enrollment: e, activity: a }) => {
+          {visible.map(({ enrollment: e, activity: a }, index) => {
             const canLog =
               e.status === "Accepted" && hasActivityEnded(a, clockNow);
             const loggedHours = e.attended ? Number(e.hours) || 0 : 0;
@@ -141,7 +215,15 @@ export default function StudentEnrollmentsBoard({
               a.images?.[0] || a.image || PHOTO[a.category] || IMG.campus;
 
             return (
-              <article className="stu-record-card" key={e.id}>
+              <motion.article
+                className="stu-record-card"
+                key={e.id}
+                data-enrollment-status={e.status.toLowerCase()}
+                data-complete={done(e) || undefined}
+                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.3, delay: Math.min(index, 5) * 0.04 }}
+              >
                 <button
                   type="button"
                   className="stu-record-cover"
@@ -208,17 +290,18 @@ export default function StudentEnrollmentsBoard({
                   </div>
 
                   <div className="stu-record-statusline">
+                    <span className="stu-record-next-label">Next step</span>
                     <Badge s={e.status} />
                     {done(e) ? (
-                      <span className="bd ok">Certificate released</span>
+                      <span className="bd ok stu-record-next-step">Certificate released</span>
                     ) : e.status === "Accepted" ? (
-                      <span>
+                      <span className="stu-record-next-step">
                         {e.attended && !e.verified
                           ? "Awaiting coordinator verification"
                           : "Full hours + verification required"}
                       </span>
                     ) : (
-                      <span>—</span>
+                      <span className="stu-record-next-step">Waiting for coordinator review</span>
                     )}
                   </div>
 
@@ -242,7 +325,7 @@ export default function StudentEnrollmentsBoard({
                     {e.status === "Accepted" && canLog && !e.verified && (
                       <button
                         type="button"
-                        className="tb"
+                      className="tb stu-record-primary-action"
                         onClick={() => onLog(e)}
                       >
                         {e.attended ? "Edit hours" : "Submit attendance"}
@@ -256,7 +339,7 @@ export default function StudentEnrollmentsBoard({
                     {done(e) && (
                       <button
                         type="button"
-                        className="tb"
+                      className="tb stu-record-primary-action"
                         onClick={() => onCertificate(e)}
                       >
                         View certificate
@@ -264,7 +347,7 @@ export default function StudentEnrollmentsBoard({
                     )}
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

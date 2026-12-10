@@ -1,0 +1,26 @@
+/* Layout for the ReactBits Folder gallery in Hours & Certificate. */
+.cert-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  justify-items: center;
+  align-items: start;
+  gap: 20px 22px;
+  margin: 4px 0 24px;
+  padding: 6px 2px;
+}
+
+.cert-folder-cell {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Phones: one folder per row so the opened activity papers stay on screen. */
+@media (max-width: 640px) {
+  .cert-folders {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin: 2px 0 16px;
+    padding: 2px 0;
+  }
+}

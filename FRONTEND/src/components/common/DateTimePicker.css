@@ -311,3 +311,130 @@
 
 .dtp-row { display: flex; gap: 8px; }
 .dtp-row .dtp { flex: 1; min-width: 0; }
+
+/* Analog clock time picker */
+.dtp-pop--clock {
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px;
+}
+.dtp-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+.dtp-clock-display {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.dtp-clock-num {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.dtp-clock-num.is-active {
+  background: color-mix(in srgb, var(--g) 14%, transparent);
+  color: var(--ink);
+}
+.dtp-clock-colon {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--muted);
+}
+.dtp-clock-meridiem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 8px;
+}
+.dtp-clock-ampm {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.dtp-clock-ampm.is-selected {
+  background: var(--g);
+  border-color: var(--g);
+  color: #fff;
+}
+.dtp-clock-face {
+  position: relative;
+  width: min(230px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #ffffff, #f4f6f4 62%, #ecefec);
+  box-shadow: inset 0 0 0 1px var(--line), 0 10px 26px rgba(16, 26, 20, 0.09);
+}
+.dtp-clock-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dtp-clock-ring {
+  fill: none;
+  stroke: none;
+}
+.dtp-clock-hand-group {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+}
+.dtp-clock-hand {
+  stroke: var(--g);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.dtp-clock-hub {
+  fill: var(--g);
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+.dtp-clock-tick {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+.dtp-clock-tick:hover {
+  background: color-mix(in srgb, var(--g) 12%, transparent);
+}
+.dtp-clock-tick.is-selected {
+  background: var(--g);
+  color: #fff;
+  transform: translate(-50%, -50%) scale(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dtp-clock-tick {
+    transition: none;
+  }
+}
